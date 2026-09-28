@@ -1593,12 +1593,15 @@ async function callGeminiDirect(customKey, contents, onProgress) {
         method: 'POST',
         headers: cachedGeminiEndpoint.headers,
         body: JSON.stringify(payload)
-      }, 10000);
+      }, 8000);
 
       if (res.ok) {
         const data = await res.json();
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (reply) return { success: true, reply, modelUsed: cachedGeminiEndpoint.model };
+      } else {
+        console.warn(`Mô hình ${cachedGeminiEndpoint.model} báo trạng thái ${res.status}, tự động hủy cache để chuyển model nhẹ hơn.`);
+        cachedGeminiEndpoint = null;
       }
     } catch (e) {
       console.warn('Cached endpoint failed, falling back to auto-discovery:', e);
@@ -1606,54 +1609,68 @@ async function callGeminiDirect(customKey, contents, onProgress) {
     }
   }
 
-  // 2. Fast Prioritized Sequence (gemini-3.6-flash is currently ultra-fast and stable, with 3.8-flash fallback)
-  const prioritizedCalls = [
-    {
-      model: 'gemini-3.6-flash',
-      url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
-      headers: { 'Content-Type': 'application/json' }
-    },
-    {
-      model: 'gemini-3.8-flash',
-      url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
-      headers: { 'Content-Type': 'application/json' }
-    }
+  // 2. Danh sách các mô hình Gemini xếp theo thứ tự ưu tiên:
+  // Ít bị nghẽn tải nhất -> Siêu nhẹ (Flash-Lite) -> Tốc độ nhanh nhất -> Độ chính xác cao
+  const prioritizedModels = [
+    'gemini-3.6-flash',          // Ưu tiên 1: Ít bị nghẽn tải nhất hiện tại, phản hồi siêu tốc & rất chuẩn xác
+    'gemini-3.5-flash-lite',     // Ưu tiên 2: Bản Flash-Lite siêu nhẹ, chuyên chống quá tải máy chủ
+    'gemini-3.1-flash-lite',     // Ưu tiên 3: Flash-Lite tối ưu tài nguyên thế hệ 3.1
+    'gemini-3.5-flash',          // Ưu tiên 4: Flash 3.5 cân bằng tốc độ và trí tuệ
+    'gemini-flash-lite-latest',  // Ưu tiên 5: Luôn trỏ tới Flash-Lite phiên bản mới nhất
+    'gemini-3.8-flash',          // Ưu tiên 6: Phiên bản flagship 3.8 (rất thông minh nhưng hay bị quá tải)
+    'gemini-3.7-flash',          // Ưu tiên 7: Phiên bản 3.7
+    'gemini-flash-latest'        // Ưu tiên 8: Flash tiêu chuẩn mới nhất
   ];
 
   let lastStatus = 0;
   let lastErrText = '';
 
-  for (const call of prioritizedCalls) {
-    if (onProgress) onProgress(`Đang kết nối ${call.model}...`);
+  for (let i = 0; i < prioritizedModels.length; i++) {
+    const modelName = prioritizedModels[i];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+    
+    if (onProgress) {
+      if (i === 0) {
+        onProgress(`Đang kết nối ${modelName} (nhanh & ổn định nhất)...`);
+      } else {
+        onProgress(`Mô hình trước quá tải, tự động chuyển sang ${modelName}...`);
+      }
+    }
+
     try {
-      const res = await fetchWithTimeout(call.url, {
+      // Timeout 7.5 giây mỗi model để nhanh chóng chuyển model nếu Google đang nghẽn
+      const res = await fetchWithTimeout(url, {
         method: 'POST',
-        headers: call.headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }, 7000);
+      }, 7500);
 
       lastStatus = res.status;
       if (res.ok) {
         const data = await res.json();
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (reply) {
-          // Cache the working setup for lightning-fast subsequent responses
+          // Lưu lại model hoạt động tốt nhất để các câu tiếp theo gọi trực tiếp siêu nhanh
           cachedGeminiEndpoint = {
             key: cleanKey,
-            model: call.model,
-            url: call.url,
-            headers: call.headers
+            model: modelName,
+            url: url,
+            headers: { 'Content-Type': 'application/json' }
           };
-          return { success: true, reply, modelUsed: call.model };
+          return { success: true, reply, modelUsed: modelName };
         }
       } else {
         lastErrText = await res.text();
+        // Nếu sai API key (401 / 403), dừng ngay vì đổi model cũng sẽ không qua được
         if (lastStatus === 401 || lastStatus === 403) {
           return { success: false, status: lastStatus, error: lastErrText };
         }
+        // Nếu lỗi 503 (quá tải) hoặc 429 (rate limit), tiếp tục vòng lặp để chọn model khác ngay
+        console.warn(`Model ${modelName} đang quá tải (${lastStatus}), tự động chuyển model tiếp theo...`);
       }
     } catch (err) {
-      lastErrText = err.name === 'AbortError' ? 'Yêu cầu kết nối quá thời gian (timeout)' : err.message;
+      lastErrText = err.name === 'AbortError' ? `Mô hình ${modelName} phản hồi chậm (timeout), chuyển mô hình...` : err.message;
+      console.warn(`Lỗi khi gọi ${modelName}:`, lastErrText);
     }
   }
 

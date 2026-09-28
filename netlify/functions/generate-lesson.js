@@ -154,27 +154,50 @@ Trả về DUY NHẤT một JSON object hợp lệ (không markdown backticks, k
 (Yêu cầu: chính xác 5 mục vocab chất lượng và 4-5 câu hỏi quiz; "answer" là số nguyên từ 0 đến 3 tương ứng vị trí trong options)`;
 
   try {
-    const model = 'gemini-2.0-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const modelsToTry = [
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-flash-lite-latest',
+      'gemini-3.8-flash',
+      'gemini-3.7-flash',
+      'gemini-flash-latest'
+    ];
+    let geminiData = null;
+    let lastError = '';
 
-    const geminiRes = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.5
+    for (const model of modelsToTry) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const geminiRes = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.5
+            }
+          })
+        });
+
+        if (geminiRes.ok) {
+          geminiData = await geminiRes.json();
+          break;
+        } else {
+          lastError = await geminiRes.text();
         }
-      })
-    });
+      } catch (err) {
+        lastError = err.message;
+      }
+    }
 
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
+    if (!geminiData) {
       return {
         statusCode: 502,
         headers,
-        body: JSON.stringify({ error: 'Gemini API lỗi: ' + errText.slice(0, 300) })
+        body: JSON.stringify({ error: 'Gemini API lỗi (quá tải): ' + lastError.slice(0, 300) })
       };
     }
 
