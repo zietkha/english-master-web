@@ -326,6 +326,7 @@ function initAdminDashboard() {
   initAdminFeedbackRealtimeSync(); // Tải hòm thư phản hồi & chat 1-1
   initAdminLessonTool();           // Tải công cụ tạo bài học
   loadFounderConfig();             // Tải thông tin & ảnh người sáng lập
+  loadHeroBgConfig();              // Tải cấu hình nền 4 slide Hero Banner
   loadSystemGeminiKey();           // Tải cấu hình Gemini AI hệ thống
 }
 
@@ -1863,3 +1864,198 @@ async function resetFounderConfig() {
 }
 
 
+
+/* ==============================================================================
+   KHU VỰC 11: QUẢN LÝ NỀN HERO BANNER (ẢNH, LIVE PHOTO & VIDEO LẶP)
+   ============================================================================== */
+const DEFAULT_HERO_BG_CONFIG = {
+  slides: [
+    { type: 'default', url: '' },
+    { type: 'default', url: '' },
+    { type: 'default', url: '' },
+    { type: 'default', url: '' }
+  ]
+};
+
+let currentHeroBgSlides = JSON.parse(JSON.stringify(DEFAULT_HERO_BG_CONFIG.slides));
+
+function detectHeroMediaType(url, fallbackType) {
+  if (fallbackType === 'video') return 'video';
+  if (!url) return 'default';
+  if (/^data:video\//i.test(url) || /\.(mp4|mov|webm|m4v|ogg)(\?.*)?$/i.test(url)) return 'video';
+  return 'image';
+}
+
+async function loadHeroBgConfig() {
+  let cfg = JSON.parse(JSON.stringify(DEFAULT_HERO_BG_CONFIG));
+  try {
+    const cached = localStorage.getItem('english_master_hero_bg_config');
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && Array.isArray(parsed.slides)) cfg = parsed;
+    }
+  } catch(e) {}
+
+  if (db) {
+    try {
+      let doc = await db.collection('system').doc('hero_backgrounds').get();
+      if (!doc.exists) doc = await db.collection('settings').doc('hero_backgrounds').get();
+      if (doc.exists && doc.data() && Array.isArray(doc.data().slides)) {
+        cfg = doc.data();
+        localStorage.setItem('english_master_hero_bg_config', JSON.stringify(cfg));
+      }
+    } catch(e) {
+      console.warn('Firestore loadHeroBgConfig error:', e);
+    }
+  }
+
+  currentHeroBgSlides = [0, 1, 2, 3].map(i => (cfg.slides[i] ? { ...cfg.slides[i] } : { type: 'default', url: '' }));
+  currentHeroBgSlides.forEach((slide, i) => {
+    const urlInput = document.getElementById(`adminHeroUrl${i}`);
+    if (urlInput) urlInput.value = (slide.url && !slide.url.startsWith('data:')) ? slide.url : '';
+    renderAdminHeroSlidePreview(i);
+  });
+}
+
+function renderAdminHeroSlidePreview(idx) {
+  const box = document.getElementById(`adminHeroPreview${idx}`);
+  if (!box) return;
+  const slide = currentHeroBgSlides[idx] || { type: 'default', url: '' };
+  const defaults = ['Nền mặc định (Vàng)', 'Nền mặc định (Xanh Navy)', 'Nền mặc định (San hô)', 'Nền mặc định (Ngọc lam)'];
+
+  if (!slide.url || slide.type === 'default') {
+    box.innerHTML = `<span>${defaults[idx] || 'Nền mặc định'}</span>`;
+    return;
+  }
+
+  const mType = detectHeroMediaType(slide.url, slide.type);
+  if (mType === 'video') {
+    box.innerHTML = `<video src="${escapeHtml(slide.url)}" autoplay muted loop playsinline></video><span class="admin-slide-preview-tag">VIDEO LẶP</span>`;
+  } else {
+    box.innerHTML = `<img src="${escapeHtml(slide.url)}" alt="Slide ${idx + 1}"><span class="admin-slide-preview-tag">ẢNH / LIVE</span>`;
+  }
+}
+
+function handleAdminHeroUrlInput(idx, event) {
+  const url = (event.target.value || '').trim();
+  if (!url) {
+    currentHeroBgSlides[idx] = { type: 'default', url: '' };
+  } else {
+    currentHeroBgSlides[idx] = { type: detectHeroMediaType(url), url };
+  }
+  renderAdminHeroSlidePreview(idx);
+}
+
+function handleAdminHeroFileSelect(idx, event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (file.type.startsWith('video/')) {
+    if (file.size > 720 * 1024) {
+      showToast('Video/Live Photo quá nặng (>700KB). Hãy upload lên cloud và dán URL trực tiếp vào ô bên cạnh!', 'danger');
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      currentHeroBgSlides[idx] = { type: 'video', url: e.target.result };
+      const urlInput = document.getElementById(`adminHeroUrl${idx}`);
+      if (urlInput) urlInput.value = '';
+      renderAdminHeroSlidePreview(idx);
+      showToast(`Đã nạp video lặp cho Slide ${idx + 1}. Nhớ bấm "Lưu nền Hero"!`);
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  if (file.type === 'image/gif' || file.type === 'image/webp') {
+    if (file.size <= 750 * 1024) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentHeroBgSlides[idx] = { type: 'image', url: e.target.result };
+        const urlInput = document.getElementById(`adminHeroUrl${idx}`);
+        if (urlInput) urlInput.value = '';
+        renderAdminHeroSlidePreview(idx);
+        showToast(`Đã nạp ảnh động cho Slide ${idx + 1}. Nhớ bấm "Lưu nền Hero"!`);
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxDim = 1400;
+      let w = img.width, h = img.height;
+      if (w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.82);
+      currentHeroBgSlides[idx] = { type: 'image', url: compressed };
+      const urlInput = document.getElementById(`adminHeroUrl${idx}`);
+      if (urlInput) urlInput.value = '';
+      renderAdminHeroSlidePreview(idx);
+      showToast(`Đã tối ưu ảnh cho Slide ${idx + 1}. Nhớ bấm "Lưu nền Hero"!`);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearAdminHeroSlide(idx) {
+  currentHeroBgSlides[idx] = { type: 'default', url: '' };
+  const urlInput = document.getElementById(`adminHeroUrl${idx}`);
+  if (urlInput) urlInput.value = '';
+  renderAdminHeroSlidePreview(idx);
+}
+
+async function saveHeroBgConfig() {
+  const payload = {
+    slides: currentHeroBgSlides.map(s => ({ type: s.type || 'default', url: s.url || '' })),
+    updatedAt: Date.now()
+  };
+
+  try {
+    localStorage.setItem('english_master_hero_bg_config', JSON.stringify(payload));
+  } catch(e) {
+    showToast('Dữ liệu quá lớn cho bộ nhớ trình duyệt, hãy dùng URL trực tiếp cho file nặng!', 'danger');
+    return;
+  }
+
+  let savedToFirestore = false;
+  if (db) {
+    try {
+      await Promise.all([
+        db.collection('system').doc('hero_backgrounds').set(payload, { merge: true }),
+        db.collection('settings').doc('hero_backgrounds').set(payload, { merge: true })
+      ]);
+      savedToFirestore = true;
+    } catch(e) {
+      console.error('Firestore saveHeroBgConfig error:', e);
+      showToast('Lỗi lưu lên Firestore (có thể file vượt quá 1MB): ' + (e.message || e), 'danger');
+    }
+  }
+
+  try {
+    if ('BroadcastChannel' in window) {
+      new BroadcastChannel('english_master_realtime_sync').postMessage({ type: 'HERO_BG_UPDATED', data: payload });
+    }
+  } catch(e) {}
+
+  if (savedToFirestore) {
+    showToast('Đã lưu & đồng bộ nền Hero Banner lên toàn bộ trang chủ!');
+  } else {
+    showToast('Đã lưu cấu hình nền Hero vào bộ nhớ máy!');
+  }
+}
+
+async function resetHeroBgConfig() {
+  if (!confirm('Khôi phục toàn bộ nền 4 slide Hero về mặc định?')) return;
+  currentHeroBgSlides = JSON.parse(JSON.stringify(DEFAULT_HERO_BG_CONFIG.slides));
+  [0, 1, 2, 3].forEach(i => clearAdminHeroSlide(i));
+  await saveHeroBgConfig();
+}

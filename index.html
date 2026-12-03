@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v8">
+  <link rel="stylesheet" href="styles.css?v=20261203-v9">
 </head>
 <body>
 
@@ -100,6 +100,7 @@
     <section class="hero-banner" id="heroBanner" aria-label="Giới thiệu nổi bật">
       <div class="hero-slides">
         <div class="hero-slide hero-slide--1 is-active" data-slide="0">
+          <div class="hero-media-layer"></div>
           <div class="hero-stripes"></div>
           <div class="hero-burst"></div>
           <div class="hero-waves" aria-hidden="true">
@@ -119,6 +120,7 @@
         </div>
 
         <div class="hero-slide hero-slide--2" data-slide="1">
+          <div class="hero-media-layer"></div>
           <div class="hero-stripes"></div>
           <div class="hero-burst"></div>
           <div class="hero-waves" aria-hidden="true">
@@ -138,6 +140,7 @@
         </div>
 
         <div class="hero-slide hero-slide--3" data-slide="2">
+          <div class="hero-media-layer"></div>
           <div class="hero-stripes"></div>
           <div class="hero-burst"></div>
           <div class="hero-waves" aria-hidden="true">
@@ -157,6 +160,7 @@
         </div>
 
         <div class="hero-slide hero-slide--4" data-slide="3">
+          <div class="hero-media-layer"></div>
           <div class="hero-stripes"></div>
           <div class="hero-burst"></div>
           <div class="hero-waves" aria-hidden="true">
@@ -1048,6 +1052,94 @@
           btn.classList.add('is-visible');
         }
       } catch(e) {}
+    })();
+
+    (function initHeroBackgroundSync() {
+      function isVideoMedia(url, type) {
+        if (type === 'video') return true;
+        if (!url) return false;
+        return /^data:video\//i.test(url) || /\.(mp4|mov|webm|m4v|ogg)(\?.*)?$/i.test(url);
+      }
+
+      function applyHeroBackgrounds(cfg) {
+        if (!cfg || !Array.isArray(cfg.slides)) return;
+        const slideEls = document.querySelectorAll('#heroBanner .hero-slide');
+        slideEls.forEach((slideEl, idx) => {
+          const item = cfg.slides[idx];
+          const layer = slideEl.querySelector('.hero-media-layer');
+          if (!layer) return;
+          const url = item && item.url ? String(item.url).trim() : '';
+          const type = item && item.type ? item.type : 'default';
+          layer.innerHTML = '';
+          if (!url || type === 'default') {
+            slideEl.classList.remove('has-custom-media');
+            return;
+          }
+          slideEl.classList.add('has-custom-media');
+          if (isVideoMedia(url, type)) {
+            const vid = document.createElement('video');
+            vid.className = 'hero-bg-media';
+            vid.src = url;
+            vid.autoplay = true;
+            vid.muted = true;
+            vid.loop = true;
+            vid.playsInline = true;
+            vid.setAttribute('playsinline', '');
+            vid.setAttribute('muted', '');
+            layer.appendChild(vid);
+            vid.play().catch(() => {});
+          } else {
+            const img = document.createElement('img');
+            img.className = 'hero-bg-media';
+            img.src = url;
+            img.alt = '';
+            layer.appendChild(img);
+          }
+        });
+      }
+
+      try {
+        const cached = localStorage.getItem('english_master_hero_bg_config');
+        if (cached) applyHeroBackgrounds(JSON.parse(cached));
+      } catch(e) {}
+
+      try {
+        if ('BroadcastChannel' in window) {
+          new BroadcastChannel('english_master_realtime_sync').onmessage = (ev) => {
+            if (ev.data && ev.data.type === 'HERO_BG_UPDATED') {
+              applyHeroBackgrounds(ev.data.data);
+            }
+          };
+        }
+      } catch(e) {}
+
+      let tries = 0;
+      const waitDb = setInterval(() => {
+        tries++;
+        if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+          clearInterval(waitDb);
+          try {
+            const fdb = firebase.firestore();
+            fdb.collection('system').doc('hero_backgrounds').onSnapshot((doc) => {
+              if (doc && doc.exists) {
+                const data = doc.data();
+                localStorage.setItem('english_master_hero_bg_config', JSON.stringify(data));
+                applyHeroBackgrounds(data);
+              }
+            }, () => {
+              fdb.collection('settings').doc('hero_backgrounds').onSnapshot((sdoc) => {
+                if (sdoc && sdoc.exists) {
+                  const sdata = sdoc.data();
+                  localStorage.setItem('english_master_hero_bg_config', JSON.stringify(sdata));
+                  applyHeroBackgrounds(sdata);
+                }
+              });
+            });
+          } catch(e) {}
+        } else if (tries > 30) {
+          clearInterval(waitDb);
+        }
+      }, 300);
     })();
   </script>
 </body>

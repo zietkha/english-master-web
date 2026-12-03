@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v8">
+  <link rel="stylesheet" href="styles.css?v=20261203-v9">
 </head>
 <body>
 
@@ -461,6 +461,74 @@
       </form>
     </section>
 
+    <!-- 7. Hero Banner Background Manager (Image / Live Photo / Looping Video) -->
+    <section id="adminHeroBgSection" class="card admin-section-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Nền Hero Banner (Ảnh, Live Photo &amp; Video ngắn lặp)</h2>
+          <p class="card-subtitle">Tùy chỉnh nền riêng cho từng slide đầu trang (hỗ trợ JPG/PNG/GIF/WebP hoặc video ngắn MP4/MOV/WebM tự lặp).</p>
+        </div>
+        <div class="row-wrap">
+          <button class="btn-secondary btn-sm" type="button" onclick="resetHeroBgConfig()">Khôi phục mặc định</button>
+          <button class="btn-primary btn-sm" type="button" onclick="saveHeroBgConfig()">Lưu nền Hero</button>
+        </div>
+      </div>
+
+      <div class="admin-callout">
+        <strong>Mẹo tải Live Photo &amp; Video ngắn:</strong> Ảnh tĩnh tải từ máy tự động nén gọn. Với <strong>video ngắn / Live Photo (.mp4, .mov, .webm)</strong> hoặc <strong>GIF động</strong> dung lượng dưới ~700KB có thể chọn trực tiếp từ máy; nếu file lớn hơn, hãy dán đường dẫn URL trực tiếp (Cloudinary, GitHub, Firebase Storage...) để phát mượt và đồng bộ tức thì.
+      </div>
+
+      <div class="admin-hero-slides-grid">
+        <div class="admin-slide-card">
+          <div class="row-between">
+            <strong>Slide 1 · Ôn IELTS A1–C2</strong>
+            <button type="button" class="btn-secondary btn-sm" onclick="clearAdminHeroSlide(0)">Về mặc định</button>
+          </div>
+          <div id="adminHeroPreview0" class="admin-slide-preview">Nền mặc định (Vàng)</div>
+          <div class="row-wrap">
+            <label class="btn-secondary btn-sm">Chọn ảnh / video<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onchange="handleAdminHeroFileSelect(0, event)"></label>
+            <input type="url" id="adminHeroUrl0" class="input-field" placeholder="Hoặc dán URL ảnh / GIF / MP4..." oninput="handleAdminHeroUrlInput(0, event)">
+          </div>
+        </div>
+
+        <div class="admin-slide-card">
+          <div class="row-between">
+            <strong>Slide 2 · Tiếng Anh Tiểu học</strong>
+            <button type="button" class="btn-secondary btn-sm" onclick="clearAdminHeroSlide(1)">Về mặc định</button>
+          </div>
+          <div id="adminHeroPreview1" class="admin-slide-preview">Nền mặc định (Xanh Navy)</div>
+          <div class="row-wrap">
+            <label class="btn-secondary btn-sm">Chọn ảnh / video<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onchange="handleAdminHeroFileSelect(1, event)"></label>
+            <input type="url" id="adminHeroUrl1" class="input-field" placeholder="Hoặc dán URL ảnh / GIF / MP4..." oninput="handleAdminHeroUrlInput(1, event)">
+          </div>
+        </div>
+
+        <div class="admin-slide-card">
+          <div class="row-between">
+            <strong>Slide 3 · Tách từ &amp; Quiz AI</strong>
+            <button type="button" class="btn-secondary btn-sm" onclick="clearAdminHeroSlide(2)">Về mặc định</button>
+          </div>
+          <div id="adminHeroPreview2" class="admin-slide-preview">Nền mặc định (San hô)</div>
+          <div class="row-wrap">
+            <label class="btn-secondary btn-sm">Chọn ảnh / video<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onchange="handleAdminHeroFileSelect(2, event)"></label>
+            <input type="url" id="adminHeroUrl2" class="input-field" placeholder="Hoặc dán URL ảnh / GIF / MP4..." oninput="handleAdminHeroUrlInput(2, event)">
+          </div>
+        </div>
+
+        <div class="admin-slide-card">
+          <div class="row-between">
+            <strong>Slide 4 · Flashcard &amp; Phát âm</strong>
+            <button type="button" class="btn-secondary btn-sm" onclick="clearAdminHeroSlide(3)">Về mặc định</button>
+          </div>
+          <div id="adminHeroPreview3" class="admin-slide-preview">Nền mặc định (Ngọc lam)</div>
+          <div class="row-wrap">
+            <label class="btn-secondary btn-sm">Chọn ảnh / video<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onchange="handleAdminHeroFileSelect(3, event)"></label>
+            <input type="url" id="adminHeroUrl3" class="input-field" placeholder="Hoặc dán URL ảnh / GIF / MP4..." oninput="handleAdminHeroUrlInput(3, event)">
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Temporary Password Modal -->
@@ -500,7 +568,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="curriculum.js?v=20261202-v4"></script>
-  <script src="admin.js?v=20261202-v4"></script>
+  <script src="curriculum.js?v=20261203-v9"></script>
+  <script src="admin.js?v=20261203-v9"></script>
 </body>
 </html>
