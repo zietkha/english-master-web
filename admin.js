@@ -1699,47 +1699,36 @@ function populateFounderForm(config) {
 function handleAdminFounderFileSelect(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
-
+  event.target.value = '';
   const reader = new FileReader();
   reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      // Compress/resize image to maximum 500x500 to keep performance ultra fast
-      const canvas = document.createElement('canvas');
-      const maxDim = 500;
-      let width = img.width;
-      let height = img.height;
-      if (width > height) {
-        if (width > maxDim) {
-          height = Math.round((height * maxDim) / width);
-          width = maxDim;
-        }
-      } else {
-        if (height > maxDim) {
-          width = Math.round((width * maxDim) / height);
-          height = maxDim;
-        }
-      }
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
-      
-      const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-      currentFounderPhotoBase64 = compressedDataUrl;
-      currentFounderPhoto = compressedDataUrl;
-      
-      const photoPreview = document.getElementById('adminFounderPhotoPreview');
-      if (photoPreview) photoPreview.src = compressedDataUrl;
-      
-      const photoUrlInput = document.getElementById('adminFounderPhotoUrlInput');
-      if (photoUrlInput) photoUrlInput.value = '';
-      
-      showToast('📸 Đã tải ảnh lên thành công! Hãy nhấn "Lưu Thay Đổi" để áp dụng.');
-    };
-    img.src = e.target.result;
+    openImageCropper({
+      src: e.target.result,
+      targetType: 'founder',
+      ratio: '1:1',
+      outW: 500,
+      outH: 500,
+      title: 'Cắt & chỉnh ảnh đại diện Tác giả'
+    });
   };
   reader.readAsDataURL(file);
+}
+
+function openFounderPhotoCropper() {
+  const urlInput = document.getElementById('adminFounderPhotoUrlInput');
+  const src = currentFounderPhotoBase64 || (urlInput && urlInput.value.trim()) || currentFounderPhoto || 'founder.jpg';
+  if (!src) {
+    showToast('Chưa có ảnh tác giả để cắt. Hãy chọn ảnh từ máy trước!', 'danger');
+    return;
+  }
+  openImageCropper({
+    src,
+    targetType: 'founder',
+    ratio: '1:1',
+    outW: 500,
+    outH: 500,
+    title: 'Cắt & chỉnh ảnh đại diện Tác giả'
+  });
 }
 
 function handleAdminFounderUrlInput(event) {
@@ -1937,7 +1926,7 @@ function handleAdminHeroFileSelect(idx, event) {
     return;
   }
 
-  if (file.type === 'image/gif' || file.type === 'image/webp') {
+  if (file.type === 'image/gif') {
     if (file.size <= 750 * 1024) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1945,34 +1934,49 @@ function handleAdminHeroFileSelect(idx, event) {
         const urlInput = document.getElementById(`adminHeroUrl${idx}`);
         if (urlInput) urlInput.value = '';
         renderAdminHeroSlidePreview(idx);
-        showToast(`Đã nạp ảnh động cho Slide ${idx + 1}. Nhớ bấm "Lưu nền Hero"!`);
+        showToast(`Đã nạp GIF động cho Slide ${idx + 1}. Nhớ bấm "Lưu nền Hero"!`);
       };
       reader.readAsDataURL(file);
+      event.target.value = '';
       return;
     }
   }
 
   const reader = new FileReader();
   reader.onload = (e) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const maxDim = 1400;
-      let w = img.width, h = img.height;
-      if (w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
-      canvas.width = w;
-      canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      const compressed = canvas.toDataURL('image/jpeg', 0.82);
-      currentHeroBgSlides[idx] = { type: 'image', url: compressed };
-      const urlInput = document.getElementById(`adminHeroUrl${idx}`);
-      if (urlInput) urlInput.value = '';
-      renderAdminHeroSlidePreview(idx);
-      showToast(`Đã tối ưu ảnh cho Slide ${idx + 1}. Nhớ bấm "Lưu nền Hero"!`);
-    };
-    img.src = e.target.result;
+    openImageCropper({
+      src: e.target.result,
+      targetType: 'hero',
+      slideIndex: idx,
+      ratio: '16:9',
+      outW: 1600,
+      outH: 900,
+      title: `Cắt & chỉnh nền Slide ${idx + 1}`
+    });
   };
   reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function openHeroSlideCropper(idx) {
+  const slide = currentHeroBgSlides[idx];
+  if (!slide || !slide.url || slide.type === 'default') {
+    showToast(`Slide ${idx + 1} đang dùng nền mặc định. Hãy chọn ảnh từ máy trước khi cắt!`, 'danger');
+    return;
+  }
+  if (detectHeroMediaType(slide.url, slide.type) === 'video') {
+    showToast('Video không hỗ trợ cắt bằng trình ảnh tĩnh.', 'danger');
+    return;
+  }
+  openImageCropper({
+    src: slide.url,
+    targetType: 'hero',
+    slideIndex: idx,
+    ratio: '16:9',
+    outW: 1600,
+    outH: 900,
+    title: `Cắt & chỉnh nền Slide ${idx + 1}`
+  });
 }
 
 function clearAdminHeroSlide(idx) {
@@ -2027,4 +2031,357 @@ async function resetHeroBgConfig() {
   currentHeroBgSlides = JSON.parse(JSON.stringify(DEFAULT_HERO_BG_CONFIG.slides));
   [0, 1, 2, 3].forEach(i => clearAdminHeroSlide(i));
   await saveHeroBgConfig();
+}
+
+/* ==========================================================================
+   9. Interactive Image Cropper & Resizer (Hero Slides & Founder Photo)
+   ========================================================================== */
+const cropperState = {
+  img: null,
+  targetType: 'hero',
+  slideIndex: 0,
+  ratioKey: '16:9',
+  outW: 1600,
+  outH: 900,
+  quality: 0.85,
+  zoom: 1,
+  rotation: 0,
+  flipX: 1,
+  offsetX: 0,
+  offsetY: 0,
+  dragging: false,
+  lastX: 0,
+  lastY: 0,
+  eventsBound: false
+};
+
+const CROPPER_RATIOS = {
+  '16:9': { w: 16, h: 9, presetW: 1600, presetH: 900 },
+  '21:9': { w: 21, h: 9, presetW: 1680, presetH: 720 },
+  '16:10': { w: 16, h: 10, presetW: 1440, presetH: 900 },
+  '4:3': { w: 4, h: 3, presetW: 1200, presetH: 900 },
+  '1:1': { w: 1, h: 1, presetW: 500, presetH: 500 },
+  'custom': null
+};
+
+function openImageCropper({ src, targetType = 'hero', slideIndex = 0, ratio = '16:9', outW = 1600, outH = 900, title = 'Chỉnh sửa & Cắt ảnh' }) {
+  const modal = document.getElementById('imageCropperModal');
+  if (!modal) return;
+
+  const img = new Image();
+  if (!src.startsWith('data:')) img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    cropperState.img = img;
+    cropperState.targetType = targetType;
+    cropperState.slideIndex = slideIndex;
+    cropperState.ratioKey = ratio;
+    cropperState.outW = outW;
+    cropperState.outH = outH;
+    cropperState.quality = 0.85;
+    cropperState.rotation = 0;
+    cropperState.flipX = 1;
+    cropperState.offsetX = 0;
+    cropperState.offsetY = 0;
+
+    const titleEl = document.getElementById('cropperModalTitle');
+    if (titleEl) titleEl.textContent = title;
+    const wEl = document.getElementById('cropperOutW');
+    const hEl = document.getElementById('cropperOutH');
+    if (wEl) wEl.value = outW;
+    if (hEl) hEl.value = outH;
+    const qRange = document.getElementById('cropperQualityRange');
+    const qVal = document.getElementById('cropperQualityVal');
+    if (qRange) qRange.value = 0.85;
+    if (qVal) qVal.textContent = '85%';
+
+    syncCropperRatioPills();
+    fitImageToCropBox();
+    bindCropperCanvasEvents();
+    modal.classList.add('active');
+    renderImageCropper();
+  };
+  img.onerror = () => {
+    showToast('Không thể tải ảnh này để cắt (có thể do chặn CORS từ link ngoài). Hãy tải ảnh về máy rồi chọn trực tiếp!', 'danger');
+  };
+  img.src = src;
+}
+
+function closeImageCropper() {
+  const modal = document.getElementById('imageCropperModal');
+  if (modal) modal.classList.remove('active');
+  cropperState.dragging = false;
+}
+
+function getCropBoxRect(canvas) {
+  const pad = 22;
+  const availW = canvas.width - pad * 2;
+  const availH = canvas.height - pad * 2;
+  const targetRatio = Math.max(0.2, (cropperState.outW || 1600) / Math.max(1, cropperState.outH || 900));
+  let boxW = availW;
+  let boxH = boxW / targetRatio;
+  if (boxH > availH) {
+    boxH = availH;
+    boxW = boxH * targetRatio;
+  }
+  return {
+    x: (canvas.width - boxW) / 2,
+    y: (canvas.height - boxH) / 2,
+    w: boxW,
+    h: boxH
+  };
+}
+
+function fitImageToCropBox() {
+  const canvas = document.getElementById('cropperCanvas');
+  if (!canvas || !cropperState.img) return;
+  const box = getCropBoxRect(canvas);
+  const rotRad = Math.abs(cropperState.rotation % 180) === 90;
+  const imgW = rotRad ? cropperState.img.height : cropperState.img.width;
+  const imgH = rotRad ? cropperState.img.width : cropperState.img.height;
+  const coverScale = Math.max(box.w / imgW, box.h / imgH);
+  cropperState.zoom = Number(Math.max(0.4, Math.min(3.5, coverScale)).toFixed(2));
+  cropperState.offsetX = 0;
+  cropperState.offsetY = 0;
+
+  const zoomRange = document.getElementById('cropperZoomRange');
+  const zoomVal = document.getElementById('cropperZoomVal');
+  if (zoomRange) zoomRange.value = cropperState.zoom;
+  if (zoomVal) zoomVal.textContent = `${cropperState.zoom.toFixed(2)}x`;
+}
+
+function renderImageCropper() {
+  const canvas = document.getElementById('cropperCanvas');
+  if (!canvas || !cropperState.img) return;
+  const ctx = canvas.getContext('2d');
+  const cw = canvas.width;
+  const ch = canvas.height;
+  const box = getCropBoxRect(canvas);
+
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.fillStyle = '#071A33';
+  ctx.fillRect(0, 0, cw, ch);
+
+  ctx.save();
+  ctx.translate(cw / 2 + cropperState.offsetX, ch / 2 + cropperState.offsetY);
+  ctx.rotate((cropperState.rotation * Math.PI) / 180);
+  ctx.scale(cropperState.zoom * cropperState.flipX, cropperState.zoom);
+  ctx.drawImage(cropperState.img, -cropperState.img.width / 2, -cropperState.img.height / 2);
+  ctx.restore();
+
+  // Dim outside crop box
+  ctx.fillStyle = 'rgba(4, 15, 30, 0.65)';
+  ctx.fillRect(0, 0, cw, box.y);
+  ctx.fillRect(0, box.y + box.h, cw, ch - (box.y + box.h));
+  ctx.fillRect(0, box.y, box.x, box.h);
+  ctx.fillRect(box.x + box.w, box.y, cw - (box.x + box.w), box.h);
+
+  // Rule-of-thirds gridlines
+  ctx.strokeStyle = 'rgba(255, 253, 245, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i <= 2; i++) {
+    const gx = box.x + (box.w * i) / 3;
+    const gy = box.y + (box.h * i) / 3;
+    ctx.moveTo(gx, box.y);
+    ctx.lineTo(gx, box.y + box.h);
+    ctx.moveTo(box.x, gy);
+    ctx.lineTo(box.x + box.w, gy);
+  }
+  ctx.stroke();
+
+  // Crop frame border
+  ctx.strokeStyle = '#FFC72C';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(box.x, box.y, box.w, box.h);
+
+  const metaBadge = document.getElementById('cropperMetaBadge');
+  if (metaBadge) {
+    metaBadge.textContent = `${cropperState.outW} × ${cropperState.outH} px`;
+  }
+}
+
+function bindCropperCanvasEvents() {
+  if (cropperState.eventsBound) return;
+  const canvas = document.getElementById('cropperCanvas');
+  if (!canvas) return;
+  cropperState.eventsBound = true;
+
+  const getPt = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    cropperState.dragging = true;
+    const pt = getPt(e);
+    cropperState.lastX = pt.x;
+    cropperState.lastY = pt.y;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!cropperState.dragging) return;
+    const pt = getPt(e);
+    cropperState.offsetX += pt.x - cropperState.lastX;
+    cropperState.offsetY += pt.y - cropperState.lastY;
+    cropperState.lastX = pt.x;
+    cropperState.lastY = pt.y;
+    renderImageCropper();
+  });
+
+  const endDrag = () => { cropperState.dragging = false; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.08 : -0.08;
+    const nextZoom = Math.max(0.4, Math.min(3.5, cropperState.zoom + delta));
+    handleCropperZoomInput(nextZoom);
+  }, { passive: false });
+}
+
+function handleCropperZoomInput(val) {
+  cropperState.zoom = Math.max(0.4, Math.min(3.5, parseFloat(val) || 1));
+  const zoomRange = document.getElementById('cropperZoomRange');
+  const zoomVal = document.getElementById('cropperZoomVal');
+  if (zoomRange) zoomRange.value = cropperState.zoom;
+  if (zoomVal) zoomVal.textContent = `${cropperState.zoom.toFixed(2)}x`;
+  renderImageCropper();
+}
+
+function rotateImageCropper(deg) {
+  cropperState.rotation = (cropperState.rotation + deg + 360) % 360;
+  fitImageToCropBox();
+  renderImageCropper();
+}
+
+function flipImageCropper() {
+  cropperState.flipX *= -1;
+  renderImageCropper();
+}
+
+function resetImageCropper() {
+  cropperState.rotation = 0;
+  cropperState.flipX = 1;
+  fitImageToCropBox();
+  renderImageCropper();
+}
+
+function syncCropperRatioPills() {
+  document.querySelectorAll('#cropperRatioPills .cropper-pill-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.ratio === cropperState.ratioKey);
+  });
+}
+
+function setCropperRatio(key) {
+  cropperState.ratioKey = key;
+  syncCropperRatioPills();
+  const preset = CROPPER_RATIOS[key];
+  if (preset) {
+    cropperState.outW = cropperState.targetType === 'founder' && key === '1:1' ? 500 : preset.presetW;
+    cropperState.outH = cropperState.targetType === 'founder' && key === '1:1' ? 500 : preset.presetH;
+    const wEl = document.getElementById('cropperOutW');
+    const hEl = document.getElementById('cropperOutH');
+    if (wEl) wEl.value = cropperState.outW;
+    if (hEl) hEl.value = cropperState.outH;
+  }
+  fitImageToCropBox();
+  renderImageCropper();
+}
+
+function handleCropperDimChange(changed) {
+  const wEl = document.getElementById('cropperOutW');
+  const hEl = document.getElementById('cropperOutH');
+  let w = Math.max(120, Math.min(2400, parseInt(wEl?.value, 10) || 1200));
+  let h = Math.max(120, Math.min(2400, parseInt(hEl?.value, 10) || 675));
+
+  const preset = CROPPER_RATIOS[cropperState.ratioKey];
+  if (preset) {
+    if (changed === 'w') {
+      h = Math.max(120, Math.min(2400, Math.round((w * preset.h) / preset.w)));
+      if (hEl) hEl.value = h;
+    } else {
+      w = Math.max(120, Math.min(2400, Math.round((h * preset.w) / preset.h)));
+      if (wEl) wEl.value = w;
+    }
+  }
+  cropperState.outW = w;
+  cropperState.outH = h;
+  renderImageCropper();
+}
+
+function handleCropperQualityInput(val) {
+  cropperState.quality = Math.max(0.55, Math.min(0.95, parseFloat(val) || 0.85));
+  const qVal = document.getElementById('cropperQualityVal');
+  if (qVal) qVal.textContent = `${Math.round(cropperState.quality * 100)}%`;
+}
+
+function applyCroppedImage() {
+  const stageCanvas = document.getElementById('cropperCanvas');
+  if (!stageCanvas || !cropperState.img) return;
+
+  const box = getCropBoxRect(stageCanvas);
+  const outW = Math.max(120, Math.min(2400, cropperState.outW || 1600));
+  const outH = Math.max(120, Math.min(2400, cropperState.outH || 900));
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = outW;
+  outCanvas.height = outH;
+  const ctx = outCanvas.getContext('2d');
+
+  // Fill navy/white background for transparent PNGs or zoomed-out borders
+  ctx.fillStyle = cropperState.targetType === 'founder' ? '#FFFFFF' : '#0B2A52';
+  ctx.fillRect(0, 0, outW, outH);
+
+  const scaleToOut = outW / box.w;
+  const centerXInStage = stageCanvas.width / 2 + cropperState.offsetX - box.x;
+  const centerYInStage = stageCanvas.height / 2 + cropperState.offsetY - box.y;
+
+  ctx.save();
+  ctx.translate(centerXInStage * scaleToOut, centerYInStage * scaleToOut);
+  ctx.rotate((cropperState.rotation * Math.PI) / 180);
+  ctx.scale(cropperState.zoom * scaleToOut * cropperState.flipX, cropperState.zoom * scaleToOut);
+  ctx.drawImage(cropperState.img, -cropperState.img.width / 2, -cropperState.img.height / 2);
+  ctx.restore();
+
+  let q = cropperState.quality;
+  let dataUrl = '';
+  try {
+    dataUrl = outCanvas.toDataURL('image/jpeg', q);
+    while (dataUrl.length > 680 * 1024 && q > 0.5) {
+      q -= 0.08;
+      dataUrl = outCanvas.toDataURL('image/jpeg', q);
+    }
+  } catch (err) {
+    showToast('Không thể xuất ảnh từ nguồn ngoài do CORS. Hãy tải ảnh về máy rồi chọn trực tiếp!', 'danger');
+    return;
+  }
+
+  const approxKb = Math.round((dataUrl.length * 3) / 4 / 1024);
+
+  if (cropperState.targetType === 'founder') {
+    currentFounderPhotoBase64 = dataUrl;
+    currentFounderPhoto = dataUrl;
+    const photoPreview = document.getElementById('adminFounderPhotoPreview');
+    if (photoPreview) photoPreview.src = dataUrl;
+    const photoUrlInput = document.getElementById('adminFounderPhotoUrlInput');
+    if (photoUrlInput) photoUrlInput.value = '';
+    closeImageCropper();
+    showToast(`Đã cắt ảnh Tác giả (${outW}×${outH}px · ~${approxKb}KB). Nhớ bấm "Lưu Thay Đổi"!`);
+    return;
+  }
+
+  const idx = cropperState.slideIndex;
+  currentHeroBgSlides[idx] = { type: 'image', url: dataUrl };
+  const urlInput = document.getElementById(`adminHeroUrl${idx}`);
+  if (urlInput) urlInput.value = '';
+  renderAdminHeroSlidePreview(idx);
+  closeImageCropper();
+  showToast(`Đã cắt nền Slide ${idx + 1} (${outW}×${outH}px · ~${approxKb}KB). Nhớ bấm "Lưu nền Hero"!`);
 }

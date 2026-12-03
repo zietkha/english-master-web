@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v11">
+  <link rel="stylesheet" href="styles.css?v=20261203-v12">
 </head>
 <body>
 
@@ -381,9 +381,12 @@
                 Chọn ảnh từ máy
                 <input type="file" id="adminFounderFileInput" accept="image/*" hidden onchange="handleAdminFounderFileSelect(event)">
               </label>
+              <button type="button" class="btn-secondary btn-sm" onclick="openFounderPhotoCropper()">
+                <i class="fa-solid fa-crop-simple"></i> Cắt / Chỉnh ảnh
+              </button>
               <input type="url" id="adminFounderPhotoUrlInput" class="input-field" placeholder="Hoặc dán đường dẫn URL ảnh..." oninput="handleAdminFounderUrlInput(event)">
             </div>
-            <p class="security-sub">Ảnh tải lên từ máy sẽ tự thu gọn kích thước tối đa 500px để tải trang nhanh hơn.</p>
+            <p class="security-sub">Khi chọn ảnh từ máy, trình cắt &amp; chỉnh kích thước sẽ mở để bạn căn khung chuẩn trước khi lưu lên server.</p>
           </div>
         </div>
 
@@ -487,6 +490,7 @@
           <div id="adminHeroPreview0" class="admin-slide-preview">Nền mặc định (Vàng)</div>
           <div class="row-wrap">
             <label class="btn-secondary btn-sm">Chọn ảnh / video<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onchange="handleAdminHeroFileSelect(0, event)"></label>
+            <button type="button" class="btn-secondary btn-sm" onclick="openHeroSlideCropper(0)"><i class="fa-solid fa-crop-simple"></i> Cắt ảnh</button>
             <input type="url" id="adminHeroUrl0" class="input-field" placeholder="Hoặc dán URL ảnh / GIF / MP4..." oninput="handleAdminHeroUrlInput(0, event)">
           </div>
         </div>
@@ -499,6 +503,7 @@
           <div id="adminHeroPreview1" class="admin-slide-preview">Nền mặc định (Xanh Navy)</div>
           <div class="row-wrap">
             <label class="btn-secondary btn-sm">Chọn ảnh / video<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onchange="handleAdminHeroFileSelect(1, event)"></label>
+            <button type="button" class="btn-secondary btn-sm" onclick="openHeroSlideCropper(1)"><i class="fa-solid fa-crop-simple"></i> Cắt ảnh</button>
             <input type="url" id="adminHeroUrl1" class="input-field" placeholder="Hoặc dán URL ảnh / GIF / MP4..." oninput="handleAdminHeroUrlInput(1, event)">
           </div>
         </div>
@@ -511,6 +516,7 @@
           <div id="adminHeroPreview2" class="admin-slide-preview">Nền mặc định (San hô)</div>
           <div class="row-wrap">
             <label class="btn-secondary btn-sm">Chọn ảnh / video<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onchange="handleAdminHeroFileSelect(2, event)"></label>
+            <button type="button" class="btn-secondary btn-sm" onclick="openHeroSlideCropper(2)"><i class="fa-solid fa-crop-simple"></i> Cắt ảnh</button>
             <input type="url" id="adminHeroUrl2" class="input-field" placeholder="Hoặc dán URL ảnh / GIF / MP4..." oninput="handleAdminHeroUrlInput(2, event)">
           </div>
         </div>
@@ -523,6 +529,7 @@
           <div id="adminHeroPreview3" class="admin-slide-preview">Nền mặc định (Ngọc lam)</div>
           <div class="row-wrap">
             <label class="btn-secondary btn-sm">Chọn ảnh / video<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onchange="handleAdminHeroFileSelect(3, event)"></label>
+            <button type="button" class="btn-secondary btn-sm" onclick="openHeroSlideCropper(3)"><i class="fa-solid fa-crop-simple"></i> Cắt ảnh</button>
             <input type="url" id="adminHeroUrl3" class="input-field" placeholder="Hoặc dán URL ảnh / GIF / MP4..." oninput="handleAdminHeroUrlInput(3, event)">
           </div>
         </div>
@@ -558,6 +565,69 @@
     </div>
   </div>
 
+  <!-- Image Cropper & Resizer Modal -->
+  <div id="imageCropperModal" class="modal-overlay">
+    <div class="modal-dialog cropper-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="cropperModalTitle" class="card-title">Chỉnh sửa &amp; Cắt ảnh chuẩn kích thước</h3>
+          <p class="card-subtitle">Kéo để căn vị trí, cuộn hoặc kéo thanh Zoom, xoay 90° và chọn kích thước xuất lên server.</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeImageCropper()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="cropper-stage-wrap">
+          <canvas id="cropperCanvas" width="720" height="360"></canvas>
+          <span id="cropperMetaBadge" class="cropper-meta-badge">1600 × 900 px</span>
+        </div>
+
+        <div class="cropper-controls-grid">
+          <div class="cropper-panel-box">
+            <div class="row-between">
+              <span class="form-label" style="margin:0;">Thu phóng &amp; Xoay ảnh</span>
+              <span id="cropperZoomVal" class="mono" style="font-size:0.78rem;font-weight:700;">1.00x</span>
+            </div>
+            <input type="range" id="cropperZoomRange" class="cropper-range" min="0.4" max="3.5" step="0.02" value="1" oninput="handleCropperZoomInput(this.value)">
+            <div class="row-wrap">
+              <button type="button" class="btn-secondary btn-sm" onclick="rotateImageCropper(-90)"><i class="fa-solid fa-rotate-left"></i> Xoay -90°</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="rotateImageCropper(90)"><i class="fa-solid fa-rotate-right"></i> Xoay +90°</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="flipImageCropper()"><i class="fa-solid fa-left-right"></i> Lật</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="resetImageCropper()">Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="cropper-panel-box">
+            <span class="form-label" style="margin:0;">Tỉ lệ khung &amp; Kích thước server (px)</span>
+            <div id="cropperRatioPills" class="cropper-ratio-pills">
+              <button type="button" class="cropper-pill-btn active" data-ratio="16:9" onclick="setCropperRatio('16:9')">16:9 Banner</button>
+              <button type="button" class="cropper-pill-btn" data-ratio="21:9" onclick="setCropperRatio('21:9')">21:9 Rộng</button>
+              <button type="button" class="cropper-pill-btn" data-ratio="16:10" onclick="setCropperRatio('16:10')">16:10</button>
+              <button type="button" class="cropper-pill-btn" data-ratio="4:3" onclick="setCropperRatio('4:3')">4:3</button>
+              <button type="button" class="cropper-pill-btn" data-ratio="1:1" onclick="setCropperRatio('1:1')">1:1 Vuông</button>
+              <button type="button" class="cropper-pill-btn" data-ratio="custom" onclick="setCropperRatio('custom')">Tự do</button>
+            </div>
+            <div class="cropper-dims-row">
+              <input type="number" id="cropperOutW" class="input-field" min="120" max="2400" value="1600" title="Chiều rộng (px)" oninput="handleCropperDimChange('w')">
+              <span class="mono" style="font-weight:800;">×</span>
+              <input type="number" id="cropperOutH" class="input-field" min="120" max="2400" value="900" title="Chiều cao (px)" oninput="handleCropperDimChange('h')">
+            </div>
+            <div class="row-between">
+              <span class="security-sub">Chất lượng nén: <strong id="cropperQualityVal">85%</strong></span>
+              <input type="range" id="cropperQualityRange" class="cropper-range" style="max-width:140px;" min="0.55" max="0.95" step="0.05" value="0.85" oninput="handleCropperQualityInput(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn-primary btn-block" onclick="applyCroppedImage()">
+            <i class="fa-solid fa-check"></i> Áp dụng ảnh đã cắt
+          </button>
+          <button type="button" class="btn-secondary" onclick="closeImageCropper()">Hủy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast">
     <i id="toastIcon" class="fa-solid fa-circle-check"></i>
@@ -569,6 +639,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="curriculum.js?v=20261203-v9"></script>
-  <script src="admin.js?v=20261203-v9"></script>
+  <script src="admin.js?v=20261203-v12"></script>
 </body>
 </html>
