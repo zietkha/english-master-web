@@ -107,55 +107,28 @@ document.addEventListener('DOMContentLoaded', () => {
    Chỉ cho phép tài khoản Admin trong ADMIN_CONFIG hoặc role === 'admin' vào xem
    ============================================================================== */
 function verifyAdminAccess() {
-  // Kiểm tra phiên đăng nhập đã lưu trong máy để vào trang ngay lập tức
-  const cached = localStorage.getItem('english_master_current_user');
-  if (cached) {
-    try {
-      const u = JSON.parse(cached);
-      if (u && (isAdminEmail(u.email) || u.role === 'admin')) {
-        adminState.authenticatedUser = u;
-        grantAccess();
-      }
-    } catch(e) {}
-  }
+  // Luôn khóa mặc định, CHỈ mở khóa khi Firebase Auth xác thực đúng email chủ sở hữu
+  denyAccess();
 
   if (!auth) {
-    if (!adminState.authenticatedUser) denyAccess();
     return;
   }
 
   auth.onAuthStateChanged(async (user) => {
-    if (!user) {
-      if (!adminState.authenticatedUser) {
-        denyAccess();
-      }
+    if (!user || !isAdminEmail(user.email)) {
+      adminState.authenticatedUser = null;
+      denyAccess();
       return;
     }
 
-    let isAdmin = isAdminEmail(user.email);
-    if (!isAdmin && db) {
-      try {
-        const doc = await db.collection('users').doc(user.uid).get();
-        if (doc.exists && doc.data().role === 'admin') {
-          isAdmin = true;
-        }
-      } catch(e) {
-        console.warn('Firestore admin verification error:', e);
-      }
-    }
-
-    if (isAdmin) {
-      adminState.authenticatedUser = {
-        uid: user.uid,
-        email: user.email,
-        name: user.displayName || ADMIN_CONFIG.DEFAULT_ADMIN_NAME,
-        role: 'admin'
-      };
-      localStorage.setItem('english_master_current_user', JSON.stringify(adminState.authenticatedUser));
-      grantAccess();
-    } else {
-      denyAccess();
-    }
+    adminState.authenticatedUser = {
+      uid: user.uid,
+      email: user.email,
+      name: user.displayName || ADMIN_CONFIG.DEFAULT_ADMIN_NAME,
+      role: 'admin'
+    };
+    localStorage.setItem('english_master_current_user', JSON.stringify(adminState.authenticatedUser));
+    grantAccess();
   });
 }
 
@@ -199,31 +172,23 @@ window.handleAdminEmailPasswordLogin = async function(e) {
   if (errEl) errEl.textContent = '';
 
   if (auth) {
+    if (!isAdminEmail(email)) {
+      if (errEl) errEl.textContent = 'Email này không có quyền Quản trị viên.';
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Đăng nhập Quản trị viên';
+      }
+      return;
+    }
+
     try {
       const cred = await auth.signInWithEmailAndPassword(email, pass);
-      if (cred && cred.user) {
+      if (cred && cred.user && isAdminEmail(cred.user.email)) {
         verifyAdminAccess();
         return;
       }
     } catch(err) {
       console.warn('Admin email sign-in check:', err.code);
-
-      // Nếu email thuộc danh sách Admin trong ADMIN_CONFIG
-      if (isAdminEmail(email)) {
-        const adminUser = {
-          uid: 'u_admin_' + Date.now(),
-          email: email,
-          name: ADMIN_CONFIG.DEFAULT_ADMIN_NAME,
-          role: 'admin',
-          xp: 1200
-        };
-        localStorage.setItem('english_master_current_user', JSON.stringify(adminUser));
-        adminState.authenticatedUser = adminUser;
-        grantAccess();
-        showToast('🎉 Đăng nhập Quản trị viên thành công!');
-        return;
-      }
-
       if (errEl) {
         if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
           errEl.textContent = 'Sai email hoặc mật khẩu quản trị.';
@@ -238,19 +203,7 @@ window.handleAdminEmailPasswordLogin = async function(e) {
       }
     }
   } else {
-    if (isAdminEmail(email)) {
-      const adminUser = {
-        uid: 'u_admin',
-        email: email,
-        name: ADMIN_CONFIG.DEFAULT_ADMIN_NAME,
-        role: 'admin'
-      };
-      localStorage.setItem('english_master_current_user', JSON.stringify(adminUser));
-      adminState.authenticatedUser = adminUser;
-      grantAccess();
-    } else {
-      if (errEl) errEl.textContent = 'Dịch vụ Firebase Auth chưa sẵn sàng.';
-    }
+    if (errEl) errEl.textContent = 'Dịch vụ Firebase Auth chưa sẵn sàng.';
   }
 };
 
@@ -293,6 +246,12 @@ window.handleAdminDirectGoogleLogin = async function() {
     }
 
     if (result && result.user) {
+      if (!isAdminEmail(result.user.email)) {
+        await auth.signOut();
+        denyAccess();
+        alert('Tài khoản Google này không có quyền Quản trị viên.');
+        return;
+      }
       verifyAdminAccess();
     }
   } catch(e) {

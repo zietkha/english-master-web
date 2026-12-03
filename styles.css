@@ -745,9 +745,6 @@ code, .font-mono { font-family: var(--font-mono); }
   gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
 }
 
-.author-edit-btn { display: none; }
-.author-edit-btn.is-visible { display: inline-flex; }
-
 .author-card {
   background: var(--surface); border: 2px solid var(--border); border-radius: var(--r-lg);
   box-shadow: var(--shadow-lg); padding: clamp(22px, 3.5vw, 36px);

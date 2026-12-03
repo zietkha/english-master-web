@@ -9,16 +9,18 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
     function isAdmin() {
-      return isSignedIn() && (
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
-        request.auth.token.email == 'khasnlh@gmail.com'
-      );
+      return isSignedIn() && request.auth.token.email == 'khasnlh@gmail.com';
     }
 
     match /users/{userId} {
       allow read: if true; // Cho phép đọc để hiển thị BXH và trang quản trị
-      allow update: if isOwner(userId) || isAdmin();
-      allow create: if true; // Cho phép đăng ký học viên mới
+      allow update: if isAdmin() || (
+        isOwner(userId) &&
+        (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
+      );
+      allow create: if isAdmin() || (
+        !('role' in request.resource.data) || request.resource.data.role == 'learner'
+      );
       allow delete: if isAdmin();
     }
 
@@ -60,12 +62,12 @@ service cloud.firestore {
 
     match /settings/{docId} {
       allow read: if true;
-      allow write: if true;
+      allow write: if isAdmin();
     }
 
     match /system/{docId} {
       allow read: if true;
-      allow write: if true;
+      allow write: if isAdmin();
     }
   }
 }
