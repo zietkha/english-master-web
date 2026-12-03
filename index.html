@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v9">
+  <link rel="stylesheet" href="styles.css?v=20261203-v10">
 </head>
 <body>
 
@@ -205,49 +205,45 @@
       </div>
     </section>
 
-    <!-- ABOUT THE AUTHOR SPOTLIGHT (Prominent at Top, Linked to Admin) -->
+    <!-- ABOUT THE AUTHOR SPOTLIGHT (Upright Card + Website Promo Column) -->
     <section class="band band--spotlight" id="authorSpotlightSection">
       <div class="band-inner">
         <div class="author-spotlight-head">
-          <div>
-            <span class="mode-badge">Về dự án &amp; Tác giả</span>
-            <h2>Người xây dựng</h2>
-            <p class="card-subtitle">Sinh viên CNTT · HUTECH, TP.HCM</p>
-          </div>
+          <h2>Người xây dựng &amp; Nền tảng</h2>
+          <p class="card-subtitle">Dự án cá nhân của sinh viên CNTT HUTECH — tự học tiếng Anh miễn phí mỗi ngày.</p>
         </div>
 
-        <div class="author-card">
-          <div class="author-photo-col">
-            <div class="author-avatar-frame">
-              <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=0B3A6E&color=FFFDF5&bold=true'">
+        <div class="spotlight-split">
+          <!-- Left: Upright Author Card -->
+          <div class="author-card">
+            <div class="author-photo-col">
+              <div class="author-avatar-frame">
+                <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=0B3A6E&color=FFFDF5&bold=true'">
+              </div>
+              <div id="landingFounderRoleBadge" class="about-founder-role-badge">Tác giả &amp; lập trình viên</div>
             </div>
-            <div id="landingFounderRoleBadge" class="about-founder-role-badge">Tác giả &amp; lập trình viên</div>
-            <div class="about-founder-socials">
-              <a id="landingFounderGithub" href="https://github.com/zietkha" target="_blank" rel="noopener noreferrer" class="founder-social-btn" title="GitHub"><i class="fa-brands fa-github"></i></a>
-              <a id="landingFounderFacebook" href="#" class="founder-social-btn" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
-              <a id="landingFounderLinkedin" href="#" class="founder-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-            </div>
-          </div>
 
-          <div>
-            <h3 id="landingFounderName" class="author-name-lg">Nguyễn Viết Kha</h3>
-            <p id="landingFounderTitle" class="card-subtitle">Sinh viên CNTT · HUTECH, TP.HCM</p>
+            <div>
+              <h3 id="landingFounderName" class="author-name-lg">Nguyễn Viết Kha</h3>
+              <p id="landingFounderTitle" class="author-title-center">Sinh viên CNTT · HUTECH, TP.HCM</p>
+            </div>
+
             <p id="landingFounderBio" class="author-bio-text">
               Mình là sinh viên CNTT tại HUTECH, tự xây dựng English Kha Master như một dự án cá nhân để ôn đọc hiểu IELTS và tiếng Anh tiểu học miễn phí.
             </p>
 
-            <div class="author-info-3">
-              <div class="author-info-cell">
-                <div class="author-info-label">Mục đích</div>
-                <div id="landingFounderPurpose" class="author-info-val">Tự ôn IELTS &amp; Tiểu học miễn phí</div>
+            <div class="author-specs-list">
+              <div class="author-spec-row">
+                <span class="author-info-label">Mục đích</span>
+                <span id="landingFounderPurpose" class="author-info-val">Tự ôn IELTS &amp; Tiểu học miễn phí</span>
               </div>
-              <div class="author-info-cell">
-                <div class="author-info-label">Công nghệ</div>
-                <div id="landingFounderTech" class="author-info-val">HTML/CSS/JS · Firebase · Gemini</div>
+              <div class="author-spec-row">
+                <span class="author-info-label">Công nghệ</span>
+                <span id="landingFounderTech" class="author-info-val">HTML/CSS/JS · Firebase · Gemini</span>
               </div>
-              <div class="author-info-cell">
-                <div class="author-info-label">Trạng thái</div>
-                <div id="landingFounderVision" class="author-info-val">Đang hoàn thiện &amp; thêm bài mới</div>
+              <div class="author-spec-row">
+                <span class="author-info-label">Trạng thái</span>
+                <span id="landingFounderVision" class="author-info-val">Đang hoàn thiện &amp; thêm bài mới</span>
               </div>
             </div>
 
@@ -261,6 +257,53 @@
               <span id="landingFounderQuoteText">Mình làm trang web này từ chính nhu cầu tự học mỗi ngày: đọc bài, lọc từ mới, lật flashcard và làm vài câu quiz kiểm tra.</span>
               <footer id="landingFounderQuoteAuthor">— Nguyễn Viết Kha, Sinh viên CNTT HUTECH</footer>
             </blockquote>
+
+            <div class="about-founder-socials">
+              <a id="landingFounderGithub" href="https://github.com/zietkha" target="_blank" rel="noopener noreferrer" class="founder-social-btn" title="GitHub"><i class="fa-brands fa-github"></i></a>
+              <a id="landingFounderFacebook" href="#" class="founder-social-btn" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
+              <a id="landingFounderLinkedin" href="#" class="founder-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+
+          <!-- Right: Website Showcase & Promos -->
+          <div class="promo-column">
+            <div class="promo-banner-main">
+              <div>
+                <span class="promo-kicker">IELTS Academic · CEFR A1–C2</span>
+                <h3>Dán bất kỳ bài đọc tiếng Anh nào — nhận ngay từ vựng &amp; 5 câu quiz</h3>
+                <p>Hệ thống tự động tóm tắt nội dung tiếng Việt, lọc từ mới kèm nghĩa và tạo bộ trắc nghiệm để bạn ôn tập ngay trong một màn hình.</p>
+              </div>
+              <div class="row-wrap">
+                <button class="btn-primary" onclick="navigateTo('learn');setTimeout(()=>switchMode('ielts'),100)">
+                  Vào học IELTS <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button class="btn-secondary" onclick="navigateTo('explore')">Xem kho bài cộng đồng</button>
+              </div>
+            </div>
+
+            <div class="promo-sub-grid">
+              <div class="promo-card promo-card--teal">
+                <div>
+                  <span class="mode-badge tieuhoc">Tiểu học · Lớp 1–5</span>
+                  <h4>Học từ vựng &amp; nghe mẫu mỗi ngày</h4>
+                  <p>Chủ đề gần gũi cho học sinh tiểu học, có nút nghe chậm 0.75x và câu đố kiểm tra ngắn.</p>
+                </div>
+                <button class="btn-secondary btn-sm" onclick="navigateTo('learn');setTimeout(()=>switchMode('tieuhoc'),100)">
+                  Mở lớp Tiểu học <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+
+              <div class="promo-card promo-card--coral">
+                <div>
+                  <span class="mode-badge">SRS + Web Speech</span>
+                  <h4>Flashcard 3D &amp; Chấm phát âm</h4>
+                  <p>Phân loại từ Cần ôn lại, Đang nhớ, Đã thuộc và đọc trực tiếp qua micro để đối chiếu âm tiết.</p>
+                </div>
+                <button class="btn-secondary btn-sm" onclick="startQuickStudySession()">
+                  Ôn nhanh 5 câu Quiz <i class="fa-solid fa-bolt"></i>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
