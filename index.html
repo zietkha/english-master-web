@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v6">
+  <link rel="stylesheet" href="styles.css?v=20261203-v7">
 </head>
 <body>
 
@@ -200,6 +200,70 @@
       </div>
     </section>
 
+    <!-- ABOUT THE AUTHOR SPOTLIGHT (Prominent at Top, Linked to Admin) -->
+    <section class="band band--spotlight" id="authorSpotlightSection">
+      <div class="band-inner">
+        <div class="author-spotlight-head">
+          <div>
+            <span class="mode-badge">Về dự án &amp; Tác giả</span>
+            <h2>Người xây dựng</h2>
+            <p class="card-subtitle">Sinh viên CNTT · HUTECH, TP.HCM</p>
+          </div>
+          <a id="landingFounderEditBtn" href="admin.html#adminFounderSection" class="btn-secondary btn-sm author-edit-btn">
+            <i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa giới thiệu trong Admin
+          </a>
+        </div>
+
+        <div class="author-card">
+          <div class="author-photo-col">
+            <div class="author-avatar-frame">
+              <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=0B3A6E&color=FFFDF5&bold=true'">
+            </div>
+            <div id="landingFounderRoleBadge" class="about-founder-role-badge">Tác giả &amp; lập trình viên</div>
+            <div class="about-founder-socials">
+              <a id="landingFounderGithub" href="https://github.com/zietkha" target="_blank" rel="noopener noreferrer" class="founder-social-btn" title="GitHub"><i class="fa-brands fa-github"></i></a>
+              <a id="landingFounderFacebook" href="#" class="founder-social-btn" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
+              <a id="landingFounderLinkedin" href="#" class="founder-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+
+          <div>
+            <h3 id="landingFounderName" class="author-name-lg">Nguyễn Viết Kha</h3>
+            <p id="landingFounderTitle" class="card-subtitle">Sinh viên CNTT · HUTECH, TP.HCM</p>
+            <p id="landingFounderBio" class="author-bio-text">
+              Mình là sinh viên CNTT tại HUTECH, tự xây dựng English Kha Master như một dự án cá nhân để ôn đọc hiểu IELTS và tiếng Anh tiểu học miễn phí.
+            </p>
+
+            <div class="author-info-3">
+              <div class="author-info-cell">
+                <div class="author-info-label">Mục đích</div>
+                <div id="landingFounderPurpose" class="author-info-val">Tự ôn IELTS &amp; Tiểu học miễn phí</div>
+              </div>
+              <div class="author-info-cell">
+                <div class="author-info-label">Công nghệ</div>
+                <div id="landingFounderTech" class="author-info-val">HTML/CSS/JS · Firebase · Gemini</div>
+              </div>
+              <div class="author-info-cell">
+                <div class="author-info-label">Trạng thái</div>
+                <div id="landingFounderVision" class="author-info-val">Đang hoàn thiện &amp; thêm bài mới</div>
+              </div>
+            </div>
+
+            <div hidden>
+              <span id="landingFounderEstablished">2024 · TP.HCM</span>
+              <span id="landingFounderCreatedFrom">Dự án cá nhân sinh viên</span>
+              <span id="landingFounderMission">Chia sẻ công cụ tự học miễn phí</span>
+            </div>
+
+            <blockquote class="author-quote">
+              <span id="landingFounderQuoteText">Mình làm trang web này từ chính nhu cầu tự học mỗi ngày: đọc bài, lọc từ mới, lật flashcard và làm vài câu quiz kiểm tra.</span>
+              <footer id="landingFounderQuoteAuthor">— Nguyễn Viết Kha, Sinh viên CNTT HUTECH</footer>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- C. CHỌN LỘ TRÌNH -->
     <section class="band band--cream" id="tracksSection">
       <div class="band-inner">
@@ -317,65 +381,6 @@
             <div class="feature-sticker-icon"><i class="fa-solid fa-trophy"></i></div>
             <h3>XP, Streak &amp; Xếp hạng</h3>
             <p>Ghi nhận thời gian học thực tế, chuỗi ngày học và bảng xếp hạng cộng đồng.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- F. ABOUT THE AUTHOR (All 16 landingFounder* IDs kept) -->
-    <section class="band band--cream">
-      <div class="band-inner">
-        <div class="section-head">
-          <span class="mode-badge">Về dự án</span>
-          <h2>Người xây dựng</h2>
-          <p>Sinh viên CNTT · HUTECH, TP.HCM</p>
-        </div>
-
-        <div class="author-card">
-          <div class="author-photo-col">
-            <div class="author-avatar-frame">
-              <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=0B3A6E&color=FFFDF5&bold=true'">
-            </div>
-            <div id="landingFounderRoleBadge" class="about-founder-role-badge">Tác giả &amp; lập trình viên</div>
-            <div class="about-founder-socials">
-              <a id="landingFounderGithub" href="https://github.com/zietkha" target="_blank" rel="noopener noreferrer" class="founder-social-btn" title="GitHub"><i class="fa-brands fa-github"></i></a>
-              <a id="landingFounderFacebook" href="#" class="founder-social-btn" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
-              <a id="landingFounderLinkedin" href="#" class="founder-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-            </div>
-          </div>
-
-          <div>
-            <h3 id="landingFounderName">Nguyễn Viết Kha</h3>
-            <p id="landingFounderTitle" class="card-subtitle">Sinh viên CNTT · HUTECH, TP.HCM</p>
-            <p id="landingFounderBio" class="card-subtitle">
-              Mình là sinh viên CNTT tại HUTECH, tự xây dựng English Kha Master như một dự án cá nhân để ôn đọc hiểu IELTS và tiếng Anh tiểu học miễn phí.
-            </p>
-
-            <div class="author-info-3">
-              <div class="author-info-cell">
-                <div class="author-info-label">Mục đích</div>
-                <div id="landingFounderPurpose" class="author-info-val">Tự ôn IELTS &amp; Tiểu học miễn phí</div>
-              </div>
-              <div class="author-info-cell">
-                <div class="author-info-label">Công nghệ</div>
-                <div id="landingFounderTech" class="author-info-val">HTML/CSS/JS · Firebase · Gemini</div>
-              </div>
-              <div class="author-info-cell">
-                <div class="author-info-label">Trạng thái</div>
-                <div id="landingFounderVision" class="author-info-val">Đang hoàn thiện &amp; thêm bài mới</div>
-              </div>
-            </div>
-
-            <div hidden>
-              <span id="landingFounderEstablished">2024 · TP.HCM</span>
-              <span id="landingFounderCreatedFrom">Dự án cá nhân sinh viên</span>
-              <span id="landingFounderMission">Chia sẻ công cụ tự học miễn phí</span>
-            </div>
-
-            <blockquote class="author-quote">
-              <span id="landingFounderQuoteText">Mình làm trang web này từ chính nhu cầu tự học mỗi ngày: đọc bài, lọc từ mới, lật flashcard và làm vài câu quiz kiểm tra.</span>
-              <footer id="landingFounderQuoteAuthor">— Nguyễn Viết Kha, Sinh viên CNTT HUTECH</footer>
-            </blockquote>
           </div>
         </div>
       </div>
@@ -1031,6 +1036,17 @@
           b.style.setProperty('--py', (ny * d).toFixed(1) + 'px');
         });
       });
+    })();
+
+    (function syncAdminEditShortcut() {
+      const btn = document.getElementById('landingFounderEditBtn');
+      if (!btn) return;
+      try {
+        const user = JSON.parse(localStorage.getItem('english_master_current_user') || 'null');
+        if (user && user.role === 'admin') {
+          btn.classList.add('is-visible');
+        }
+      } catch(e) {}
     })();
   </script>
 </body>
