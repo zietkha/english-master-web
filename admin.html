@@ -7,690 +7,492 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta name="description" content="Bảng quản trị hệ thống English Kha Master">
 
-  <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <link rel="stylesheet" href="styles.css">
-  <style>
-    .admin-body {
-      max-width: 1100px;
-      margin: 30px auto;
-      padding: 0 20px;
-    }
-    .switch-container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 22px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      gap: 16px;
-    }
-    .toggle-switch {
-      position: relative;
-      display: inline-block;
-      width: 60px;
-      height: 32px;
-      flex-shrink: 0;
-    }
-    .toggle-switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #cbd5e1;
-      transition: .3s;
-      border-radius: 34px;
-    }
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 24px; width: 24px;
-      left: 4px; bottom: 4px;
-      background-color: white;
-      transition: .3s;
-      border-radius: 50%;
-    }
-    input:checked + .slider { background-color: #ef4444; }
-    input:checked + .slider:before { transform: translateX(28px); }
-
-    @media (max-width: 768px) {
-      .admin-body {
-        margin: 16px auto;
-        padding: 0 12px;
-      }
-      .switch-container {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 14px;
-        gap: 14px;
-      }
-      .features-grid {
-        grid-template-columns: 1fr !important;
-        gap: 12px;
-      }
-      .header-actions .btn-secondary {
-        padding: 6px 10px;
-        font-size: 0.78rem;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css?v=20261202-v4">
 </head>
 <body>
 
-  <!-- Admin Header -->
+  <!-- Admin Top Bar -->
   <header class="sticky-header">
     <div class="header-container">
       <div class="logo-area" onclick="window.location.href='index.html'">
-        <div class="logo-icon" style="background: linear-gradient(135deg, #ef4444, #b91c1c);">
+        <div class="logo-icon logo-icon--danger">
           <i class="fa-solid fa-shield-halved"></i>
         </div>
         <div>
-          <h1 class="logo-title" style="background: linear-gradient(135deg, #152238, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-            English Kha Master
-          </h1>
-          <div style="font-size: 0.78rem; color: var(--danger); font-weight: 700;">
-            <i class="fa-solid fa-lock"></i> Bảng Quản Trị Hệ Thống
-          </div>
+          <h1 class="logo-title">English Kha Master</h1>
+          <span class="logo-sub">Bảng quản trị hệ thống</span>
         </div>
       </div>
 
       <div class="header-actions">
-        <a href="index.html" class="btn-secondary" style="text-decoration: none;">
+        <a href="index.html" class="btn-secondary btn-sm">
           <i class="fa-solid fa-arrow-left"></i> Về trang học viên
         </a>
-        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()">
+        <button id="themeToggleBtn" class="theme-toggle-btn" title="Đổi chế độ Sáng / Tối" onclick="toggleTheme()">
           <i class="fa-solid fa-moon"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Access Denied State (Shown if not admin) -->
-  <div id="adminAccessDenied" class="admin-body" style="display: none; text-align: center; margin-top: 40px; margin-bottom: 60px;">
-    <div class="card glass-panel" style="max-width: 500px; margin: 0 auto; padding: 36px 28px; text-align: left;">
-      <div style="text-align: center; margin-bottom: 20px;">
-        <div style="font-size: 3rem; color: var(--danger); margin-bottom: 12px;">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <h2 style="font-size: 1.45rem; font-weight: 800; margin-bottom: 8px;">Khu Vực Dành Cho Quản Trị Viên</h2>
-        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5;">
-          Bạn cần đăng nhập tài khoản có quyền Quản trị (Admin) để cấu hình hệ thống và đổi ảnh/thông tin người sáng lập.
-        </p>
-      </div>
-
-      <!-- Option 1: Direct Email & Password Login -->
-      <form onsubmit="handleAdminEmailPasswordLogin(event)" style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px;">
-        <div>
-          <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 4px;">
-            <i class="fa-solid fa-envelope"></i> Email Quản trị viên:
-          </label>
-          <input type="email" id="adminLoginEmail" class="input-field" value="khasnlh@gmail.com" required style="width: 100%; font-size: 0.88rem;">
+  <!-- Access Denied / Admin Login Gate -->
+  <div id="adminAccessDenied" class="admin-body">
+    <div class="auth-panel-side">
+      <div class="auth-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Xác thực Quản trị viên</h2>
+            <p class="card-subtitle">Đăng nhập bằng tài khoản được cấp quyền Admin trên Firebase để quản lý hệ thống.</p>
+          </div>
         </div>
 
-        <div>
-          <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 4px;">
-            <i class="fa-solid fa-key"></i> Mật khẩu:
-          </label>
-          <input type="password" id="adminLoginPass" class="input-field" placeholder="Nhập mật khẩu của bạn..." required style="width: 100%; font-size: 0.88rem;">
-        </div>
+        <form onsubmit="handleAdminEmailPasswordLogin(event)">
+          <div class="form-group">
+            <label class="form-label" for="adminLoginEmail">Email quản trị viên</label>
+            <input type="email" id="adminLoginEmail" class="input-field" value="khasnlh@gmail.com" required>
+          </div>
 
-        <div id="adminLoginErr" style="color: var(--danger); font-size: 0.82rem; font-weight: 600; min-height: 18px;"></div>
+          <div class="form-group">
+            <label class="form-label" for="adminLoginPass">Mật khẩu</label>
+            <input type="password" id="adminLoginPass" class="input-field" placeholder="Nhập mật khẩu..." required>
+            <div id="adminLoginErr" class="field-error"></div>
+          </div>
 
-        <button id="adminEmailLoginBtn" class="btn-primary" type="submit" style="width: 100%; justify-content: center; padding: 10px; font-weight: 700;">
-          <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập Quản trị viên
+          <button id="adminEmailLoginBtn" class="btn-primary btn-block" type="submit">
+            Đăng nhập Quản trị viên
+          </button>
+        </form>
+
+        <div class="divider">hoặc</div>
+
+        <button id="adminDirectGoogleBtn" class="btn-google form-group" type="button" onclick="handleAdminDirectGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.8 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.4 0-13.8 4.1-17.1 10.1z"/><path fill="#4CAF50" d="M24 45c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.6C29.5 35.9 26.9 37 24 37c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.9 40.5 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.9-2.9 5.3-5.4 6.9l6.6 5.6C39.9 38.1 43 32.6 43 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
+          <span>Đăng nhập bằng Google Admin</span>
         </button>
-      </form>
 
-      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px;">
-        <hr style="flex: 1; border: none; border-top: 1px solid var(--border);">
-        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">HOẶC GOOGLE</span>
-        <hr style="flex: 1; border: none; border-top: 1px solid var(--border);">
-      </div>
-
-      <!-- Option 2: Google Sign-In -->
-      <button id="adminDirectGoogleBtn" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; cursor: pointer; padding: 10px; margin-bottom: 20px;" type="button" onclick="handleAdminDirectGoogleLogin()">
-        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.8 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.4 0-13.8 4.1-17.1 10.1z"/><path fill="#4CAF50" d="M24 45c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.6C29.5 35.9 26.9 37 24 37c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.9 40.5 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.9-2.9 5.3-5.4 6.9l6.6 5.6C39.9 38.1 43 32.6 43 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
-        <span>Đăng nhập với Google Admin</span>
-      </button>
-
-      <!-- Domain Help Callout -->
-      <div id="adminDomainHelpBox" style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 12px; font-size: 0.8rem; line-height: 1.5; color: var(--text-2); margin-bottom: 20px;">
-        <div style="font-weight: 700; color: #d97706; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-          <i class="fa-solid fa-circle-info"></i> Mẹo khi bị lỗi "auth/unauthorized-domain":
+        <div id="adminDomainHelpBox" class="admin-callout">
+          <strong>Lưu ý khi gặp lỗi tên miền Google OAuth:</strong><br>
+          Bạn có thể đăng nhập trực tiếp bằng Email &amp; Mật khẩu ở trên, hoặc thêm tên miền triển khai vào mục <em>Authorized domains</em> trong Firebase Authentication.
         </div>
-        <span>Bạn chỉ cần đăng nhập bằng <b>Email &amp; Mật khẩu</b> ở ô bên trên, hoặc thêm tên miền <code>tienganhsieutoc.netlify.app</code> vào <b>Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains</b>.</span>
-      </div>
 
-      <div style="display: flex; gap: 8px; justify-content: center;">
-        <a href="login.html" class="btn-secondary" style="text-decoration: none; font-size: 0.85rem;">Trang Đăng nhập</a>
-        <a href="index.html" class="btn-secondary" style="text-decoration: none; font-size: 0.85rem;">Về trang chủ</a>
+        <div class="row">
+          <a href="login.html" class="btn-secondary btn-sm btn-block">Trang đăng nhập</a>
+          <a href="index.html" class="btn-secondary btn-sm btn-block">Về trang chủ</a>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Admin Main Dashboard -->
-  <main id="adminMainContent" class="admin-body" style="display: none;">
+  <!-- Admin Main Workspace -->
+  <main id="adminMainContent" class="admin-body">
 
-<!-- Card: Cấu hình Thông tin Nhà Sáng Lập / CEO & Ảnh đại diện -->
-    <div class="card glass-panel" style="margin-bottom: 24px;">
-      <div class="card-header" style="flex-wrap: wrap; gap: 12px;">
-        <div>
-          <h2 class="card-title" style="color: var(--primary);">
-            <i class="fa-solid fa-crown" style="color: #f59e0b;"></i> Cấu Hình Thông Tin Nhà Sáng Lập / CEO &amp; Ảnh Đại Diện
-          </h2>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
-            Tùy chỉnh ảnh chân dung, chức danh, tiểu sử, thông số và lời trích dẫn của Người Sáng Lập hiển thị trên trang chủ cho toàn bộ học viên.
-          </p>
-        </div>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn-secondary" style="font-size: 0.82rem;" type="button" onclick="resetFounderConfig()">
-            <i class="fa-solid fa-rotate-left"></i> Khôi phục mặc định
-          </button>
-          <button class="btn-primary" style="font-size: 0.82rem;" type="button" onclick="saveFounderConfig()">
-            <i class="fa-solid fa-floppy-disk"></i> Lưu Thay Đổi
-          </button>
-        </div>
+    <!-- 1. Top KPI Overview Strip -->
+    <section class="admin-kpi-grid" aria-label="Thống kê tổng quan">
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-label">Tổng số học viên</div>
+        <div id="statTotalUsers" class="admin-kpi-val admin-kpi-val--blue num-tabular">0</div>
+        <div class="admin-kpi-sub">Tài khoản đã đăng ký trên Firestore</div>
       </div>
 
-      <form id="adminFounderForm" onsubmit="event.preventDefault(); saveFounderConfig();" style="display: flex; flex-direction: column; gap: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
-        <!-- Row 1: Photo Uploader & Preview -->
-        <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center; background: rgba(37,99,235,0.04); padding: 18px; border-radius: 12px; border: 1px dashed var(--primary);">
-          <div style="text-align: center; min-width: 140px;">
-            <div style="width: 120px; height: 120px; border-radius: 50%; overflow: hidden; margin: 0 auto 10px; border: 3px solid var(--primary); box-shadow: 0 4px 14px rgba(37,99,235,0.25); position: relative; background: #1e293b;">
-              <img id="adminFounderPhotoPreview" src="founder.jpg" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=2563eb&color=fff&bold=true'">
-            </div>
-            <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Xem trước ảnh</span>
-          </div>
-          <div style="flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px;">
-            <label style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">
-              <i class="fa-solid fa-camera"></i> Đổi Ảnh Chân Dung / Avatar:
-            </label>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-              <label class="btn-primary" style="font-size: 0.82rem; cursor: pointer; padding: 8px 16px; margin: 0; display: inline-flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-upload"></i> Chọn file ảnh từ máy
-                <input type="file" id="adminFounderFileInput" accept="image/*" style="display: none;" onchange="handleAdminFounderFileSelect(event)">
-              </label>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">hoặc dán liên kết (URL) ảnh:</span>
-            </div>
-            <input type="url" id="adminFounderPhotoUrlInput" class="input-field" placeholder="https://example.com/anh-cua-ban.jpg" style="width: 100%; font-size: 0.85rem;" oninput="handleAdminFounderUrlInput(event)">
-            <p style="font-size: 0.76rem; color: var(--text-muted); margin: 0;">
-              💡 <em>Hỗ trợ ảnh JPG, PNG, WebP từ máy tính (tự động tối ưu hóa) hoặc link ảnh trực tiếp từ Imgur, Cloudinary, Facebook, Google Drive...</em>
-            </p>
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-label">Lượt tạo bài học tự động</div>
+        <div id="statAiCalls" class="admin-kpi-val admin-kpi-val--purple num-tabular">0</div>
+        <div class="admin-kpi-sub">Tổng lượt phân tích bài qua Gemini API</div>
+      </div>
+
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-label">Tài khoản đang tạm khóa</div>
+        <div id="statSuspendedUsers" class="admin-kpi-val admin-kpi-val--danger num-tabular">0</div>
+        <div class="admin-kpi-sub">Đang tạm dừng quyền truy cập</div>
+      </div>
+    </section>
+
+    <!-- 2. System Controls: Maintenance Mode + Shared Gemini API Key -->
+    <div class="admin-grid-2">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Trạng thái bảo trì hệ thống</h2>
+            <p class="card-subtitle">Tạm đóng giao diện học viên khi cần nâng cấp kỹ thuật</p>
           </div>
         </div>
 
-        <!-- Row 2: Name, Role, Subtitle -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+        <div class="switch-container">
           <div>
-            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">Họ và Tên:</label>
-            <input type="text" id="adminFounderName" class="input-field" value="Nguyễn Viết Kha" style="width: 100%;">
+            <h3 id="maintenanceStatusTitle" class="card-title">Hệ thống đang hoạt động bình thường</h3>
+            <p class="card-subtitle">Bật công tắc để hiển thị màn hình bảo trì cho người học.</p>
           </div>
-          <div>
-            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">Chức danh / Huy hiệu:</label>
-            <input type="text" id="adminFounderRoleBadge" class="input-field" value="Nhà Sáng Lập &amp; Chủ Tịch CEO" style="width: 100%;">
-          </div>
-          <div>
-            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">Đơn vị / Trường học:</label>
-            <input type="text" id="adminFounderTitle" class="input-field" value="Sinh viên CNTT · Trường Đại học HUTECH, TP.HCM" style="width: 100%;">
-          </div>
-        </div>
-
-        <!-- Row 3: Bio & Quote -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
-          <div>
-            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">Tiểu sử ngắn (Bio):</label>
-            <textarea id="adminFounderBio" class="input-field" rows="3" style="width: 100%; resize: vertical;">Xuất phát từ niềm đam mê công nghệ và mong muốn giúp người Việt học tiếng Anh hiệu quả hơn, tôi đã tự thiết kế và xây dựng English Kha Master — một nền tảng học tập hoàn toàn miễn phí, tích hợp trí tuệ nhân tạo AI hiện đại nhất dành cho mọi lứa tuổi.</textarea>
-          </div>
-          <div>
-            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">Lời trích dẫn truyền cảm hứng (Quote):</label>
-            <textarea id="adminFounderQuoteText" class="input-field" rows="3" style="width: 100%; resize: vertical;">Tôi tin rằng công nghệ và trí tuệ nhân tạo có thể giúp bất kỳ ai — dù ở bất kỳ đâu, điều kiện nào — cũng có thể học tiếng Anh đạt chuẩn quốc tế một cách dễ dàng và hiệu quả nhất. Đó là lý do English Kha Master ra đời.</textarea>
-          </div>
-        </div>
-
-        <!-- Row 4: 6 Key Metrics Grid -->
-        <div>
-          <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); display: block; margin-bottom: 10px;">
-            <i class="fa-solid fa-list-check"></i> 6 Thông số chi tiết hiển thị trên thẻ:
+          <label class="toggle-switch" title="Bật / Tắt chế độ bảo trì">
+            <input type="checkbox" id="maintenanceToggle" onchange="toggleMaintenanceMode()">
+            <span class="slider"></span>
           </label>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
-            <div>
-              <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;">1. Ngày thành lập:</label>
-              <input type="text" id="adminFounderEstablished" class="input-field" value="2024 · TP. Hồ Chí Minh" style="width: 100%; font-size: 0.82rem;">
-            </div>
-            <div>
-              <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;">2. Sáng tạo từ:</label>
-              <input type="text" id="adminFounderCreatedFrom" class="input-field" value="Cá nhân — Khởi nguồn đam mê" style="width: 100%; font-size: 0.82rem;">
-            </div>
-            <div>
-              <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;">3. Mục đích:</label>
-              <input type="text" id="adminFounderPurpose" class="input-field" value="Học tiếng Anh chuẩn &amp; miễn phí cho mọi người" style="width: 100%; font-size: 0.82rem;">
-            </div>
-            <div>
-              <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;">4. Kỳ vọng:</label>
-              <input type="text" id="adminFounderVision" class="input-field" value="Trở thành nền tảng EdTech AI hàng đầu Việt Nam" style="width: 100%; font-size: 0.82rem;">
-            </div>
-            <div>
-              <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;">5. Công nghệ:</label>
-              <input type="text" id="adminFounderTech" class="input-field" value="Gemini AI · Firebase · Netlify · Speech AI" style="width: 100%; font-size: 0.82rem;">
-            </div>
-            <div>
-              <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;">6. Sứ mệnh:</label>
-              <input type="text" id="adminFounderMission" class="input-field" value="&ldquo;Mọi người Việt đều xứng đáng có cơ hội học tập tốt nhất&rdquo;" style="width: 100%; font-size: 0.82rem;">
-            </div>
-          </div>
         </div>
+      </section>
 
-        <!-- Row 5: Social Links -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+      <section class="card">
+        <div class="card-header">
           <div>
-            <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;"><i class="fa-brands fa-github"></i> GitHub URL:</label>
-            <input type="url" id="adminFounderGithub" class="input-field" value="https://github.com/zietkha" style="width: 100%; font-size: 0.82rem;">
+            <h2 class="card-title">Khóa Gemini API dùng chung</h2>
+            <p class="card-subtitle">Lưu khóa trên Firestore để học viên sử dụng tạo bài và hỏi đáp</p>
           </div>
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;"><i class="fa-brands fa-facebook"></i> Facebook URL:</label>
-            <input type="url" id="adminFounderFacebook" class="input-field" placeholder="https://facebook.com/..." style="width: 100%; font-size: 0.82rem;">
-          </div>
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;"><i class="fa-brands fa-linkedin"></i> LinkedIn URL:</label>
-            <input type="url" id="adminFounderLinkedin" class="input-field" placeholder="https://linkedin.com/in/..." style="width: 100%; font-size: 0.82rem;">
-          </div>
+          <span id="adminAiKeyStatusBadge" class="mode-badge ielts">Đang kiểm tra...</span>
         </div>
 
-        <!-- Submit Button Row -->
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
-          <button class="btn-primary" type="button" onclick="saveFounderConfig()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px;">
-            <i class="fa-solid fa-floppy-disk"></i> Lưu &amp; Cập Nhật Toàn Hệ Thống
-          </button>
-        </div>
-      </form>
-    </div>
-
-
-
-    <!-- Card 1: Maintenance Switch -->
-    <div class="card glass-panel" style="margin-bottom: 24px; border-color: rgba(239,68,68,0.35);">
-      <div class="card-header">
-        <h2 class="card-title" style="color: var(--danger);">
-          <i class="fa-solid fa-triangle-exclamation"></i> Chế độ Bảo Trì Hệ Thống (Maintenance Mode)
-        </h2>
-      </div>
-      
-      <div class="switch-container">
-        <div>
-          <h3 id="maintenanceStatusTitle" style="font-size: 1.05rem; margin-bottom: 4px; font-weight: 700;">Web đang HOẠT ĐỘNG bình thường</h3>
-          <p style="font-size: 0.88rem; color: var(--text-secondary);">Khi bật, hệ thống sẽ tạm khóa trang học viên và hiển thị thông báo bảo trì nâng cấp.</p>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="maintenanceToggle" onchange="toggleMaintenanceMode()">
-          <span class="slider"></span>
-        </label>
-      </div>
-    </div>
-
-    <!-- Card 1.5: Cấu Hình Trợ Lý Gemini AI Hệ Thống (Dùng Chung Cho Toàn Bộ Học Viên) -->
-    <div class="card glass-panel" style="margin-bottom: 24px; border-color: rgba(37,99,235,0.35);">
-      <div class="card-header" style="flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div class="logo-icon" style="width: 36px; height: 36px; font-size: 16px; border-radius: 10px; background: linear-gradient(135deg, #2563eb, #7c3aed);">
-            <i class="fa-solid fa-wand-magic-sparkles" style="color: #fff;"></i>
-          </div>
-          <div>
-            <h2 class="card-title" style="margin: 0; color: var(--blue);">
-              Cấu Hình Gemini AI Hệ Thống (Dùng Chung Cho Toàn Bộ Học Viên)
-            </h2>
-            <div style="font-size: 0.78rem; color: var(--text-secondary);">
-              Admin cấu hình Key 1 lần duy nhất &rarr; Toàn bộ học viên trên mọi thiết bị được dùng AI tự động!
-            </div>
-          </div>
-        </div>
-        <span id="adminAiKeyStatusBadge" class="mode-badge ielts" style="font-size: 0.76rem; font-weight: 700;">
-          <i class="fa-solid fa-shield-halved"></i> Đang tải...
-        </span>
-      </div>
-
-      <div style="padding-top: 14px; border-top: 1px solid var(--border);">
-        <p style="font-size: 0.85rem; color: var(--text-2); margin-bottom: 12px; line-height: 1.5;">
-          💡 <b>Nguyên lý hoạt động:</b> Bạn nhập Google Gemini API Key tại đây và bấm <b>"Lưu Key Cho Cả Server"</b>, hệ thống sẽ lưu lên đám mây Cloud Firestore. Khi học viên truy cập vào web trên máy tính hoặc điện thoại, khung Chat AI và Trợ lý học tập sẽ <b>tự động sử dụng Key này</b> để trả lời học viên ngay lập tức mà <b>học viên không cần phải nhập bất kỳ key nào</b>!
-        </p>
-        
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <div style="flex: 1; min-width: 260px; position: relative;">
-            <input type="password" id="adminSystemGeminiKeyInput" class="input-field" placeholder="Dán mã AIzaSy... của bạn vào đây" style="width: 100%; font-family: monospace; font-size: 0.88rem; padding-right: 40px;">
-            <button type="button" onclick="toggleAdminAiKeyVisibility()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;" title="Ẩn/Hiện key">
+        <div class="row-wrap form-group">
+          <div class="admin-key-input-wrap">
+            <input type="password" id="adminSystemGeminiKeyInput" class="input-field font-mono" placeholder="AIzaSy...">
+            <button type="button" class="admin-key-eye-btn" onclick="toggleAdminAiKeyVisibility()" title="Ẩn / Hiện mã khóa">
               <i id="adminAiKeyEyeIcon" class="fa-solid fa-eye"></i>
             </button>
           </div>
-          <button type="button" class="btn-primary" onclick="saveSystemGeminiKey()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;">
-            <i class="fa-solid fa-cloud-arrow-up"></i> Lưu Key Cho Cả Server
-          </button>
-          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding: 10px 16px; font-size: 0.84rem;">
-            <i class="fa-solid fa-key"></i> Lấy Key Miễn Phí (Google AI Studio) ↗
-          </a>
+          <button type="button" class="btn-primary btn-sm" onclick="saveSystemGeminiKey()">Lưu khóa</button>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">Lấy API Key</a>
         </div>
-        <div id="adminAiKeyHint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">
-          Key được lưu trữ bảo mật trên đám mây Firestore. Sau khi lưu, toàn bộ học viên khi truy cập link web đều được AI hỗ trợ 100%.
+        <div id="adminAiKeyHint" class="security-sub">
+          Khóa được đồng bộ qua collection cấu hình trên Cloud Firestore.
         </div>
-      </div>
+      </section>
     </div>
 
-    <!-- Card 2: Trung Tâm Phản Hồi, Hỗ Trợ 1-1 & Bình Luận Thẻ Bài Học -->
-    <div class="card glass-panel" style="margin-bottom: 24px;">
-      <div class="card-header" style="flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <h2 class="card-title" style="margin: 0; color: var(--primary);">
-            <i class="fa-solid fa-comments"></i> Trung Tâm Hỗ Trợ 1-1 & Bình Luận Thẻ
-          </h2>
-          <span id="adminFeedbackBadge" class="mode-badge tieuhoc" style="font-size: 0.75rem; font-weight: 800;">Đang kết nối...</span>
-        </div>
-        
-        <!-- Tabs Switcher -->
-        <div class="row" style="gap: 8px; flex-wrap: wrap;">
-          <button id="tabBtnFeedback" class="btn-primary" style="padding: 6px 14px; font-size: 0.8rem;" onclick="switchAdminFeedbackTab('feedback')">
-            <i class="fa-solid fa-inbox"></i> Góp ý & Hỗ trợ 1-1 (<span id="countFeedback">0</span>)
-          </button>
-          <button id="tabBtnComments" class="btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" onclick="switchAdminFeedbackTab('comments')">
-            <i class="fa-solid fa-comment-dots"></i> Bình luận trong thẻ (<span id="countComments">0</span>)
-          </button>
-          <button class="btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;" onclick="refreshAdminFeedbackAndComments()" title="Tải lại dữ liệu">
-            <i class="fa-solid fa-rotate"></i> Làm mới
-          </button>
-        </div>
-      </div>
-
-      <!-- Tab 1: Feedback & 1-1 Support -->
-      <div id="adminTabFeedbackContent" style="display: block;">
-        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
-          <i class="fa-solid fa-bolt" style="color: #eab308;"></i> Tin nhắn học viên gửi từ web được đồng bộ thời gian thực (Real-time). Bạn có thể gõ tin nhắn phản hồi 1-1 trực tiếp bên dưới mỗi góp ý.
-        </p>
-        <div id="adminFeedbackList" class="comments-list" style="max-height: 460px; overflow-y: auto; padding: 4px;">
-          <!-- Dynamic feedback inbox -->
-        </div>
-      </div>
-
-      <!-- Tab 2: Lesson Card Comments -->
-      <div id="adminTabCommentsContent" style="display: none;">
-        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
-          <i class="fa-solid fa-book-open"></i> Bình luận của học viên trong các thẻ bài học (IELTS & Tiểu học). Bạn có thể phản hồi trực tiếp vào thẻ bài học.
-        </p>
-        <div id="adminCommentsList" class="comments-list" style="max-height: 460px; overflow-y: auto; padding: 4px;">
-          <!-- Dynamic comments inbox -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Metrics Overview Cards -->
-    <div class="features-grid" style="margin: 0 0 24px 0; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-      <div class="feature-card glass-panel" style="text-align: left; padding: 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">Tổng Học Viên</span>
-          <i class="fa-solid fa-users" style="color: var(--primary); font-size: 1.2rem;"></i>
-        </div>
-        <h3 id="statTotalUsers" class="num-tabular" style="font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 0;">0</h3>
-        <p style="font-size: 0.78rem; color: var(--text-3); margin-top: 4px;">Đã đăng ký hệ thống</p>
-      </div>
-
-      <div class="feature-card glass-panel" style="text-align: left; padding: 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">Lượt Tạo Bài Học AI</span>
-          <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-ielts); font-size: 1.2rem;"></i>
-        </div>
-        <h3 id="statAiCalls" class="num-tabular" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-ielts); margin: 0;">0</h3>
-        <p style="font-size: 0.78rem; color: var(--text-3); margin-top: 4px;">Tự động qua Gemini 2.5</p>
-      </div>
-
-      <div class="feature-card glass-panel" style="text-align: left; padding: 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">Học Viên Đang Khóa</span>
-          <i class="fa-solid fa-user-lock" style="color: var(--danger); font-size: 1.2rem;"></i>
-        </div>
-        <h3 id="statSuspendedUsers" class="num-tabular" style="font-size: 2.2rem; font-weight: 800; color: var(--danger); margin: 0;">0</h3>
-        <p style="font-size: 0.78rem; color: var(--text-3); margin-top: 4px;">Bị tạm dừng quyền truy cập</p>
-      </div>
-    </div>
-
-    <!-- Card 3: User Management & Credential Recovery (Mục 2.5, 3.2 & 8.4) -->
-    <div class="card glass-panel" style="margin-bottom: 24px;">
-      <div class="card-header" style="flex-wrap: wrap; gap: 12px;">
+    <!-- 3. User Management & Live Login Logs -->
+    <section class="card admin-section-card">
+      <div class="card-header">
         <div>
-          <h2 class="card-title" style="color: var(--primary);">
-            <i class="fa-solid fa-users-gear"></i> Quản Lý Thành Viên & Khôi Phục Mật Khẩu (Mục 3.2)
-          </h2>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
-            Xem danh sách học viên, cấp mật khẩu tạm thời, gửi link đặt lại mật khẩu hoặc khóa tài khoản vi phạm.
-          </p>
+          <h2 class="card-title">Quản lý tài khoản học viên</h2>
+          <p class="card-subtitle">Tra cứu thành viên, gửi liên kết đặt lại mật khẩu, cấp mật khẩu tạm hoặc khóa tài khoản</p>
         </div>
-        
-        <div class="row" style="gap: 8px; flex-wrap: wrap;">
-          <div style="position: relative;">
-            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 10px; top: 11px; font-size: 0.8rem; color: var(--text-muted);"></i>
-            <input type="text" id="adminUserSearchInput" class="input-field" placeholder="Tìm tên, email..." style="padding-left: 28px; width: 190px; font-size: 0.82rem;" oninput="handleAdminUserSearch(event)">
+
+        <div class="row-wrap">
+          <div class="admin-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="adminUserSearchInput" class="input-field" placeholder="Tìm tên hoặc email..." oninput="handleAdminUserSearch(event)">
           </div>
-          <select id="adminUserStatusFilter" class="input-field" style="padding: 6px 12px; font-size: 0.82rem;" onchange="handleAdminUserStatusFilter(event)">
+          <select id="adminUserStatusFilter" class="input-field btn-sm" onchange="handleAdminUserStatusFilter(event)">
             <option value="all">Tất cả trạng thái</option>
             <option value="active">Đang hoạt động</option>
             <option value="suspended">Bị tạm khóa</option>
           </select>
-          <button class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px;" onclick="loadMetricsAndUsers()">
-            <i class="fa-solid fa-rotate"></i> Làm mới
-          </button>
+          <button class="btn-secondary btn-sm" onclick="loadMetricsAndUsers()">Làm mới</button>
         </div>
       </div>
 
-      <div style="overflow-x: auto; max-height: 380px;">
+      <div class="table-scroll form-group">
         <table class="leaderboard-table">
           <thead>
             <tr>
-              <th>Học viên & Tên đăng nhập (Email)</th>
-              <th>Vai trò & Phương thức</th>
-              <th>Ngày Giờ Đăng Ký & Đăng Nhập</th>
-              <th>Bảo Mật Mật Khẩu & Hoạt Động</th>
-              <th style="text-align: right;">Thao tác quản trị</th>
+              <th class="col-left">Học viên &amp; Email</th>
+              <th class="col-left">Vai trò &amp; Đăng nhập</th>
+              <th class="col-left">Thời gian đăng ký &amp; Truy cập</th>
+              <th class="col-left">Trạng thái bảo mật</th>
+              <th class="col-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody id="adminUserTable">
-            <!-- Dynamic users list -->
-          </tbody>
+          <tbody id="adminUserTable"></tbody>
         </table>
       </div>
 
-      <!-- Live Login History Logs -->
-      <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <h4 style="margin: 0; font-size: 0.88rem; color: var(--text-1); display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-clock-rotate-left" style="color: var(--blue);"></i> Lịch Sử Đăng Nhập & Đăng Ký Trực Tiếp (Live Logs)
-          </h4>
-          <span style="font-size: 0.75rem; color: var(--text-muted);">Cập nhật tự động</span>
+      <div>
+        <div class="row-between form-group">
+          <h3 class="form-label">Nhật ký đăng nhập &amp; đăng ký trực tiếp</h3>
+          <span class="security-sub">Tự động cập nhật</span>
         </div>
-        <div id="adminLiveLogsList" style="max-height: 160px; overflow-y: auto; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.8rem; font-family: monospace;">
-          <!-- Dynamic live logs -->
+        <div id="adminLiveLogsList" class="admin-logs-box"></div>
+      </div>
+    </section>
+
+    <!-- 4. Direct 1-on-1 Support & Lesson Comments Inbox -->
+    <section class="card admin-section-card">
+      <div class="card-header">
+        <div class="row-wrap">
+          <h2 class="card-title">Hộp thư hỗ trợ &amp; Bình luận bài học</h2>
+          <span id="adminFeedbackBadge" class="mode-badge tieuhoc">Đang kết nối...</span>
+        </div>
+
+        <div class="row-wrap">
+          <button id="tabBtnFeedback" class="btn-primary btn-sm" onclick="switchAdminFeedbackTab('feedback')">
+            Tin nhắn hỗ trợ (<span id="countFeedback">0</span>)
+          </button>
+          <button id="tabBtnComments" class="btn-secondary btn-sm" onclick="switchAdminFeedbackTab('comments')">
+            Bình luận bài học (<span id="countComments">0</span>)
+          </button>
+          <button class="btn-secondary btn-sm" onclick="refreshAdminFeedbackAndComments()">Làm mới</button>
         </div>
       </div>
-    </div>
 
-    <!-- Card 4: Section 10.7 — Admin Content Tool With AI Assist -->
-    <div class="card glass-panel" style="margin-bottom: 30px;">
-      <div class="card-header" style="flex-wrap: wrap; gap: 12px;">
+      <div id="adminTabFeedbackContent">
+        <p class="card-subtitle form-group">Tin nhắn học viên gửi trực tiếp từ trang học bài. Bạn có thể trả lời 1-1 ngay dưới mỗi hội thoại.</p>
+        <div id="adminFeedbackList" class="comments-list"></div>
+      </div>
+
+      <div id="adminTabCommentsContent">
+        <p class="card-subtitle form-group">Thảo luận của học viên bên trong từng bài học IELTS và Tiểu học.</p>
+        <div id="adminCommentsList" class="comments-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. Lesson Publisher & Curriculum Table -->
+    <section class="card admin-section-card">
+      <div class="card-header">
         <div>
-          <h2 class="card-title" style="color: var(--primary);">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> Thêm & Quản Lý Bài Học Vào Thẻ (Mục 10.7)
-          </h2>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
-            Thêm bài học chuẩn vào từng Thẻ Lớp Tiểu học (1–5) hoặc Thẻ IELTS Band (A1–C2) có AI biên soạn hỗ trợ và lưu trực tiếp vào Firestore.
-          </p>
+          <h2 class="card-title">Quản lý &amp; Xuất bản bài học</h2>
+          <p class="card-subtitle">Thêm bài mới vào từng Band IELTS (A1–C2) hoặc Khối lớp Tiểu học (1–5)</p>
         </div>
-        <button class="btn-secondary" style="font-size: 0.82rem;" onclick="toggleAddLessonForm()">
-          <i class="fa-solid fa-plus"></i> <span id="toggleFormBtnText">Mở Form Soạn Bài Mới</span>
+        <button class="btn-primary btn-sm" onclick="toggleAddLessonForm()">
+          <span id="toggleFormBtnText">Mở khung soạn bài mới</span>
         </button>
       </div>
 
-      <!-- Add Lesson Form -->
-      <div id="adminAddLessonFormContainer" style="display: none; padding-top: 16px; border-top: 1px solid var(--border);">
+      <div id="adminAddLessonFormContainer" class="form-group">
         <form id="adminLessonForm" onsubmit="handleAdminPublishLesson(event)">
-          <div class="row" style="gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
-            <div style="flex: 1; min-width: 200px;">
-              <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">1. Chọn Chế độ Học:</label>
-              <select id="adminLessonMode" class="input-field" onchange="handleAdminModeChange()" style="width: 100%;">
-                <option value="ielts">Luyện thi IELTS (A1 – C2)</option>
-                <option value="tieuhoc">Ôn thi Tiểu học (Lớp 1 – 5)</option>
+          <div class="admin-form-grid-3 form-group">
+            <div>
+              <label class="form-label" for="adminLessonMode">1. Chế độ học</label>
+              <select id="adminLessonMode" class="input-field" onchange="handleAdminModeChange()">
+                <option value="ielts">IELTS (A1 – C2)</option>
+                <option value="tieuhoc">Tiểu học (Lớp 1 – 5)</option>
               </select>
             </div>
 
-            <div style="flex: 1; min-width: 200px;">
-              <label id="adminLevelLabel" style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">2. Chọn Cấp độ / Band:</label>
-              <select id="adminLessonLevel" class="input-field" style="width: 100%;">
-                <!-- Populated dynamically -->
-              </select>
+            <div>
+              <label id="adminLevelLabel" class="form-label" for="adminLessonLevel">2. Cấp độ / Khối lớp</label>
+              <select id="adminLessonLevel" class="input-field"></select>
             </div>
 
-            <div style="flex: 1; min-width: 200px;">
-              <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">3. Chọn Kỹ năng:</label>
-              <select id="adminLessonSkill" class="input-field" style="width: 100%;">
-                <option value="reading">📖 Reading (Đọc hiểu)</option>
-                <option value="listening">🎧 Listening (Nghe hiểu)</option>
-                <option value="writing">✍️ Writing (Viết luận - Đang phát triển)</option>
-                <option value="speaking">🗣️ Speaking (Nói - Đang phát triển)</option>
+            <div>
+              <label class="form-label" for="adminLessonSkill">3. Kỹ năng</label>
+              <select id="adminLessonSkill" class="input-field">
+                <option value="reading">Reading (Đọc hiểu)</option>
+                <option value="listening">Listening (Nghe hiểu)</option>
+                <option value="writing">Writing (Đang mở rộng)</option>
+                <option value="speaking">Speaking (Đang mở rộng)</option>
               </select>
             </div>
           </div>
 
-          <div style="margin-bottom: 16px;">
-            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 6px;">4. Tiêu đề bài học:</label>
-            <input type="text" id="adminLessonTitle" class="input-field" placeholder="Ví dụ: Climate Change Solutions & Renewable Energy" style="width: 100%;" required>
+          <div class="form-group">
+            <label class="form-label" for="adminLessonTitle">4. Tiêu đề bài học</label>
+            <input type="text" id="adminLessonTitle" class="input-field" placeholder="Ví dụ: Climate Change &amp; Clean Energy" required>
           </div>
 
-          <div style="margin-bottom: 16px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-2);">5. Nội dung tài liệu hoặc Chủ đề (Để AI soạn thảo phụ):</label>
-              <span style="font-size: 0.78rem; color: var(--text-3);">Nhập đoạn văn tiếng Anh hoặc chỉ cần gõ yêu cầu chủ đề</span>
-            </div>
-            <textarea id="adminLessonPrompt" class="input-field" rows="4" placeholder="Nhập tài liệu mẫu hoặc prompt yêu cầu (Ví dụ: 'Soạn một bài đọc học thuật về Trí tuệ nhân tạo trong y tế, từ vựng band B2, có 5 từ mới và 5 câu hỏi trắc nghiệm')..." style="width: 100%; resize: vertical;"></textarea>
+          <div class="form-group">
+            <label class="form-label" for="adminLessonPrompt">5. Văn bản nguồn hoặc yêu cầu chủ đề</label>
+            <textarea id="adminLessonPrompt" class="form-textarea" placeholder="Dán đoạn văn tiếng Anh hoặc gõ chủ đề cần biên soạn..."></textarea>
           </div>
 
-          <!-- AI Assist Button -->
-          <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
-            <button type="button" id="adminAiDraftBtn" class="btn-primary" style="background: linear-gradient(135deg, #2563eb, #7c3aed); display: inline-flex; align-items: center; gap: 8px;" onclick="handleAdminAiDraft()">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> <span>✨ AI Soạn Thảo Tự Động (Tích hợp AI phụ tôi)</span>
+          <div class="row-wrap">
+            <button type="button" id="adminAiDraftBtn" class="btn-primary btn-sm" onclick="handleAdminAiDraft()">
+              Soạn nháp tự động bằng Gemini
             </button>
-            <button type="button" class="btn-secondary" onclick="handleAdminManualDraft()">
-              <i class="fa-solid fa-pen-to-square"></i> <span>Tự nhập thủ công</span>
+            <button type="button" class="btn-secondary btn-sm" onclick="handleAdminManualDraft()">
+              Nhập thủ công
             </button>
           </div>
 
-          <!-- Draft Editor Area -->
-          <div id="adminDraftContainer" style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 20px; display: none;">
-            <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-              <i class="fa-solid fa-file-lines"></i> Bản Nháp Bài Học (Xem trước & Chỉnh sửa trước khi Xuất bản)
-            </h4>
+          <div id="adminDraftContainer" class="admin-draft-panel">
+            <h4 class="card-title form-group">Bản nháp trước khi xuất bản</h4>
 
-            <div style="margin-bottom: 12px;">
-              <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 4px;">Tóm tắt tiếng Việt:</label>
-              <textarea id="adminDraftSummary" class="input-field" rows="2" style="width: 100%;"></textarea>
+            <div class="form-group">
+              <label class="form-label" for="adminDraftSummary">Tóm tắt tiếng Việt</label>
+              <textarea id="adminDraftSummary" class="input-field" rows="2"></textarea>
             </div>
 
-            <div style="margin-bottom: 12px;">
-              <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 4px;">Nội dung bài đọc / Transcript tiếng Anh:</label>
-              <textarea id="adminDraftContent" class="input-field" rows="5" style="width: 100%;"></textarea>
+            <div class="form-group">
+              <label class="form-label" for="adminDraftContent">Nội dung bài đọc / Transcript tiếng Anh</label>
+              <textarea id="adminDraftContent" class="form-textarea" rows="5"></textarea>
             </div>
 
-            <div class="row" style="gap: 14px; flex-wrap: wrap; margin-bottom: 16px;">
-              <div style="flex: 1; min-width: 260px;">
-                <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 4px;">Từ vựng (JSON danh sách 5 từ):</label>
-                <textarea id="adminDraftVocab" class="input-field font-mono" rows="6" style="width: 100%; font-size: 0.78rem;"></textarea>
+            <div class="admin-form-grid-2 form-group">
+              <div>
+                <label class="form-label" for="adminDraftVocab">Danh sách từ vựng (JSON)</label>
+                <textarea id="adminDraftVocab" class="form-textarea font-mono" rows="6"></textarea>
               </div>
-              <div style="flex: 1; min-width: 260px;">
-                <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 4px;">Quiz Trắc nghiệm (JSON 4-5 câu hỏi):</label>
-                <textarea id="adminDraftQuiz" class="input-field font-mono" rows="6" style="width: 100%; font-size: 0.78rem;"></textarea>
+              <div>
+                <label class="form-label" for="adminDraftQuiz">Câu hỏi trắc nghiệm (JSON)</label>
+                <textarea id="adminDraftQuiz" class="form-textarea font-mono" rows="6"></textarea>
               </div>
             </div>
 
-            <button type="submit" id="adminPublishBtn" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
-              <i class="fa-solid fa-cloud-arrow-up"></i> <span>🚀 Lưu & Xuất Bản Vào Firestore Hệ Thống</span>
+            <button type="submit" id="adminPublishBtn" class="btn-primary">
+              Lưu &amp; Xuất bản lên Firestore
             </button>
           </div>
         </form>
       </div>
 
-      <!-- Current Lessons Filter & Table -->
-      <div style="margin-top: 20px;">
-        <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-          <h3 style="font-size: 1rem; font-weight: 800; color: var(--text-1);">
-            <i class="fa-solid fa-list-check"></i> Kho Bài Học Hiện Tại Trong Thẻ
-          </h3>
-          <div class="row" style="gap: 8px; flex-wrap: wrap;">
-            <select id="adminFilterMode" class="input-field" style="padding: 4px 10px; font-size: 0.82rem;" onchange="renderAdminLessonsTable()">
-              <option value="all">Tất cả chế độ</option>
-              <option value="ielts">Chỉ IELTS</option>
-              <option value="tieuhoc">Chỉ Tiểu học</option>
-            </select>
-            <select id="adminFilterSkill" class="input-field" style="padding: 4px 10px; font-size: 0.82rem;" onchange="renderAdminLessonsTable()">
-              <option value="all">Tất cả kỹ năng</option>
-              <option value="reading">📖 Reading</option>
-              <option value="listening">🎧 Listening</option>
-            </select>
+      <div class="row-between form-group">
+        <h3 class="form-label">Kho bài học hiện có</h3>
+        <div class="row-wrap">
+          <select id="adminFilterMode" class="input-field btn-sm" onchange="renderAdminLessonsTable()">
+            <option value="all">Tất cả lộ trình</option>
+            <option value="ielts">Chỉ IELTS</option>
+            <option value="tieuhoc">Chỉ Tiểu học</option>
+          </select>
+          <select id="adminFilterSkill" class="input-field btn-sm" onchange="renderAdminLessonsTable()">
+            <option value="all">Tất cả kỹ năng</option>
+            <option value="reading">Reading</option>
+            <option value="listening">Listening</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th class="col-left">Tiêu đề bài học</th>
+              <th class="col-left">Lộ trình / Cấp độ</th>
+              <th class="col-left">Kỹ năng</th>
+              <th class="col-left">Người tạo</th>
+              <th class="col-left">Từ vựng &amp; Quiz</th>
+              <th class="col-left">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="adminLessonsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Project Author Info Configuration -->
+    <section class="card admin-section-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Thông tin Người xây dựng trên trang chủ</h2>
+          <p class="card-subtitle">Cập nhật ảnh đại diện, vai trò, lời giới thiệu và liên kết cá nhân</p>
+        </div>
+        <div class="row-wrap">
+          <button class="btn-secondary btn-sm" type="button" onclick="resetFounderConfig()">Khôi phục mặc định</button>
+          <button class="btn-primary btn-sm" type="button" onclick="saveFounderConfig()">Lưu thay đổi</button>
+        </div>
+      </div>
+
+      <form id="adminFounderForm" onsubmit="event.preventDefault(); saveFounderConfig();">
+        <div class="admin-founder-photo-bar form-group">
+          <div class="admin-photo-preview-box">
+            <img id="adminFounderPhotoPreview" src="founder.jpg" alt="Ảnh đại diện tác giả" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=1d4ed8&color=fff&bold=true'">
+          </div>
+          <div>
+            <div class="form-label">Ảnh đại diện hiển thị</div>
+            <div class="row-wrap form-group">
+              <label class="btn-secondary btn-sm">
+                Chọn ảnh từ máy
+                <input type="file" id="adminFounderFileInput" accept="image/*" hidden onchange="handleAdminFounderFileSelect(event)">
+              </label>
+              <input type="url" id="adminFounderPhotoUrlInput" class="input-field" placeholder="Hoặc dán đường dẫn URL ảnh..." oninput="handleAdminFounderUrlInput(event)">
+            </div>
+            <p class="security-sub">Ảnh tải lên từ máy sẽ tự thu gọn kích thước tối đa 500px để tải trang nhanh hơn.</p>
           </div>
         </div>
 
-        <div style="overflow-x: auto; max-height: 380px;">
-          <table class="leaderboard-table">
-            <thead>
-              <tr>
-                <th>Tiêu đề bài học</th>
-                <th>Chế độ / Thẻ</th>
-                <th>Kỹ năng</th>
-                <th>Tác giả</th>
-                <th>Từ vựng & Quiz</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="adminLessonsTableBody">
-              <!-- Rendered dynamically -->
-            </tbody>
-          </table>
+        <div class="admin-form-grid-3 form-group">
+          <div>
+            <label class="form-label" for="adminFounderName">Họ và tên</label>
+            <input type="text" id="adminFounderName" class="input-field" value="Nguyễn Viết Kha">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderRoleBadge">Vai trò hiển thị</label>
+            <input type="text" id="adminFounderRoleBadge" class="input-field" value="Tác giả &amp; lập trình viên">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderTitle">Trường học / Đơn vị</label>
+            <input type="text" id="adminFounderTitle" class="input-field" value="Sinh viên CNTT · HUTECH, TP.HCM">
+          </div>
         </div>
-      </div>
-    </div>
+
+        <div class="admin-form-grid-2 form-group">
+          <div>
+            <label class="form-label" for="adminFounderBio">Giới thiệu ngắn</label>
+            <textarea id="adminFounderBio" class="form-textarea" rows="3">Mình là sinh viên CNTT tại HUTECH, tự làm English Kha Master như một dự án cá nhân với mong muốn có một nơi ôn đọc hiểu IELTS và tiếng Anh tiểu học gọn nhẹ, dễ dùng và miễn phí cho mọi người.</textarea>
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderQuoteText">Chia sẻ về dự án</label>
+            <textarea id="adminFounderQuoteText" class="form-textarea" rows="3">Mình xây dựng trang web này từ chính nhu cầu tự học mỗi ngày: dán đoạn văn tiếng Anh để lọc từ mới, lật flashcard ôn lại từ hay quên và làm vài câu quiz kiểm tra nhanh.</textarea>
+          </div>
+        </div>
+
+        <div class="admin-form-grid-3 form-group">
+          <div>
+            <label class="form-label" for="adminFounderEstablished">1. Khởi tạo</label>
+            <input type="text" id="adminFounderEstablished" class="input-field" value="2024 · Dự án cá nhân tại TP.HCM">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderPurpose">2. Mục đích</label>
+            <input type="text" id="adminFounderPurpose" class="input-field" value="Hỗ trợ tự ôn IELTS &amp; Tiếng Anh Tiểu học miễn phí">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderTech">3. Công nghệ</label>
+            <input type="text" id="adminFounderTech" class="input-field" value="HTML/CSS/JS · Firebase · Gemini API · Web Speech">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderVision">4. Trạng thái dự án</label>
+            <input type="text" id="adminFounderVision" class="input-field" value="Đang hoàn thiện &amp; bổ sung bài học thường xuyên">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderCreatedFrom">5. Nguồn gốc (phụ)</label>
+            <input type="text" id="adminFounderCreatedFrom" class="input-field" value="Dự án cá nhân sinh viên">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderMission">6. Ghi chú thêm (phụ)</label>
+            <input type="text" id="adminFounderMission" class="input-field" value="Chia sẻ công cụ tự học tiếng Anh miễn phí">
+          </div>
+        </div>
+
+        <div class="admin-form-grid-3 form-group">
+          <div>
+            <label class="form-label" for="adminFounderGithub">GitHub URL</label>
+            <input type="url" id="adminFounderGithub" class="input-field" value="https://github.com/zietkha">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderFacebook">Facebook URL</label>
+            <input type="url" id="adminFounderFacebook" class="input-field" placeholder="https://facebook.com/...">
+          </div>
+          <div>
+            <label class="form-label" for="adminFounderLinkedin">LinkedIn URL</label>
+            <input type="url" id="adminFounderLinkedin" class="input-field" placeholder="https://linkedin.com/in/...">
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn-primary" type="submit">Lưu &amp; Đồng bộ lên trang chủ</button>
+        </div>
+      </form>
+    </section>
 
   </main>
 
-  <!-- Modal: Cấp Mật Khẩu Tạm Thời Thành Công -->
-  <div id="tempPasswordModal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; background: rgba(15,23,42,0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 10000; position: fixed; inset: 0; padding: 20px;">
-    <div class="card glass-panel" style="max-width: 440px; width: 100%; padding: 28px; background: #ffffff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.25);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary); margin: 0; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-key"></i> Cấp Mật Khẩu Tạm Thời
-        </h3>
-        <button type="button" class="modal-close-btn" onclick="closeTempPasswordModal()"><i class="fa-solid fa-xmark"></i></button>
+  <!-- Temporary Password Modal -->
+  <div id="tempPasswordModal" class="modal-overlay">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h3 class="card-title">Đã tạo mật khẩu tạm thời</h3>
+        <button type="button" class="modal-close-btn" onclick="closeTempPasswordModal()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 18px;">
-        Mật khẩu tạm thời đã được kích hoạt. Hãy sao chép và gửi trực tiếp cho học viên. Khi đăng nhập, học viên sẽ <strong>bắt buộc phải đặt lại mật khẩu mới</strong>.
-      </p>
-      
-      <div style="background: var(--surface-2); border: 1.5px dashed var(--blue); border-radius: 12px; padding: 14px; margin-bottom: 18px; text-align: center;">
-        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px;">MẬT KHẨU TẠM THỜI:</div>
-        <div id="tempPasswordDisplay" style="font-family: monospace; font-size: 1.35rem; font-weight: 800; color: var(--blue); letter-spacing: 0.05em; user-select: all;">
-          EKM@2026!7x9q
-        </div>
-      </div>
+      <div class="modal-body">
+        <p class="card-subtitle form-group">
+          Sao chép mật khẩu dưới đây gửi cho học viên. Khi đăng nhập, học viên sẽ được yêu cầu đặt lại mật khẩu riêng.
+        </p>
 
-      <div style="display: flex; gap: 10px;">
-        <button type="button" id="copyTempPassBtn" class="btn-primary" style="flex: 1;" onclick="handleCopyTempPassword()">
-          <i class="fa-solid fa-copy"></i> Sao chép mật khẩu
-        </button>
-        <button type="button" class="btn-secondary" onclick="closeTempPasswordModal()">
-          Đóng
-        </button>
+        <div class="admin-code-box">
+          <div class="security-sub">MẬT KHẨU TẠM THỜI</div>
+          <div id="tempPasswordDisplay" class="admin-code-value">EKM@2026!7x9q</div>
+        </div>
+
+        <div class="row">
+          <button type="button" id="copyTempPassBtn" class="btn-primary btn-block" onclick="handleCopyTempPassword()">
+            Sao chép mật khẩu
+          </button>
+          <button type="button" class="btn-secondary" onclick="closeTempPasswordModal()">Đóng</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
   <div id="toast" class="toast">
-    <i id="toastIcon" class="fa-solid fa-circle-check" style="color: var(--success);"></i>
+    <i id="toastIcon" class="fa-solid fa-circle-check"></i>
     <span id="toastMessage">Thông báo</span>
   </div>
 
@@ -698,8 +500,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <!-- Curriculum seed & Admin scripts -->
-  <script src="curriculum.js?v=20260927-03"></script>
-  <script src="admin.js?v=20260927-03"></script>
+  <script src="curriculum.js?v=20261202-v4"></script>
+  <script src="admin.js?v=20261202-v4"></script>
 </body>
 </html>

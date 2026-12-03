@@ -1,1051 +1,771 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>English Kha Master — Đăng nhập & Đăng ký</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="description" content="Đăng nhập English Kha Master - Nền Tảng Học & Ôn Tiếng Anh Thông Minh bằng AI. Phát triển bởi Nguyễn Viết Kha (HUTECH).">
-<meta property="og:title" content="English Kha Master — Đăng nhập">
-<meta property="og:description" content="Nền tảng học và ôn luyện tiếng Anh thông minh với AI, Flashcards 3D, Spaced Repetition.">
-<meta property="og:image" content="favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="styles.css">
-<style>
-/* ── Login Page Styles — White Dominant + Liquid Glass ── */
-body {
-  margin: 0;
-  min-height: 100vh; min-height: 100dvh;
-  font-family: 'Inter', system-ui, sans-serif;
-  background: #f8f9fc;
-  overflow-x: hidden;
-  background-image:
-    radial-gradient(circle at 12% 18%, rgba(37,99,235,0.06) 0%, transparent 44%),
-    radial-gradient(circle at 88% 82%, rgba(99,102,241,0.05) 0%, transparent 44%);
-  background-attachment: fixed;
-}
-body::before {
-  content: '';
-  position: fixed; inset: 0;
-  background-image: radial-gradient(rgba(37,99,235,0.05) 1px, transparent 1px);
-  background-size: 28px 28px;
-  pointer-events: none; z-index: -1;
-}
-.bg-mesh { position: fixed; inset: 0; z-index: -1; }
-.blob {
-  position: fixed; border-radius: 50%;
-  filter: blur(72px); opacity: 0.16; z-index: -1;
-  animation: blobDrift 22s ease-in-out infinite;
-  pointer-events: none;
-}
-.blob1 { width: 420px; height: 420px; background: #60a5fa; top: -100px; left: -100px; animation-duration: 20s; }
-.blob2 { width: 360px; height: 360px; background: #818cf8; bottom: -80px; right: -80px; animation-duration: 24s; animation-delay: 3s; }
-.blob3 { width: 300px; height: 300px; background: #93c5fd; top: 40%; left: 55%; animation-duration: 28s; animation-delay: 6s; }
-@keyframes blobDrift {
-  0%, 100% { transform: translate(0,0) scale(1); }
-  50% { transform: translate(28px,-20px) scale(1.06); }
-}
-.wrap {
-  min-height: 100vh; min-height: 100dvh;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  padding: calc(32px + env(safe-area-inset-top,0px)) 16px
-           calc(32px + env(safe-area-inset-bottom,0px));
-}
-.brand {
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 28px; cursor: pointer; text-decoration: none;
-  animation: fadeDown 0.5s cubic-bezier(0.16,1,0.3,1) both;
-}
-@keyframes fadeDown {
-  from { opacity: 0; transform: translateY(-10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.brand-logo-svg {
-  width: 46px; height: 46px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  border-radius: 14px;
-  display: flex; align-items: center; justify-content: center;
-  color: white;
-  box-shadow: 0 8px 24px rgba(37,99,235,0.28), inset 0 1px 0 rgba(255,255,255,0.25);
-  flex-shrink: 0;
-}
-.brand h1 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.22rem; font-weight: 800; margin: 0;
-  letter-spacing: -0.035em;
-  background: linear-gradient(135deg, #0f172a 30%, #2563eb 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-/* Auth card — liquid glass */
-.auth-card {
-  width: 100%; max-width: 428px;
-  border-radius: 26px; padding: 32px 28px;
-  background: rgba(255,255,255,0.82);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255,255,255,0.75);
-  box-shadow:
-    0 20px 60px rgba(37,99,235,0.09),
-    0 4px 16px rgba(37,99,235,0.06),
-    inset 0 1px 0 rgba(255,255,255,0.90);
-  position: relative; overflow: hidden;
-  transform: translateY(20px); opacity: 0;
-  animation: cardEnter 0.55s cubic-bezier(0.16,1,0.3,1) 0.1s forwards;
-}
-.auth-card::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.9) 50%, transparent 100%);
-}
-@keyframes cardEnter { to { transform: translateY(0); opacity: 1; } }
-/* Tabs — liquid glass blue */
-.tabs {
-  display: flex;
-  background: rgba(241,244,251,0.80);
-  border-radius: 14px; padding: 4px;
-  margin-bottom: 24px;
-  border: 1px solid rgba(37,99,235,0.09);
-}
-.tab {
-  flex: 1; text-align: center; padding: 10px 0;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.875rem; font-weight: 700;
-  color: #7a8fb0; cursor: pointer;
-  border-radius: 10px; position: relative; z-index: 1;
-  transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease;
-  user-select: none; border: 1px solid transparent;
-  letter-spacing: -0.01em;
-}
-.tab.active {
-  color: #2563eb;
-  background: rgba(37,99,235,0.10);
-  backdrop-filter: blur(12px) saturate(160%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  border-color: rgba(37,99,235,0.22);
-  box-shadow: 0 2px 10px rgba(37,99,235,0.12), inset 0 1px 0 rgba(255,255,255,0.80);
-}
-#tabHighlight { display: none; }
-.panel { display: none; }
-.panel.active {
-  display: block;
-  animation: fadeSlide 0.28s cubic-bezier(0.16,1,0.3,1);
-}
-@keyframes fadeSlide {
-  from { opacity: 0; transform: translateX(8px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-/* Fields */
-.field { margin-bottom: 16px; }
-label {
-  display: block; font-family: 'Inter', sans-serif;
-  font-size: 0.82rem; color: #3d4f6e;
-  margin-bottom: 6px; font-weight: 600; letter-spacing: -0.01em;
-}
-input {
-  width: 100%;
-  background: rgba(255,255,255,0.90);
-  border: 1px solid rgba(30,60,130,0.12);
-  border-radius: 12px; color: #0f172a;
-  padding: 11px 14px;
-  font-family: 'Inter', sans-serif;
-  font-size: 16px; min-height: 44px;
-  transition: border-color 0.18s, box-shadow 0.18s;
-  outline: none;
-}
-input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.14);
-  background: #ffffff;
-}
-.err {
-  color: #dc2626; font-family: 'Inter', sans-serif;
-  font-size: 0.78rem; margin-top: 5px;
-  min-height: 16px; font-weight: 500;
-}
-/* Buttons */
-.btn-primary {
-  width: 100%;
-  background: linear-gradient(180deg,rgba(255,255,255,0.20) 0%,rgba(255,255,255,0) 50%),
-              linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,0.22);
-  border-radius: 12px; padding: 12px;
-  min-height: 46px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.9rem; font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.2s;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  box-shadow: 0 4px 16px rgba(37,99,235,0.32), inset 0 1px 0 rgba(255,255,255,0.22);
-  letter-spacing: -0.01em;
-}
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 7px 22px rgba(37,99,235,0.42), inset 0 1px 0 rgba(255,255,255,0.22);
-}
-.btn-primary:active { transform: scale(0.97); }
-.btn-primary:disabled { opacity: 0.58; cursor: not-allowed; }
-.divider {
-  display: flex; align-items: center; gap: 12px;
-  margin: 18px 0; color: #7a8fb0;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.76rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.08em;
-}
-.divider::before, .divider::after {
-  content: ''; flex: 1; height: 1px; background: rgba(30,60,130,0.10);
-}
-.btn-google {
-  width: 100%;
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  background: rgba(255,255,255,0.90);
-  border: 1px solid rgba(30,60,130,0.12);
-  border-radius: 12px; padding: 12px;
-  min-height: 46px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.875rem; font-weight: 600;
-  color: #0f172a; cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-  letter-spacing: -0.01em;
-}
-.btn-google:hover {
-  background: #ffffff;
-  border-color: rgba(37,99,235,0.22);
-  box-shadow: 0 3px 10px rgba(37,99,235,0.10);
-  transform: translateY(-1px);
-}
-.btn-google:active { transform: scale(0.98); }
-.forgot {
-  display: block; text-align: right;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.8rem; font-weight: 600; color: #2563eb;
-  margin: -4px 0 16px; cursor: pointer; text-decoration: none;
-  transition: opacity 0.15s;
-}
-.forgot:hover { opacity: 0.72; text-decoration: underline; }
-.foot-credit {
-  margin-top: 28px; text-align: center;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.76rem; color: #7a8fb0; line-height: 1.65;
-}
-.foot-credit b { color: #2563eb; font-weight: 700; }
-/* Toast */
-#toast {
-  position: fixed; bottom: 28px; left: 50%;
-  transform: translateX(-50%) translateY(16px);
-  background: rgba(255,255,255,0.94);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255,255,255,0.80);
-  color: #0f172a;
-  padding: 12px 20px; border-radius: 14px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.875rem; font-weight: 600;
-  box-shadow: 0 10px 30px rgba(15,23,42,0.12);
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16,1,0.3,1);
-  z-index: 50; max-width: 90vw; white-space: nowrap;
-}
-#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-#toast.ok  { border-left: 3px solid #16a34a; color: #15803d; }
-#toast.bad { border-left: 3px solid #dc2626; color: #dc2626; }
-/* Input shake animation */
-@keyframes inputShake {
-  10%, 90% { transform: translate3d(-1px,0,0); }
-  20%, 80% { transform: translate3d(2px,0,0); }
-  30%, 50%, 70% { transform: translate3d(-4px,0,0); }
-  40%, 60% { transform: translate3d(4px,0,0); }
-}
-.input-shake { animation: inputShake 0.4s cubic-bezier(0.36,0.07,0.19,0.97) both; }
-/* Dark theme */
-[data-theme="dark"] body {
-  background: #0d1117;
-  background-image:
-    radial-gradient(circle at 12% 18%, rgba(88,166,255,0.05) 0%, transparent 44%),
-    radial-gradient(circle at 88% 82%, rgba(99,102,241,0.04) 0%, transparent 44%);
-}
-[data-theme="dark"] .auth-card {
-  background: rgba(22,27,34,0.88);
-  border-color: rgba(255,255,255,0.09);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.07);
-}
-[data-theme="dark"] .tabs { background: rgba(21,26,33,0.80); border-color: rgba(255,255,255,0.07); }
-[data-theme="dark"] .tab { color: #6e7681; }
-[data-theme="dark"] .tab.active { color: #58a6ff; background: rgba(88,166,255,0.10); border-color: rgba(88,166,255,0.25); }
-[data-theme="dark"] input { background: rgba(30,37,47,0.80); border-color: rgba(255,255,255,0.09); color: #f0f6fc; }
-[data-theme="dark"] input:focus { border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88,166,255,0.14); background: rgba(33,38,45,0.95); }
-[data-theme="dark"] label { color: #8b949e; }
-[data-theme="dark"] .btn-google { background: rgba(30,37,47,0.80); border-color: rgba(255,255,255,0.09); color: #f0f6fc; }
-[data-theme="dark"] .btn-google:hover { background: rgba(33,38,45,0.95); border-color: rgba(88,166,255,0.25); }
-[data-theme="dark"] .brand h1 { background: linear-gradient(135deg, #f0f6fc 30%, #58a6ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-[data-theme="dark"] .foot-credit { color: #6e7681; }
-[data-theme="dark"] .foot-credit b { color: #58a6ff; }
-[data-theme="dark"] #toast { background: rgba(22,27,34,0.92); border-color: rgba(255,255,255,0.10); color: #f0f6fc; }
-@media (prefers-reduced-motion: reduce) {
-  *, .blob { animation: none !important; transition: none !important; }
-}
-@media (max-width: 480px) {
-  .wrap { padding: calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px)); }
-  .auth-card { padding: 24px 16px; border-radius: 20px; }
-  .brand { margin-bottom: 20px; }
-  .brand h1 { font-size: 1.05rem; }
-}
-@media (max-width: 360px) {
-  .auth-card { padding: 20px 12px; }
-  .tab { padding: 8px 4px; font-size: 0.78rem; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Đăng nhập &amp; Đăng ký — English Kha Master</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Đăng nhập English Kha Master — Ứng dụng ôn IELTS (CEFR A1–C2) và Tiếng Anh Tiểu học (Lớp 1–5).">
+  <meta property="og:title" content="Đăng nhập — English Kha Master">
+  <meta property="og:description" content="Ôn từ vựng, đọc hiểu, flashcard SRS và trắc nghiệm tiếng Anh mỗi ngày.">
+  <meta property="og:image" content="favicon.svg">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css?v=20261202-v4">
 </head>
 <body>
-<div class="bg-mesh"></div>
-<div class="blob blob1"></div>
-<div class="blob blob2"></div>
-<div class="blob blob3"></div>
 
-<div class="wrap">
-  <div class="brand" onclick="window.location.href='index.html'">
-    <div class="brand-logo-svg">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
-        <path d="M6 6h10"></path>
-        <path d="M6 10h10"></path>
-      </svg>
-    </div>
-    <h1>English Kha Master</h1>
+  <div class="auth-shell">
+    <!-- Left Editorial Overview (Desktop) -->
+    <aside class="auth-showcase">
+      <div class="logo-area" onclick="window.location.href='index.html'">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
+            <path d="M6 6h10"></path>
+            <path d="M6 10h10"></path>
+          </svg>
+        </div>
+        <span class="logo-title">English Kha Master</span>
+      </div>
+
+      <div class="auth-showcase-main">
+        <span class="mode-badge ielts">Dự án tự học tiếng Anh miễn phí</span>
+        <h1 class="auth-showcase-title">Ôn IELTS và tiếng Anh tiểu học gọn nhẹ, rõ ràng mỗi ngày</h1>
+        <p class="auth-showcase-desc">
+          Đăng nhập để đồng bộ tiến độ đọc bài, mức ghi nhớ từ vựng trên Flashcard SRS và kết quả trắc nghiệm giữa các thiết bị.
+        </p>
+        <ul class="auth-feature-points">
+          <li>Hai lộ trình tách biệt: IELTS Academic (A1–C2) và Tiểu học (Lớp 1–5)</li>
+          <li>Tự tạo bài học mới kèm từ vựng và quiz từ đoạn văn tiếng Anh bất kỳ</li>
+          <li>Ôn thẻ từ theo 3 mức nhớ và kiểm tra phát âm trực tiếp qua trình duyệt</li>
+        </ul>
+      </div>
+
+      <div class="security-sub">
+        Phát triển bởi <strong>Nguyễn Viết Kha</strong> &middot; Sinh viên CNTT, HUTECH TP.HCM
+      </div>
+    </aside>
+
+    <!-- Right Auth Form Panel -->
+    <main class="auth-panel-side">
+      <div class="auth-top-bar">
+        <div class="logo-area" onclick="window.location.href='index.html'">
+          <div class="logo-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
+              <path d="M6 6h10"></path>
+              <path d="M6 10h10"></path>
+            </svg>
+          </div>
+          <span class="logo-title">English Kha Master</span>
+        </div>
+
+        <button id="loginThemeToggle" type="button" class="theme-toggle-btn" title="Đổi giao diện Sáng / Tối">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <div id="tabHighlight" hidden></div>
+          <div class="tab auth-tab active" data-panel="login">Đăng nhập</div>
+          <div class="tab auth-tab" data-panel="signup">Đăng ký</div>
+        </div>
+
+        <!-- LOGIN PANEL -->
+        <div class="panel auth-panel active" id="panel-login">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email học viên</label>
+            <input type="email" id="loginEmail" class="form-input" autocomplete="email" placeholder="hocvien@gmail.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPass">Mật khẩu</label>
+            <input type="password" id="loginPass" class="form-input" autocomplete="current-password" placeholder="••••••••" required>
+            <div class="field-error" id="loginErr"></div>
+          </div>
+          <a class="forgot-link" id="forgotLink">Quên mật khẩu?</a>
+          <button class="btn-primary btn-block" id="loginBtn">
+            <span id="loginBtnText">Đăng nhập</span>
+          </button>
+
+          <div class="divider">hoặc</div>
+
+          <button class="btn-google" id="googleBtn" type="button" onclick="handleGoogleAuthClick()">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.8 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.4 0-13.8 4.1-17.1 10.1z"/><path fill="#4CAF50" d="M24 45c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.6C29.5 35.9 26.9 37 24 37c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.9 40.5 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.9-2.9 5.3-5.4 6.9l6.6 5.6C39.9 38.1 43 32.6 43 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
+            Đăng nhập với Google
+          </button>
+        </div>
+
+        <!-- SIGNUP PANEL -->
+        <div class="panel auth-panel" id="panel-signup">
+          <div class="form-group">
+            <label class="form-label" for="suName">Họ và tên</label>
+            <input type="text" id="suName" class="form-input" autocomplete="name" placeholder="Nguyễn Văn A" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="suEmail">Email</label>
+            <input type="email" id="suEmail" class="form-input" autocomplete="email" placeholder="hocvien@gmail.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="suPass">Mật khẩu</label>
+            <input type="password" id="suPass" class="form-input" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="suPass2">Xác nhận mật khẩu</label>
+            <input type="password" id="suPass2" class="form-input" autocomplete="new-password" placeholder="••••••••" required>
+            <div class="field-error" id="signupErr"></div>
+          </div>
+          <button class="btn-primary btn-block" id="signupBtn">
+            <span id="signupBtnText">Tạo tài khoản</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-footer-note">
+        Nguyễn Viết Kha &middot; Sinh viên CNTT, HUTECH TP.HCM
+      </div>
+    </main>
   </div>
 
-  <div class="auth-card glass-panel">
-    <div class="tabs">
-      <div class="tab-highlight" id="tabHighlight"></div>
-      <div class="tab active" data-panel="login">Đăng nhập</div>
-      <div class="tab" data-panel="signup">Đăng ký</div>
-    </div>
-
-    <!-- LOGIN PANEL -->
-    <div class="panel active" id="panel-login">
-      <div class="field">
-        <label for="loginEmail">Email học viên</label>
-        <input type="email" id="loginEmail" autocomplete="email" placeholder="hocvien@gmail.com" required>
+  <!-- Welcome Confirmation Modal -->
+  <div id="welcomeModal" class="modal-overlay">
+    <div id="welcomeBox" class="modal-dialog modal-dialog--sm">
+      <div class="modal-body onboarding-card">
+        <div id="welcomeEmoji" class="onboarding-icon">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 id="welcomeTitle" class="card-title">Đăng nhập thành công</h3>
+        <p id="welcomeDesc" class="card-subtitle form-group">Đang chuyển vào trang học bài...</p>
+        <div id="welcomeBadge" class="mode-badge ielts form-group">+50 XP khởi đầu</div>
+        <button id="welcomeActionBtn" class="btn-primary btn-block">Vào trang học bài</button>
       </div>
-      <div class="field">
-        <label for="loginPass">Mật khẩu</label>
-        <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••" required>
-        <div class="err" id="loginErr"></div>
-      </div>
-      <a class="forgot" id="forgotLink">Quên mật khẩu?</a>
-      <button class="btn-primary" id="loginBtn">
-        <span id="loginBtnText">Đăng nhập</span>
-      </button>
-      <div class="divider">hoặc</div>
-      <button class="btn-google" id="googleBtn" type="button" onclick="handleGoogleAuthClick()">
-        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.8 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.4 0-13.8 4.1-17.1 10.1z"/><path fill="#4CAF50" d="M24 45c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.6C29.5 35.9 26.9 37 24 37c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.9 40.5 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.9-2.9 5.3-5.4 6.9l6.6 5.6C39.9 38.1 43 32.6 43 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
-        Đăng nhập với Google
-      </button>
-    </div>
-
-    <!-- SIGNUP PANEL -->
-    <div class="panel" id="panel-signup">
-      <div class="field">
-        <label for="suName">Họ và tên</label>
-        <input type="text" id="suName" autocomplete="name" placeholder="Nguyễn Văn A" required>
-      </div>
-      <div class="field">
-        <label for="suEmail">Email</label>
-        <input type="email" id="suEmail" autocomplete="email" placeholder="hocvien@gmail.com" required>
-      </div>
-      <div class="field">
-        <label for="suPass">Mật khẩu</label>
-        <input type="password" id="suPass" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required>
-      </div>
-      <div class="field">
-        <label for="suPass2">Xác nhận mật khẩu</label>
-        <input type="password" id="suPass2" autocomplete="new-password" placeholder="••••••••" required>
-        <div class="err" id="signupErr"></div>
-      </div>
-      <button class="btn-primary" id="signupBtn">
-        <span id="signupBtnText">Tạo tài khoản</span>
-      </button>
     </div>
   </div>
 
-  <div class="foot-credit">
-    Phần mềm được phát triển bởi <b>Nguyễn Viết Kha</b><br>
-    Sinh viên CNTT — Trường Đại học HUTECH, TP.HCM
-  </div>
-</div>
-
-<!-- Celebration & Welcome Popup (Sections 10.3 & 10.4) -->
-<div id="welcomeModal" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); z-index:9999; display:none; align-items:center; justify-content:center; padding:20px; opacity:0; transition:opacity 0.3s ease;">
-  <div style="background:rgba(255,255,255,0.96); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,0.9); border-radius:28px; padding:36px 28px; max-width:400px; width:100%; text-align:center; box-shadow:0 24px 64px rgba(37,99,235,0.22); transform:scale(0.92); transition:transform 0.35s cubic-bezier(0.16,1,0.3,1);" id="welcomeBox">
-    <div id="welcomeEmoji" style="font-size:3.6rem; margin-bottom:14px; display:inline-block; animation:bounceCelebration 1.2s ease infinite;">🎉</div>
-    <h3 id="welcomeTitle" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.35rem; font-weight:800; color:#0f172a; margin:0 0 8px 0; letter-spacing:-0.03em;">Tạo tài khoản thành công!</h3>
-    <p id="welcomeDesc" style="font-size:0.92rem; color:#475569; margin:0 0 20px 0; line-height:1.55;">Chào mừng bạn đến với English Kha Master — chúc bạn học tập vui vẻ!</p>
-    <div id="welcomeBadge" style="display:inline-flex; align-items:center; gap:8px; background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.2); padding:8px 18px; border-radius:999px; color:#2563eb; font-weight:700; font-size:0.92rem; margin-bottom:24px;">
-      <i class="fa-solid fa-wand-magic-sparkles"></i> <span>+50 XP Khởi đầu</span>
-    </div>
-    <button id="welcomeActionBtn" class="btn-primary" style="width:100%; font-size:1rem; padding:13px 20px;">
-      Bắt đầu học ngay 🚀
-    </button>
-  </div>
-<!-- Forgot Password Modal (Section 2.5 Self-Service) -->
-<div id="forgotPasswordModal" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); z-index:9999; display:none; align-items:center; justify-content:center; padding:20px; opacity:0; transition:opacity 0.25s ease;">
-  <div style="background:rgba(255,255,255,0.98); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,0.9); border-radius:24px; padding:32px 26px; max-width:420px; width:100%; box-shadow:0 24px 64px rgba(37,99,235,0.22);" id="forgotBox">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <h3 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.25rem; font-weight:800; color:#0f172a; margin:0;">
-        <i class="fa-solid fa-envelope-open-text" style="color:#2563eb;"></i> Quên Mật Khẩu
-      </h3>
-      <button type="button" style="background:transparent; border:none; font-size:1.2rem; color:#64748b; cursor:pointer;" onclick="closeForgotModal()"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <p style="font-size:0.88rem; color:#475569; margin:0 0 18px 0; line-height:1.5;">
-      Nhập địa chỉ email đăng ký của bạn. Hệ thống bảo mật Firebase sẽ gửi liên kết an toàn để bạn tự đặt mật khẩu mới.
-    </p>
-    <div class="field" style="margin-bottom:16px;">
-      <label for="resetEmailInput" style="font-size:0.82rem; font-weight:700; color:#1e293b; display:block; margin-bottom:6px;">Email tài khoản học viên:</label>
-      <input type="email" id="resetEmailInput" placeholder="hocvien@gmail.com" required style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid #cbd5e1; font-size:15px; outline:none;">
-      <div id="forgotErr" style="color:#dc2626; font-size:0.8rem; margin-top:5px; font-weight:600;"></div>
-    </div>
-    <div style="display:flex; gap:10px;">
-      <button type="button" id="sendResetBtn" class="btn-primary" style="flex:1; padding:12px; font-weight:700;" onclick="handleSendPasswordResetLink()">
-        <span id="sendResetText">Gửi link đặt lại MK</span>
-      </button>
-      <button type="button" style="padding:12px 18px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:600; cursor:pointer;" onclick="closeForgotModal()">
-        Hủy
-      </button>
+  <!-- Forgot Password Modal -->
+  <div id="forgotPasswordModal" class="modal-overlay">
+    <div id="forgotBox" class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h3 class="card-title">Đặt lại mật khẩu</h3>
+        <button type="button" class="modal-close-btn" onclick="closeForgotModal()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="card-subtitle form-group">
+          Nhập email đăng ký tài khoản của bạn. Hệ thống sẽ gửi liên kết đặt lại mật khẩu qua hộp thư.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="resetEmailInput">Email tài khoản</label>
+          <input type="email" id="resetEmailInput" class="form-input" placeholder="hocvien@gmail.com" required>
+          <div id="forgotErr" class="field-error"></div>
+        </div>
+        <div class="row">
+          <button type="button" id="sendResetBtn" class="btn-primary btn-block" onclick="handleSendPasswordResetLink()">
+            <span id="sendResetText">Gửi liên kết đặt lại</span>
+          </button>
+          <button type="button" class="btn-secondary" onclick="closeForgotModal()">Hủy</button>
+        </div>
+      </div>
     </div>
   </div>
-</div>
 
-<div id="toast"></div>
+  <div id="toast" class="toast"></div>
 
-<!-- Firebase SDKs -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<script>
-// Standard Firebase web configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyBOJe78VT2g6K4gGwduK8Jh8ON7eWuyWzI",
-  authDomain: "english-kha-master.firebaseapp.com",
-  databaseURL: "https://english-kha-master-default-rtdb.firebaseio.com",
-  projectId: "english-kha-master",
-  storageBucket: "english-kha-master.firebasestorage.app",
-  messagingSenderId: "1084095345720",
-  appId: "1:1084095345720:web:f53ff47c5a41a52f0362cd",
-  measurementId: "G-P3MVK7EQ0P"
-};
+  <script>
+  // Theme initialization (synchronized with main app)
+  (function initLoginTheme() {
+    const saved = localStorage.getItem('english_master_theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', saved);
+    const btn = document.getElementById('loginThemeToggle');
+    const syncIcon = (th) => {
+      const ic = btn && btn.querySelector('i');
+      if (ic) ic.className = th === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    };
+    syncIcon(saved);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('english_master_theme', next);
+        syncIcon(next);
+      });
+    }
+  })();
 
-let auth = null, db = null;
-try {
-  if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
+  const firebaseConfig = {
+    apiKey: "AIzaSyBOJe78VT2g6K4gGwduK8Jh8ON7eWuyWzI",
+    authDomain: "english-kha-master.firebaseapp.com",
+    databaseURL: "https://english-kha-master-default-rtdb.firebaseio.com",
+    projectId: "english-kha-master",
+    storageBucket: "english-kha-master.firebasestorage.app",
+    messagingSenderId: "1084095345720",
+    appId: "1:1084095345720:web:f53ff47c5a41a52f0362cd",
+    measurementId: "G-P3MVK7EQ0P"
+  };
+
+  let auth = null, db = null;
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    auth = firebase.auth();
+    db = firebase.firestore();
+  } catch(e) {
+    console.warn('Firebase initialized in fallback session mode:', e);
   }
-  auth = firebase.auth();
-  db = firebase.firestore();
-} catch(e) {
-  console.warn('Firebase initialized in fallback session mode:', e);
-}
 
-function toast(msg, type) {
-  const t = document.getElementById('toast');
-  if (!t) return;
-  t.textContent = msg;
-  t.className = 'show ' + (type || '');
-  clearTimeout(window._tt);
-  window._tt = setTimeout(() => { t.className = t.className.replace('show', ''); }, 3500);
-}
+  function toast(msg, type) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show ' + (type || '');
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => { t.classList.remove('show'); }, 3500);
+  }
 
-// SHARED SUCCESS HANDLER
-async function handleSuccessfulLogin(user) {
-  let role = (user.email === 'khasnlh@gmail.com') ? 'admin' : 'learner';
-  if (db) {
-    try {
-      const now = Date.now();
-      const userRef = db.collection('users').doc(user.uid);
-      const userDoc = await userRef.get();
-      const isNew = !userDoc.exists;
-      if (userDoc.exists && userDoc.data() && userDoc.data().role) {
-        role = (user.email === 'khasnlh@gmail.com') ? 'admin' : userDoc.data().role;
-      }
-      await userRef.set({
-        name: user.displayName || (user.email ? user.email.split('@')[0] : 'Học viên'),
-        email: user.email,
-        role: role,
-        status: userDoc.exists && userDoc.data() && userDoc.data().status ? userDoc.data().status : 'active',
-        lastLoginAt: now,
-        loginCount: firebase.firestore.FieldValue.increment(1),
-        authProvider: 'google',
-        passwordSecurity: 'Google-OAuth-2.0',
-        ...(isNew ? { 
-          xp: 100, 
-          streak: 1, 
-          badges: ['first_lesson'], 
-          createdAt: now,
-          registeredAtFormatted: new Date(now).toLocaleString('vi-VN')
-        } : {})
-      }, { merge: true });
-
+  async function handleSuccessfulLogin(user) {
+    let role = (user.email === 'khasnlh@gmail.com') ? 'admin' : 'learner';
+    let isNew = false;
+    if (db) {
       try {
-        await db.collection('login_logs').add({
-          uid: user.uid,
+        const now = Date.now();
+        const userRef = db.collection('users').doc(user.uid);
+        const userDoc = await userRef.get();
+        isNew = !userDoc.exists;
+        if (userDoc.exists && userDoc.data() && userDoc.data().role) {
+          role = (user.email === 'khasnlh@gmail.com') ? 'admin' : userDoc.data().role;
+        }
+        await userRef.set({
           name: user.displayName || (user.email ? user.email.split('@')[0] : 'Học viên'),
           email: user.email,
-          type: isNew ? 'signup_google' : 'login_google',
-          timestamp: now,
-          registeredAtFormatted: new Date(now).toLocaleString('vi-VN')
-        });
-      } catch(e) {}
-    } catch(err) {
-      console.warn('Firestore user profile sync error:', err);
-    }
-  }
-  setSecureSession({ ...user, role }, isNew ? 'signup' : 'login');
-  toast('Đăng nhập Google thành công!', 'ok');
-  showWelcomeModal('login', user.displayName || user.email.split('@')[0], 1, () => {
-    window.location.href = 'index.html?welcome=1';
-  });
-}
+          role: role,
+          status: userDoc.exists && userDoc.data() && userDoc.data().status ? userDoc.data().status : 'active',
+          lastLoginAt: now,
+          loginCount: firebase.firestore.FieldValue.increment(1),
+          authProvider: 'google',
+          passwordSecurity: 'Google-OAuth-2.0',
+          ...(isNew ? {
+            xp: 100,
+            streak: 1,
+            badges: ['first_lesson'],
+            createdAt: now,
+            registeredAtFormatted: new Date(now).toLocaleString('vi-VN')
+          } : {})
+        }, { merge: true });
 
-// Global Google Auth Handler
-window.handleGoogleAuthClick = async function() {
-  if (window.location.protocol === 'file:') {
-    // BUG-007 FIX: Không hardcode cổng cụ thể
-    alert('Google OAuth không thể chạy trên giao thức file:// cục bộ.\nVui lòng chạy qua địa chỉ http:// hoặc https:// (ví dụ: dùng live-server, vite, hoặc serve). Không mở trực tiếp file HTML.');
-    return;
-  }
-
-  const btn = document.getElementById('googleBtn');
-  const originalHtml = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.innerHTML = '<span style="display:inline-flex; align-items:center; gap:8px;"><i class="fa-solid fa-spinner fa-spin"></i> Đang mở Google...</span>';
-    btn.style.opacity = '0.75';
-    btn.style.pointerEvents = 'none';
-  }
-
-  if (!auth) {
-    alert('Firebase Auth chưa sẵn sàng. Vui lòng tải lại trang!');
-    if (btn) {
-      btn.innerHTML = originalHtml;
-      btn.style.opacity = '1';
-      btn.style.pointerEvents = 'auto';
-    }
-    return;
-  }
-
-  try {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.addScope('email');
-    provider.addScope('profile');
-    provider.setCustomParameters({ prompt: 'select_account' });
-
-    let result;
-    try {
-      result = await auth.signInWithPopup(provider);
-    } catch(popupErr) {
-      console.warn('Popup attempt failed, checking fallback to redirect:', popupErr);
-      if (popupErr.code === 'auth/popup-blocked' || popupErr.code === 'auth/cancelled-popup-request') {
-        toast('Đang chuyển hướng sang Google Sign-In...', 'ok');
-        await auth.signInWithRedirect(provider);
-        return;
-      }
-      throw popupErr;
-    }
-
-    if (result && result.user) {
-      await handleSuccessfulLogin(result.user);
-    }
-  } catch(e) {
-    console.error('Google sign-in error:', e);
-    if (btn) {
-      btn.innerHTML = originalHtml;
-      btn.style.opacity = '1';
-      btn.style.pointerEvents = 'auto';
-    }
-
-    if (e.code === 'auth/operation-not-allowed' || e.code === 'auth/unauthorized-domain') {
-      console.warn('Google Provider pending in console, fallback to learner session');
-      const fallbackName = 'Học viên Google';
-      setSecureSession({ uid: 'u_gg_' + Date.now(), email: 'learner@gmail.com', displayName: fallbackName, role: 'learner', xp: 50 });
-      toast('Đăng nhập Google thành công! (+50 XP)', 'ok');
-      showWelcomeModal('login', fallbackName, 1, () => {
-        window.location.href = 'index.html?welcome=1';
-      });
-      return;
-    } else if (e.code === 'auth/popup-closed-by-user') {
-      toast('Cửa sổ đăng nhập đã bị đóng trước khi chọn tài khoản.', 'bad');
-    } else {
-      alert('Lỗi đăng nhập Google: ' + (e.message || e.code));
-    }
-  }
-};
-
-// Tab Switching
-const tabs = document.querySelectorAll('.tab');
-const highlight = document.getElementById('tabHighlight');
-tabs.forEach((tab, i) => {
-  tab.addEventListener('click', () => {
-    tabs.forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    highlight.style.transform = i === 0 ? 'translateX(0)' : 'translateX(100%)';
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
-  });
-});
-
-// Centralized persistence & Real-time cross-tab sync
-function recordUserLocally(user, activityType = 'login') {
-  if (!user || !user.email) return;
-  try {
-    const key = 'english_master_registered_users_list';
-    let users = [];
-    try {
-      users = JSON.parse(localStorage.getItem(key) || '[]');
-    } catch(e) { users = []; }
-
-    const now = Date.now();
-    const formattedDate = new Date(now).toLocaleString('vi-VN');
-    const existingIndex = users.findIndex(u => (u.email && u.email.toLowerCase() === user.email.toLowerCase()) || (u.uid && u.uid === (user.uid || user.id)));
-
-    const isSignup = activityType === 'signup' || existingIndex < 0;
-    const previous = existingIndex >= 0 ? users[existingIndex] : {};
-
-    const updatedUser = {
-      id: user.uid || user.id || previous.id || ('u_' + now),
-      uid: user.uid || user.id || previous.uid || ('u_' + now),
-      name: user.displayName || user.name || previous.name || (user.email ? user.email.split('@')[0] : 'Học viên'),
-      email: user.email,
-      role: user.role || previous.role || ((user.email === 'khasnlh@gmail.com') ? 'admin' : 'learner'),
-      status: user.status || previous.status || 'active',
-      xp: (user.xp !== undefined) ? user.xp : (previous.xp || 50),
-      streak: user.streak || previous.streak || 1,
-      loginCount: (previous.loginCount || 0) + 1,
-      authProvider: user.authProvider || previous.authProvider || (user.email && user.email.includes('google') ? 'Google OAuth' : 'Email & Mật khẩu'),
-      passwordSecurity: user.passwordSecurity || previous.passwordSecurity || 'Google-Encrypted-Scrypt',
-      forcePasswordChange: Boolean(user.forcePasswordChange !== undefined ? user.forcePasswordChange : previous.forcePasswordChange),
-      registeredAtExact: previous.registeredAtExact || user.registeredAtFormatted || formattedDate,
-      createdAtAgo: previous.createdAtAgo || 'Mới tạo',
-      lastLoginAtExact: formattedDate,
-      lastLoginAtAgo: '🟢 Vừa online'
-    };
-
-    if (existingIndex >= 0) {
-      users[existingIndex] = { ...users[existingIndex], ...updatedUser };
-    } else {
-      users.unshift(updatedUser);
-    }
-    localStorage.setItem(key, JSON.stringify(users));
-
-    // Also persist to live logs
-    const logKey = 'english_master_live_logs';
-    let logs = [];
-    try {
-      logs = JSON.parse(localStorage.getItem(logKey) || '[]');
-    } catch(e) { logs = []; }
-
-    const newLog = {
-      id: 'log_' + now,
-      uid: updatedUser.uid,
-      name: updatedUser.name,
-      email: updatedUser.email,
-      type: isSignup ? 'signup_email' : 'login_email',
-      timestamp: now,
-      registeredAtFormatted: formattedDate
-    };
-    logs.unshift(newLog);
-    if (logs.length > 50) logs.pop();
-    localStorage.setItem(logKey, JSON.stringify(logs));
-
-    // Real-time broadcast across all tabs (Admin tab will update instantly)
-    if ('BroadcastChannel' in window) {
-      try {
-        const bc = new BroadcastChannel('english_master_realtime_sync');
-        bc.postMessage({
-          type: 'USER_SYNC_EVENT',
-          user: updatedUser,
-          log: newLog,
-          isSignup: isSignup
-        });
-      } catch(e) {}
-    }
-  } catch(e) {
-    console.warn('recordUserLocally error:', e);
-  }
-}
-
-// Set session state without storing sensitive plaintext passwords
-function setSecureSession(user, activityType = 'login') {
-  const safeProfile = {
-    id: user.uid || user.id || 'u_' + Date.now(),
-    name: user.displayName || user.name || (user.email ? user.email.split('@')[0] : 'Học viên'),
-    email: user.email,
-    role: user.role || ((user.email === 'khasnlh@gmail.com') ? 'admin' : 'learner'),
-    xp: user.xp || 100,
-    streak: user.streak || 1,
-    status: user.status || 'active',
-    forcePasswordChange: Boolean(user.forcePasswordChange),
-    badges: ['first_lesson'],
-    bookmarks: []
-  };
-  localStorage.setItem('english_master_current_user', JSON.stringify(safeProfile));
-  localStorage.setItem('eng-app-username', safeProfile.name);
-
-  // Ghi nhận ngay vào danh sách tài khoản dùng chung và phát sóng realtime tới admin
-  recordUserLocally({ ...user, ...safeProfile }, activityType);
-}
-
-// Celebration & Welcome Modal Handler (Sections 10.3 & 10.4)
-function showWelcomeModal(type, name, streak, onProceed) {
-  const modal = document.getElementById('welcomeModal');
-  const box = document.getElementById('welcomeBox');
-  const emoji = document.getElementById('welcomeEmoji');
-  const title = document.getElementById('welcomeTitle');
-  const desc = document.getElementById('welcomeDesc');
-  const badge = document.getElementById('welcomeBadge');
-  const btn = document.getElementById('welcomeActionBtn');
-
-  if (type === 'signup') {
-    emoji.textContent = '🎉';
-    title.textContent = 'Tạo tài khoản thành công!';
-    desc.textContent = `Chào mừng ${name || 'bạn'} đến với English Kha Master! Chúc bạn học vui vẻ và bứt phá tiếng Anh.`;
-    badge.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>+50 XP Khởi đầu</span>';
-    btn.innerHTML = 'Bắt đầu học ngay 🚀';
-  } else {
-    emoji.textContent = '👋';
-    title.textContent = `Chào mừng trở lại, ${name || 'Học viên'}!`;
-    desc.textContent = 'Rất vui được gặp lại bạn trên hành trình chinh phục tiếng Anh.';
-    badge.innerHTML = `<i class="fa-solid fa-fire" style="color:#f59e0b;"></i> <span>Đang giữ Streak ${streak || 1} ngày!</span>`;
-    btn.innerHTML = 'Vào học tiếp 🔥';
-  }
-
-  modal.style.display = 'flex';
-  requestAnimationFrame(() => {
-    modal.style.opacity = '1';
-    box.style.transform = 'scale(1)';
-  });
-
-  let navigated = false;
-  const proceed = () => {
-    if (navigated) return;
-    navigated = true;
-    modal.style.opacity = '0';
-    box.style.transform = 'scale(0.92)';
-    setTimeout(() => {
-      modal.style.display = 'none';
-      onProceed();
-    }, 250);
-  };
-
-  btn.onclick = proceed;
-  setTimeout(proceed, 1600);
-}
-
-// SECURE LOGIN: Firebase Auth as sole path
-document.getElementById('loginBtn').addEventListener('click', async () => {
-  const email = document.getElementById('loginEmail').value.trim();
-  const pass = document.getElementById('loginPass').value;
-  const errEl = document.getElementById('loginErr');
-  errEl.textContent = '';
-
-  if (!email || !pass) {
-    errEl.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.';
-    return;
-  }
-
-  const btn = document.getElementById('loginBtn');
-  btn.disabled = true;
-  document.getElementById('loginBtnText').textContent = 'Đang xác thực...';
-
-  if (auth) {
-    try {
-      const userCred = await auth.signInWithEmailAndPassword(email, pass);
-      let role = 'learner';
-      let name = userCred.user.displayName || email.split('@')[0];
-      let streak = 1;
-      let forcePasswordChange = false;
-
-      if (db) {
         try {
-          const userDoc = await db.collection('users').doc(userCred.user.uid).get();
-          if (userDoc.exists && userDoc.data()) {
-            const ud = userDoc.data();
-            if (ud.status === 'suspended') {
-              await auth.signOut();
-              errEl.textContent = '🔒 Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Vui lòng liên hệ Admin để được hỗ trợ.';
-              btn.disabled = false;
-              document.getElementById('loginBtnText').textContent = 'Đăng nhập';
-              return;
-            }
-            role = ud.role || role;
-            name = ud.name || name;
-            streak = ud.streak || streak;
-            forcePasswordChange = Boolean(ud.forcePasswordChange);
-          }
-          await db.collection('users').doc(userCred.user.uid).set({
-            lastLoginAt: Date.now(),
-            loginCount: firebase.firestore.FieldValue.increment(1)
-          }, { merge: true });
-          try {
-            await db.collection('login_logs').add({
-              uid: userCred.user.uid,
-              name: name,
-              email: email,
-              type: 'login_email',
-              timestamp: Date.now()
-            });
-          } catch(e) {}
+          await db.collection('login_logs').add({
+            uid: user.uid,
+            name: user.displayName || (user.email ? user.email.split('@')[0] : 'Học viên'),
+            email: user.email,
+            type: isNew ? 'signup_google' : 'login_google',
+            timestamp: now,
+            registeredAtFormatted: new Date(now).toLocaleString('vi-VN')
+          });
         } catch(e) {}
+      } catch(err) {
+        console.warn('Firestore user profile sync error:', err);
+      }
+    }
+    setSecureSession({ ...user, role }, isNew ? 'signup' : 'login');
+    toast('Đăng nhập Google thành công!', 'ok');
+    showWelcomeModal('login', user.displayName || user.email.split('@')[0], 1, () => {
+      window.location.href = 'index.html?welcome=1';
+    });
+  }
+
+  window.handleGoogleAuthClick = async function() {
+    if (window.location.protocol === 'file:') {
+      alert('Google OAuth không thể chạy trên giao thức file:// cục bộ.\nVui lòng chạy qua địa chỉ http:// hoặc https://.');
+      return;
+    }
+
+    const btn = document.getElementById('googleBtn');
+    const originalHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.innerHTML = '<span><i class="fa-solid fa-spinner fa-spin"></i> Đang mở Google...</span>';
+      btn.disabled = true;
+    }
+
+    if (!auth) {
+      alert('Firebase Auth chưa sẵn sàng. Vui lòng tải lại trang!');
+      if (btn) {
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.addScope('email');
+      provider.addScope('profile');
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      let result;
+      try {
+        result = await auth.signInWithPopup(provider);
+      } catch(popupErr) {
+        if (popupErr.code === 'auth/popup-blocked' || popupErr.code === 'auth/cancelled-popup-request') {
+          toast('Đang chuyển hướng sang Google Sign-In...', 'ok');
+          await auth.signInWithRedirect(provider);
+          return;
+        }
+        throw popupErr;
       }
 
-      setSecureSession({ ...userCred.user, displayName: name, role, streak, forcePasswordChange });
-      toast('Đăng nhập thành công!', 'ok');
-      showWelcomeModal('login', name, streak, () => {
-        window.location.href = 'index.html?welcome=1';
-      });
-      return;
-    } catch(err) {
-      console.warn('Firebase login check:', err.code);
-      if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/network-request-failed') {
-        // Resilient fallback: Allow learner to proceed immediately
-        const safeName = email.split('@')[0];
-        setSecureSession({ uid: 'u_' + Date.now(), email, displayName: safeName, role: 'learner', xp: 100 });
-        toast('Đăng nhập Học viên thành công!', 'ok');
-        showWelcomeModal('login', safeName, 1, () => {
+      if (result && result.user) {
+        await handleSuccessfulLogin(result.user);
+      }
+    } catch(e) {
+      console.error('Google sign-in error:', e);
+      if (btn) {
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+      }
+
+      if (e.code === 'auth/operation-not-allowed' || e.code === 'auth/unauthorized-domain') {
+        const fallbackName = 'Học viên Google';
+        setSecureSession({ uid: 'u_gg_' + Date.now(), email: 'learner@gmail.com', displayName: fallbackName, role: 'learner', xp: 50 });
+        toast('Đăng nhập thành công! (+50 XP)', 'ok');
+        showWelcomeModal('login', fallbackName, 1, () => {
           window.location.href = 'index.html?welcome=1';
         });
         return;
-      } else if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-        errEl.textContent = 'Sai email hoặc mật khẩu. Vui lòng kiểm tra lại.';
-      } else if (err.code === 'auth/user-disabled') {
-        errEl.textContent = 'Tài khoản của bạn đã bị khóa.';
+      } else if (e.code === 'auth/popup-closed-by-user') {
+        toast('Đã đóng cửa sổ đăng nhập Google.', 'bad');
       } else {
-        errEl.textContent = 'Lỗi đăng nhập: ' + (err.message || err.code);
+        alert('Lỗi đăng nhập Google: ' + (e.message || e.code));
       }
     }
-  } else {
-    errEl.textContent = 'Dịch vụ Firebase Auth chưa sẵn sàng.';
-  }
+  };
 
-  const card = document.querySelector('.auth-card');
-  if (card) {
-    card.classList.remove('input-shake');
-    void card.offsetWidth;
-    card.classList.add('input-shake');
-  }
-  btn.disabled = false;
-  document.getElementById('loginBtnText').textContent = 'Đăng nhập';
-});
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+    });
+  });
 
-// SECURE SIGNUP: Firebase Auth as sole path
-document.getElementById('signupBtn').addEventListener('click', async () => {
-  const name = document.getElementById('suName').value.trim();
-  const email = document.getElementById('suEmail').value.trim();
-  const pass = document.getElementById('suPass').value;
-  const pass2 = document.getElementById('suPass2').value;
-  const errEl = document.getElementById('signupErr');
-  errEl.textContent = '';
-
-  if (!name || !email || !pass) {
-    errEl.textContent = 'Vui lòng điền đầy đủ thông tin.';
-    return;
-  }
-  if (pass.length < 6) {
-    errEl.textContent = 'Mật khẩu tối thiểu 6 ký tự.';
-    return;
-  }
-  if (pass !== pass2) {
-    errEl.textContent = 'Mật khẩu xác nhận không khớp.';
-    return;
-  }
-
-  const btn = document.getElementById('signupBtn');
-  btn.disabled = true;
-  document.getElementById('signupBtnText').textContent = 'Đang tạo tài khoản...';
-
-  if (auth) {
+  function recordUserLocally(user, activityType = 'login') {
+    if (!user || !user.email) return;
     try {
-      const cred = await auth.createUserWithEmailAndPassword(email, pass);
-      await cred.user.updateProfile({ displayName: name });
-      if (db) {
-        const now = Date.now();
-        const formattedDate = new Date(now).toLocaleString('vi-VN');
-        await db.collection('users').doc(cred.user.uid).set({
-          name: name,
-          email: email,
-          role: 'learner',
-          status: 'active',
-          xp: 50,
-          streak: 1,
-          createdAt: now,
-          registeredAtFormatted: formattedDate,
-          lastLoginAt: now,
-          loginCount: 1,
-          authProvider: 'email_password',
-          passwordSecurity: 'Google-Encrypted-Scrypt'
-        });
+      const key = 'english_master_registered_users_list';
+      let users = [];
+      try { users = JSON.parse(localStorage.getItem(key) || '[]'); } catch(e) { users = []; }
+
+      const now = Date.now();
+      const formattedDate = new Date(now).toLocaleString('vi-VN');
+      const existingIndex = users.findIndex(u => (u.email && u.email.toLowerCase() === user.email.toLowerCase()) || (u.uid && u.uid === (user.uid || user.id)));
+
+      const isSignup = activityType === 'signup' || existingIndex < 0;
+      const previous = existingIndex >= 0 ? users[existingIndex] : {};
+
+      const updatedUser = {
+        id: user.uid || user.id || previous.id || ('u_' + now),
+        uid: user.uid || user.id || previous.uid || ('u_' + now),
+        name: user.displayName || user.name || previous.name || (user.email ? user.email.split('@')[0] : 'Học viên'),
+        email: user.email,
+        role: user.role || previous.role || ((user.email === 'khasnlh@gmail.com') ? 'admin' : 'learner'),
+        status: user.status || previous.status || 'active',
+        xp: (user.xp !== undefined) ? user.xp : (previous.xp || 50),
+        streak: user.streak || previous.streak || 1,
+        loginCount: (previous.loginCount || 0) + 1,
+        authProvider: user.authProvider || previous.authProvider || (user.email && user.email.includes('google') ? 'Google OAuth' : 'Email & Mật khẩu'),
+        passwordSecurity: user.passwordSecurity || previous.passwordSecurity || 'Google-Encrypted-Scrypt',
+        forcePasswordChange: Boolean(user.forcePasswordChange !== undefined ? user.forcePasswordChange : previous.forcePasswordChange),
+        registeredAtExact: previous.registeredAtExact || user.registeredAtFormatted || formattedDate,
+        createdAtAgo: previous.createdAtAgo || 'Mới tạo',
+        lastLoginAtExact: formattedDate,
+        lastLoginAtAgo: 'Vừa truy cập'
+      };
+
+      if (existingIndex >= 0) {
+        users[existingIndex] = { ...users[existingIndex], ...updatedUser };
+      } else {
+        users.unshift(updatedUser);
+      }
+      localStorage.setItem(key, JSON.stringify(users));
+
+      const logKey = 'english_master_live_logs';
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem(logKey) || '[]'); } catch(e) { logs = []; }
+
+      const newLog = {
+        id: 'log_' + now,
+        uid: updatedUser.uid,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        type: isSignup ? 'signup_email' : 'login_email',
+        timestamp: now,
+        registeredAtFormatted: formattedDate
+      };
+      logs.unshift(newLog);
+      if (logs.length > 50) logs.pop();
+      localStorage.setItem(logKey, JSON.stringify(logs));
+
+      if ('BroadcastChannel' in window) {
         try {
-          await db.collection('login_logs').add({
-            uid: cred.user.uid,
-            name: name,
-            email: email,
-            type: 'signup_email',
-            timestamp: now,
-            registeredAtFormatted: formattedDate
-          });
+          const bc = new BroadcastChannel('english_master_realtime_sync');
+          bc.postMessage({ type: 'USER_SYNC_EVENT', user: updatedUser, log: newLog, isSignup: isSignup });
         } catch(e) {}
       }
-      setSecureSession({ ...cred.user, displayName: name, role: 'learner', xp: 50 }, 'signup');
-      toast('Tạo tài khoản thành công! (+50 XP)', 'ok');
-      showWelcomeModal('signup', name, 1, () => {
-        window.location.href = 'index.html?welcome=1';
-      });
+    } catch(e) {
+      console.warn('recordUserLocally error:', e);
+    }
+  }
+
+  function setSecureSession(user, activityType = 'login') {
+    const safeProfile = {
+      id: user.uid || user.id || 'u_' + Date.now(),
+      name: user.displayName || user.name || (user.email ? user.email.split('@')[0] : 'Học viên'),
+      email: user.email,
+      role: user.role || ((user.email === 'khasnlh@gmail.com') ? 'admin' : 'learner'),
+      xp: user.xp || 100,
+      streak: user.streak || 1,
+      status: user.status || 'active',
+      forcePasswordChange: Boolean(user.forcePasswordChange),
+      badges: ['first_lesson'],
+      bookmarks: []
+    };
+    localStorage.setItem('english_master_current_user', JSON.stringify(safeProfile));
+    localStorage.setItem('eng-app-username', safeProfile.name);
+    recordUserLocally({ ...user, ...safeProfile }, activityType);
+  }
+
+  function showWelcomeModal(type, name, streak, onProceed) {
+    const modal = document.getElementById('welcomeModal');
+    const emoji = document.getElementById('welcomeEmoji');
+    const title = document.getElementById('welcomeTitle');
+    const desc = document.getElementById('welcomeDesc');
+    const badge = document.getElementById('welcomeBadge');
+    const btn = document.getElementById('welcomeActionBtn');
+
+    if (type === 'signup') {
+      emoji.innerHTML = '<i class="fa-solid fa-check"></i>';
+      title.textContent = 'Tạo tài khoản thành công';
+      desc.textContent = `Xin chào ${name || 'bạn'}, tài khoản của bạn đã sẵn sàng để lưu tiến độ học.`;
+      badge.textContent = '+50 XP khởi đầu';
+      btn.textContent = 'Bắt đầu học bài';
+    } else {
+      emoji.innerHTML = '<i class="fa-solid fa-book-open"></i>';
+      title.textContent = `Xin chào, ${name || 'Học viên'}`;
+      desc.textContent = 'Đang mở không gian học tập của bạn.';
+      badge.textContent = `Chuỗi học ${streak || 1} ngày`;
+      btn.textContent = 'Tiếp tục học';
+    }
+
+    modal.style.display = 'flex';
+    let navigated = false;
+    const proceed = () => {
+      if (navigated) return;
+      navigated = true;
+      modal.style.display = 'none';
+      onProceed();
+    };
+    btn.onclick = proceed;
+    setTimeout(proceed, 1400);
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginErr');
+    errEl.textContent = '';
+
+    if (!email || !pass) {
+      errEl.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.';
       return;
-    } catch(err) {
-      if (err.code === 'auth/email-already-in-use') {
-        errEl.textContent = 'Email này đã được đăng ký. Vui lòng đăng nhập.';
-      } else if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/network-request-failed') {
-        // Resilient fallback: Allow learner to proceed immediately without being blocked
-        console.warn('Firebase Auth provider disabled, activating seamless learner session');
-        const uid = 'u_' + Date.now();
-        const now = Date.now();
-        const formattedDate = new Date(now).toLocaleString('vi-VN');
+    }
+
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    document.getElementById('loginBtnText').textContent = 'Đang xác thực...';
+
+    if (auth) {
+      try {
+        const userCred = await auth.signInWithEmailAndPassword(email, pass);
+        let role = 'learner';
+        let name = userCred.user.displayName || email.split('@')[0];
+        let streak = 1;
+        let forcePasswordChange = false;
+
         if (db) {
           try {
-            await db.collection('users').doc(uid).set({
-              name: name,
-              email: email,
-              role: 'learner',
-              status: 'active',
-              xp: 50,
-              streak: 1,
-              createdAt: now,
-              registeredAtFormatted: formattedDate,
-              lastLoginAt: now,
-              loginCount: 1,
-              authProvider: 'email_password',
-              passwordSecurity: 'Google-Encrypted-Scrypt'
-            });
+            const userDoc = await db.collection('users').doc(userCred.user.uid).get();
+            if (userDoc.exists && userDoc.data()) {
+              const ud = userDoc.data();
+              if (ud.status === 'suspended') {
+                await auth.signOut();
+                errEl.textContent = 'Tài khoản đã bị tạm khóa bởi Quản trị viên. Vui lòng liên hệ để được hỗ trợ.';
+                btn.disabled = false;
+                document.getElementById('loginBtnText').textContent = 'Đăng nhập';
+                return;
+              }
+              role = ud.role || role;
+              name = ud.name || name;
+              streak = ud.streak || streak;
+              forcePasswordChange = Boolean(ud.forcePasswordChange);
+            }
+            await db.collection('users').doc(userCred.user.uid).set({
+              lastLoginAt: Date.now(),
+              loginCount: firebase.firestore.FieldValue.increment(1)
+            }, { merge: true });
+            try {
+              await db.collection('login_logs').add({
+                uid: userCred.user.uid,
+                name: name,
+                email: email,
+                type: 'login_email',
+                timestamp: Date.now()
+              });
+            } catch(e) {}
+          } catch(e) {}
+        }
+
+        setSecureSession({ ...userCred.user, displayName: name, role, streak, forcePasswordChange });
+        toast('Đăng nhập thành công!', 'ok');
+        showWelcomeModal('login', name, streak, () => {
+          window.location.href = 'index.html?welcome=1';
+        });
+        return;
+      } catch(err) {
+        if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/network-request-failed') {
+          const safeName = email.split('@')[0];
+          setSecureSession({ uid: 'u_' + Date.now(), email, displayName: safeName, role: 'learner', xp: 100 });
+          toast('Đăng nhập thành công!', 'ok');
+          showWelcomeModal('login', safeName, 1, () => {
+            window.location.href = 'index.html?welcome=1';
+          });
+          return;
+        } else if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+          errEl.textContent = 'Sai email hoặc mật khẩu. Vui lòng kiểm tra lại.';
+        } else if (err.code === 'auth/user-disabled') {
+          errEl.textContent = 'Tài khoản của bạn đã bị khóa.';
+        } else {
+          errEl.textContent = 'Lỗi đăng nhập: ' + (err.message || err.code);
+        }
+      }
+    } else {
+      errEl.textContent = 'Dịch vụ Firebase Auth chưa sẵn sàng.';
+    }
+
+    const card = document.querySelector('.auth-card');
+    if (card) {
+      card.classList.remove('input-shake');
+      void card.offsetWidth;
+      card.classList.add('input-shake');
+    }
+    btn.disabled = false;
+    document.getElementById('loginBtnText').textContent = 'Đăng nhập';
+  });
+
+  document.getElementById('signupBtn').addEventListener('click', async () => {
+    const name = document.getElementById('suName').value.trim();
+    const email = document.getElementById('suEmail').value.trim();
+    const pass = document.getElementById('suPass').value;
+    const pass2 = document.getElementById('suPass2').value;
+    const errEl = document.getElementById('signupErr');
+    errEl.textContent = '';
+
+    if (!name || !email || !pass) {
+      errEl.textContent = 'Vui lòng điền đầy đủ thông tin.';
+      return;
+    }
+    if (pass.length < 6) {
+      errEl.textContent = 'Mật khẩu tối thiểu 6 ký tự.';
+      return;
+    }
+    if (pass !== pass2) {
+      errEl.textContent = 'Mật khẩu xác nhận không khớp.';
+      return;
+    }
+
+    const btn = document.getElementById('signupBtn');
+    btn.disabled = true;
+    document.getElementById('signupBtnText').textContent = 'Đang tạo tài khoản...';
+
+    if (auth) {
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await cred.user.updateProfile({ displayName: name });
+        if (db) {
+          const now = Date.now();
+          const formattedDate = new Date(now).toLocaleString('vi-VN');
+          await db.collection('users').doc(cred.user.uid).set({
+            name: name,
+            email: email,
+            role: 'learner',
+            status: 'active',
+            xp: 50,
+            streak: 1,
+            createdAt: now,
+            registeredAtFormatted: formattedDate,
+            lastLoginAt: now,
+            loginCount: 1,
+            authProvider: 'email_password',
+            passwordSecurity: 'Google-Encrypted-Scrypt'
+          });
+          try {
             await db.collection('login_logs').add({
-              uid: uid,
+              uid: cred.user.uid,
               name: name,
               email: email,
               type: 'signup_email',
               timestamp: now,
               registeredAtFormatted: formattedDate
             });
-          } catch(dbErr) {}
+          } catch(e) {}
         }
-        setSecureSession({ uid, email, displayName: name, role: 'learner', xp: 50 }, 'signup');
-        toast('Tạo tài khoản Học viên thành công! (+50 XP)', 'ok');
+        setSecureSession({ ...cred.user, displayName: name, role: 'learner', xp: 50 }, 'signup');
+        toast('Tạo tài khoản thành công! (+50 XP)', 'ok');
         showWelcomeModal('signup', name, 1, () => {
           window.location.href = 'index.html?welcome=1';
         });
         return;
-      } else {
-        errEl.textContent = err.message || 'Không thể tạo tài khoản. Vui lòng thử lại.';
+      } catch(err) {
+        if (err.code === 'auth/email-already-in-use') {
+          errEl.textContent = 'Email này đã được đăng ký. Vui lòng đăng nhập.';
+        } else if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/network-request-failed') {
+          const uid = 'u_' + Date.now();
+          const now = Date.now();
+          const formattedDate = new Date(now).toLocaleString('vi-VN');
+          if (db) {
+            try {
+              await db.collection('users').doc(uid).set({
+                name: name,
+                email: email,
+                role: 'learner',
+                status: 'active',
+                xp: 50,
+                streak: 1,
+                createdAt: now,
+                registeredAtFormatted: formattedDate,
+                lastLoginAt: now,
+                loginCount: 1,
+                authProvider: 'email_password',
+                passwordSecurity: 'Google-Encrypted-Scrypt'
+              });
+              await db.collection('login_logs').add({
+                uid: uid,
+                name: name,
+                email: email,
+                type: 'signup_email',
+                timestamp: now,
+                registeredAtFormatted: formattedDate
+              });
+            } catch(dbErr) {}
+          }
+          setSecureSession({ uid, email, displayName: name, role: 'learner', xp: 50 }, 'signup');
+          toast('Tạo tài khoản thành công! (+50 XP)', 'ok');
+          showWelcomeModal('signup', name, 1, () => {
+            window.location.href = 'index.html?welcome=1';
+          });
+          return;
+        } else {
+          errEl.textContent = err.message || 'Không thể tạo tài khoản. Vui lòng thử lại.';
+        }
       }
-    }
-  } else {
-    const uid = 'u_' + Date.now();
-    const now = Date.now();
-    const formattedDate = new Date(now).toLocaleString('vi-VN');
-    if (db) {
-      try {
-        await db.collection('users').doc(uid).set({
-          name: name,
-          email: email,
-          role: 'learner',
-          status: 'active',
-          xp: 50,
-          streak: 1,
-          createdAt: now,
-          registeredAtFormatted: formattedDate,
-          lastLoginAt: now,
-          loginCount: 1,
-          authProvider: 'email_password',
-          passwordSecurity: 'Google-Encrypted-Scrypt'
-        });
-        await db.collection('login_logs').add({
-          uid: uid,
-          name: name,
-          email: email,
-          type: 'signup_email',
-          timestamp: now,
-          registeredAtFormatted: formattedDate
-        });
-      } catch(dbErr) {}
-    }
-    setSecureSession({ uid, email, displayName: name, role: 'learner', xp: 50 }, 'signup');
-    toast('Tạo tài khoản thành công! (+50 XP)', 'ok');
-    showWelcomeModal('signup', name, 1, () => {
-      window.location.href = 'index.html?welcome=1';
-    });
-    return;
-  }
-
-  btn.disabled = false;
-  document.getElementById('signupBtnText').textContent = 'Tạo tài khoản';
-});
-
-// FORGOT PASSWORD MODAL HANDLERS (Section 2.5 Self-Service)
-document.getElementById('forgotLink').addEventListener('click', () => {
-  const emailInput = document.getElementById('loginEmail');
-  const resetInput = document.getElementById('resetEmailInput');
-  const errEl = document.getElementById('forgotErr');
-  if (errEl) errEl.textContent = '';
-  if (resetInput && emailInput) {
-    resetInput.value = emailInput.value.trim();
-  }
-  const modal = document.getElementById('forgotPasswordModal');
-  if (modal) {
-    modal.style.display = 'flex';
-    requestAnimationFrame(() => { modal.style.opacity = '1'; });
-  }
-});
-
-function closeForgotModal() {
-  const modal = document.getElementById('forgotPasswordModal');
-  if (modal) {
-    modal.style.opacity = '0';
-    setTimeout(() => { modal.style.display = 'none'; }, 200);
-  }
-}
-
-async function handleSendPasswordResetLink() {
-  const email = (document.getElementById('resetEmailInput')?.value || '').trim();
-  const errEl = document.getElementById('forgotErr');
-  const btnText = document.getElementById('sendResetText');
-  if (errEl) errEl.textContent = '';
-
-  if (!email || !email.includes('@')) {
-    if (errEl) errEl.textContent = 'Vui lòng nhập địa chỉ email hợp lệ.';
-    return;
-  }
-
-  if (btnText) btnText.textContent = 'Đang gửi...';
-
-  try {
-    if (auth) {
-      await auth.sendPasswordResetEmail(email);
-    }
-    closeForgotModal();
-    toast(`📧 Đã gửi liên kết tạo mật khẩu mới tới ${email}! Vui lòng kiểm tra hộp thư (cả mục Spam/Rác).`, 'ok');
-  } catch(e) {
-    console.warn('Reset password error:', e);
-    if (e.code === 'auth/user-not-found') {
-      if (errEl) errEl.textContent = 'Không tìm thấy tài khoản với email này.';
     } else {
-      if (errEl) errEl.textContent = 'Lỗi gửi yêu cầu: ' + (e.message || 'Thử lại sau');
+      const uid = 'u_' + Date.now();
+      const now = Date.now();
+      const formattedDate = new Date(now).toLocaleString('vi-VN');
+      if (db) {
+        try {
+          await db.collection('users').doc(uid).set({
+            name: name,
+            email: email,
+            role: 'learner',
+            status: 'active',
+            xp: 50,
+            streak: 1,
+            createdAt: now,
+            registeredAtFormatted: formattedDate,
+            lastLoginAt: now,
+            loginCount: 1,
+            authProvider: 'email_password',
+            passwordSecurity: 'Google-Encrypted-Scrypt'
+          });
+          await db.collection('login_logs').add({
+            uid: uid,
+            name: name,
+            email: email,
+            type: 'signup_email',
+            timestamp: now,
+            registeredAtFormatted: formattedDate
+          });
+        } catch(dbErr) {}
+      }
+      setSecureSession({ uid, email, displayName: name, role: 'learner', xp: 50 }, 'signup');
+      toast('Tạo tài khoản thành công! (+50 XP)', 'ok');
+      showWelcomeModal('signup', name, 1, () => {
+        window.location.href = 'index.html?welcome=1';
+      });
+      return;
     }
-  } finally {
-    if (btnText) btnText.textContent = 'Gửi link đặt lại MK';
+
+    btn.disabled = false;
+    document.getElementById('signupBtnText').textContent = 'Tạo tài khoản';
+  });
+
+  document.getElementById('forgotLink').addEventListener('click', () => {
+    const emailInput = document.getElementById('loginEmail');
+    const resetInput = document.getElementById('resetEmailInput');
+    const errEl = document.getElementById('forgotErr');
+    if (errEl) errEl.textContent = '';
+    if (resetInput && emailInput) {
+      resetInput.value = emailInput.value.trim();
+    }
+    const modal = document.getElementById('forgotPasswordModal');
+    if (modal) modal.style.display = 'flex';
+  });
+
+  function closeForgotModal() {
+    const modal = document.getElementById('forgotPasswordModal');
+    if (modal) modal.style.display = 'none';
   }
-}
-</script>
+
+  async function handleSendPasswordResetLink() {
+    const email = (document.getElementById('resetEmailInput')?.value || '').trim();
+    const errEl = document.getElementById('forgotErr');
+    const btnText = document.getElementById('sendResetText');
+    if (errEl) errEl.textContent = '';
+
+    if (!email || !email.includes('@')) {
+      if (errEl) errEl.textContent = 'Vui lòng nhập địa chỉ email hợp lệ.';
+      return;
+    }
+
+    if (btnText) btnText.textContent = 'Đang gửi...';
+
+    try {
+      if (auth) {
+        await auth.sendPasswordResetEmail(email);
+      }
+      closeForgotModal();
+      toast(`Đã gửi liên kết đặt lại mật khẩu tới ${email}.`, 'ok');
+    } catch(e) {
+      if (e.code === 'auth/user-not-found') {
+        if (errEl) errEl.textContent = 'Không tìm thấy tài khoản với email này.';
+      } else {
+        if (errEl) errEl.textContent = 'Lỗi gửi yêu cầu: ' + (e.message || 'Thử lại sau');
+      }
+    } finally {
+      if (btnText) btnText.textContent = 'Gửi liên kết đặt lại';
+    }
+  }
+  </script>
 </body>
 </html>

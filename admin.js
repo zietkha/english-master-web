@@ -1339,9 +1339,9 @@ function toggleAddLessonForm() {
   const container = document.getElementById('adminAddLessonFormContainer');
   const text = document.getElementById('toggleFormBtnText');
   if (!container) return;
-  const isHidden = container.style.display === 'none';
+  const isHidden = window.getComputedStyle(container).display === 'none';
   container.style.display = isHidden ? 'block' : 'none';
-  if (text) text.textContent = isHidden ? 'Đóng Form Soạn Bài' : 'Mở Form Soạn Bài Mới';
+  if (text) text.textContent = isHidden ? 'Đóng form soạn bài' : 'Mở form soạn bài mới';
 }
 
 async function handleAdminAiDraft() {
@@ -1638,17 +1638,17 @@ function escapeHtml(str) {
 const DEFAULT_FOUNDER_CONFIG = {
   photoUrl: 'founder.jpg',
   name: 'Nguyễn Viết Kha',
-  roleBadge: 'Nhà Sáng Lập & Chủ Tịch CEO',
-  title: 'Sinh viên CNTT · Trường Đại học HUTECH, TP.HCM',
-  bio: 'Xuất phát từ niềm đam mê công nghệ và mong muốn giúp người Việt học tiếng Anh hiệu quả hơn, tôi đã tự thiết kế và xây dựng English Kha Master — một nền tảng học tập hoàn toàn miễn phí, tích hợp trí tuệ nhân tạo AI hiện đại nhất dành cho mọi lứa tuổi.',
-  quote: 'Tôi tin rằng công nghệ và trí tuệ nhân tạo có thể giúp bất kỳ ai — dù ở bất kỳ đâu, điều kiện nào — cũng có thể học tiếng Anh đạt chuẩn quốc tế một cách dễ dàng và hiệu quả nhất. Đó là lý do English Kha Master ra đời.',
-  quoteAuthor: '— Nguyễn Viết Kha, Nhà Sáng Lập & Chủ Tịch CEO',
-  established: '2024 · TP. Hồ Chí Minh',
-  createdFrom: 'Cá nhân — Khởi nguồn đam mê',
-  purpose: 'Học tiếng Anh chuẩn & miễn phí cho mọi người',
-  vision: 'Trở thành nền tảng EdTech AI hàng đầu Việt Nam',
-  techStack: 'Gemini AI · Firebase · Netlify · Speech AI',
-  mission: '“Mọi người Việt đều xứng đáng có cơ hội học tập tốt nhất”',
+  roleBadge: 'Tác giả & lập trình viên',
+  title: 'Sinh viên CNTT · HUTECH, TP.HCM',
+  bio: 'Mình là sinh viên CNTT tại HUTECH, tự làm English Kha Master như một dự án cá nhân với mong muốn có một nơi ôn đọc hiểu IELTS và tiếng Anh tiểu học gọn nhẹ, dễ dùng và miễn phí cho mọi người.',
+  quote: 'Mình xây dựng trang web này từ chính nhu cầu tự học mỗi ngày: dán đoạn văn tiếng Anh để lọc từ mới, lật flashcard ôn lại từ hay quên và làm vài câu quiz kiểm tra nhanh.',
+  quoteAuthor: '— Nguyễn Viết Kha, Sinh viên CNTT HUTECH',
+  established: '2024 · Dự án cá nhân tại TP.HCM',
+  createdFrom: 'Dự án cá nhân sinh viên',
+  purpose: 'Hỗ trợ tự ôn IELTS & Tiếng Anh Tiểu học miễn phí',
+  vision: 'Đang hoàn thiện & bổ sung bài học thường xuyên',
+  techStack: 'HTML/CSS/JS · Firebase · Gemini API · Web Speech',
+  mission: 'Chia sẻ công cụ tự học tiếng Anh miễn phí',
   githubUrl: 'https://github.com/zietkha',
   facebookUrl: '',
   linkedinUrl: ''
@@ -1790,7 +1790,7 @@ async function saveFounderConfig() {
   const finalPhoto = customUrl || currentFounderPhotoBase64 || currentFounderPhoto || 'founder.jpg';
 
   const name = (document.getElementById('adminFounderName')?.value || 'Nguyễn Viết Kha').trim();
-  const roleBadge = (document.getElementById('adminFounderRoleBadge')?.value || 'Nhà Sáng Lập & Chủ Tịch CEO').trim();
+  const roleBadge = (document.getElementById('adminFounderRoleBadge')?.value || 'Tác giả & lập trình viên').trim();
   const title = (document.getElementById('adminFounderTitle')?.value || '').trim();
   const bio = (document.getElementById('adminFounderBio')?.value || '').trim();
   const quote = (document.getElementById('adminFounderQuoteText')?.value || '').trim();
@@ -1848,14 +1848,14 @@ async function saveFounderConfig() {
   } catch(e) {}
 
   if (savedToFirestore) {
-    showToast('🎉 Đã đồng bộ thông tin & ảnh Nhà Sáng Lập lên toàn bộ hệ thống máy chủ!');
+    showToast('Đã đồng bộ thông tin & ảnh tác giả lên toàn bộ hệ thống!');
   } else {
-    showToast('💾 Đã lưu cấu hình vào bộ nhớ máy!');
+    showToast('Đã lưu cấu hình vào bộ nhớ máy!');
   }
 }
 
 async function resetFounderConfig() {
-  if (!confirm('Bạn có chắc chắn muốn khôi phục toàn bộ thông tin Nhà Sáng Lập về mặc định?')) return;
+  if (!confirm('Bạn có chắc chắn muốn khôi phục thông tin Người xây dựng về mặc định mới?')) return;
   currentFounderPhotoBase64 = null;
   populateFounderForm(DEFAULT_FOUNDER_CONFIG);
   await saveFounderConfig();

@@ -11,11 +11,20 @@ function syncLessonsFromFirestore() {
           if (!map.has(l.id)) map.set(l.id, l);
         });
         state.lessons.ielts = Array.from(map.values());
+        state.statsSync.lessonsReady = true;
         saveToLocalStorage(false);
+        updateRealPlatformStats();
         if (state.currentView === 'learn') renderLessonsList();
         if (state.currentView === 'explore') renderExploreGrid();
+      } else {
+        state.statsSync.lessonsReady = true;
+        updateRealPlatformStats();
       }
-    }, err => console.warn('Sync IELTS error:', err));
+    }, err => {
+      console.warn('Sync IELTS error:', err);
+      state.statsSync.lessonsFallback = true;
+      updateRealPlatformStats();
+    });
 
     state.db.collection('lessons_tieuhoc').onSnapshot(snap => {
       if (!snap.empty) {
@@ -26,12 +35,21 @@ function syncLessonsFromFirestore() {
           if (!map.has(l.id)) map.set(l.id, l);
         });
         state.lessons.tieuhoc = Array.from(map.values());
+        state.statsSync.lessonsReady = true;
         saveToLocalStorage(false);
+        updateRealPlatformStats();
         if (state.currentView === 'learn') renderLessonsList();
         if (state.currentView === 'explore') renderExploreGrid();
+      } else {
+        state.statsSync.lessonsReady = true;
+        updateRealPlatformStats();
       }
-    }, err => console.warn('Sync Tiểu Học error:', err));
-  } catch(e) {}
+    }, err => {
+      console.warn('Sync Tiểu Học error:', err);
+      state.statsSync.lessonsFallback = true;
+      updateRealPlatformStats();
+    });
+  } catch (e) { }
 }
 
 /**
@@ -45,29 +63,35 @@ const state = {
   theme: localStorage.getItem('english_master_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   db: null,
   maintenanceMode: localStorage.getItem('english_master_maintenance_mode') === 'true',
-  
+
   // Public Leaderboard State (Synchronized in real-time with Firestore users collection)
   users: [],
   currentUser: JSON.parse(localStorage.getItem('english_master_current_user') || 'null'),
   feedback: JSON.parse(localStorage.getItem('english_master_feedback') || '[]'),
-  
+
   // Content State
   lessons: { ielts: [], tieuhoc: [] },
   activeLesson: null,
   activeViewTab: 'summary',
   quizAnswers: {},
-  
+
   // Flashcards & Spaced Repetition (SRS) State
   fcIndex: 0,
   fcFlipped: false,
-  
+
   aiUsageCount: parseInt(localStorage.getItem('english_master_ai_calls') || '0', 10),
   systemGeminiApiKey: localStorage.getItem('english_master_system_gemini_key') || '',
   syncChannel: null,
   activeExploreTag: 'All',
   myLessonsTab: 'created',
   pendingRoute: null,
-  lastNonLessonHash: '#/landing'
+  lastNonLessonHash: '#/landing',
+  statsSync: {
+    usersReady: false,
+    usersFallback: false,
+    lessonsReady: false,
+    lessonsFallback: false
+  }
 };
 
 const BADGES_LIST = [
@@ -83,6 +107,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initAuthSession();
   initFirebaseAndStorage();
+  updateRealPlatformStats();
+  setTimeout(() => {
+    if (!state.statsSync.usersReady) state.statsSync.usersFallback = true;
+    if (!state.statsSync.lessonsReady) state.statsSync.lessonsFallback = true;
+    updateRealPlatformStats();
+  }, 3500);
   initUiListeners();
   initLevelAndSkillEngine();
   initActivityTracker();
@@ -108,7 +138,57 @@ function updateLandingWelcome() {
     ? state.currentUser.name.split(' ')[0]
     : null;
   if (name) {
-    badge.innerHTML = `<i class="fa-solid fa-star"></i> Xin chào, ${name}! Chào mừng bạn đến với English Kha Master`;
+    badge.textContent = `Xin chào ${name} · Dự án hỗ trợ tự học tiếng Anh`;
+  }
+}
+
+function updateRealPlatformStats() {
+  const usersCount = Array.isArray(state.users) ? state.users.length : 0;
+  const ieltsLessons = Array.isArray(state.lessons && state.lessons.ielts) ? state.lessons.ielts : [];
+  const tieuhocLessons = Array.isArray(state.lessons && state.lessons.tieuhoc) ? state.lessons.tieuhoc : [];
+  const ieltsCount = ieltsLessons.length;
+  const tieuhocCount = tieuhocLessons.length;
+  const totalLessons = ieltsCount + tieuhocCount;
+  const totalVocab = [...ieltsLessons, ...tieuhocLessons].reduce(
+    (sum, lesson) => sum + (Array.isArray(lesson && lesson.vocab) ? lesson.vocab.length : 0),
+    0
+  );
+
+  const statUsersEl = document.getElementById('statUsersText');
+  const hubUsersEl = document.getElementById('hubUsersCountText');
+  if (state.statsSync.usersReady && usersCount > 0) {
+    const formattedUsers = usersCount.toLocaleString('vi-VN');
+    if (statUsersEl) statUsersEl.textContent = `${formattedUsers} học viên đã đăng ký`;
+    if (hubUsersEl) hubUsersEl.innerHTML = `<strong>${formattedUsers}</strong> học viên đã đăng ký`;
+  } else if (state.statsSync.usersFallback || state.statsSync.usersReady || !state.db) {
+    if (statUsersEl) statUsersEl.textContent = '4 kỹ năng: Reading, Listening, Writing, Speaking';
+    if (hubUsersEl) hubUsersEl.textContent = 'Học miễn phí · Tự lưu tiến độ';
+  }
+
+  const statLessonsEl = document.getElementById('statLessonsText');
+  if (state.statsSync.lessonsReady || state.statsSync.lessonsFallback || !state.db) {
+    if (statLessonsEl) {
+      statLessonsEl.textContent = totalLessons > 0
+        ? `${totalLessons.toLocaleString('vi-VN')} bài học (${ieltsCount} IELTS · ${tieuhocCount} Tiểu học)`
+        : 'Tự tạo bài học từ văn bản tiếng Anh';
+    }
+  }
+
+  const hubIeltsEl = document.getElementById('hubIeltsLessonCount');
+  if (hubIeltsEl) {
+    hubIeltsEl.textContent = ieltsCount > 0 ? `${ieltsCount} bài học sẵn có` : 'CEFR A1 – C2';
+  }
+
+  const hubTieuhocEl = document.getElementById('hubTieuhocLessonCount');
+  if (hubTieuhocEl) {
+    hubTieuhocEl.textContent = tieuhocCount > 0 ? `${tieuhocCount} bài học sẵn có` : 'Lớp 1 – Lớp 5';
+  }
+
+  const hubVocabEl = document.getElementById('hubVocabCount');
+  if (hubVocabEl) {
+    hubVocabEl.textContent = totalVocab > 0
+      ? `${totalVocab.toLocaleString('vi-VN')} thẻ từ có sẵn`
+      : 'Ôn theo mức độ nhớ';
   }
 }
 
@@ -116,7 +196,7 @@ function initFounderDynamicSync() {
   // 1. Load cached config from localStorage for instant zero-latency paint
   const cached = localStorage.getItem('english_master_founder_config');
   if (cached) {
-    try { applyFounderConfig(JSON.parse(cached)); } catch(e) {}
+    try { applyFounderConfig(JSON.parse(cached)); } catch (e) { }
   }
 
   // 2. Realtime listener from Firestore (system/founder_info with settings/founder_info fallback)
@@ -135,7 +215,7 @@ function initFounderDynamicSync() {
               localStorage.setItem('english_master_founder_config', JSON.stringify(sdata));
               applyFounderConfig(sdata);
             }
-          }).catch(() => {});
+          }).catch(() => { });
         }
       }, err => {
         console.warn('Firestore founder_info snapshot error, falling back to settings:', err);
@@ -147,9 +227,9 @@ function initFounderDynamicSync() {
               applyFounderConfig(sdata);
             }
           });
-        } catch(e) {}
+        } catch (e) { }
       });
-    } catch(e) {
+    } catch (e) {
       console.warn('initFounderDynamicSync error:', e);
     }
   } else {
@@ -173,7 +253,7 @@ function initFounderDynamicSync() {
         }
       };
     }
-  } catch(e) {}
+  } catch (e) { }
 }
 
 function applyFounderConfig(data) {
@@ -196,7 +276,7 @@ function applyFounderConfig(data) {
   const liEl = document.getElementById('landingFounderLinkedin');
 
   if (imgEl && data.photoUrl) imgEl.src = data.photoUrl;
-  if (roleEl && data.roleBadge) roleEl.innerHTML = `<i class="fa-solid fa-crown"></i> ${escapeHtml(data.roleBadge)}`;
+  if (roleEl && data.roleBadge) roleEl.textContent = data.roleBadge;
   if (nameEl && data.name) nameEl.textContent = data.name;
   if (titleEl && data.title) titleEl.textContent = data.title;
   if (bioEl && data.bio) bioEl.textContent = data.bio;
@@ -246,7 +326,7 @@ function navigateTo(viewName, updateHash = true) {
   if (viewName === 'profile') renderProfilePage();
   if (viewName === 'admin') window.location.href = 'admin.html';
   if (viewName === 'landing') updateLandingWelcome();
-  
+
   if (updateHash && viewName !== 'learn') {
     updateHashRoute(`#/${viewName}`);
   }
@@ -301,7 +381,7 @@ function updateAuthUi() {
 
     if (userAvatar) userAvatar.textContent = state.currentUser.name.charAt(0).toUpperCase();
     document.getElementById('dropdownName').textContent = state.currentUser.name;
-    document.getElementById('dropdownRole').textContent = isAdmin ? '🛡️ Quản trị viên' : '🎓 Học viên';
+    document.getElementById('dropdownRole').textContent = isAdmin ? 'Quản trị viên' : 'Học viên';
     document.getElementById('headerStreakVal').textContent = state.currentUser.streak || 0;
     document.getElementById('headerXpVal').textContent = state.currentUser.xp || 0;
 
@@ -351,7 +431,7 @@ async function handleLoginSubmit(e) {
       closeModal('loginModal');
       navigateTo('learn');
       setTimeout(openWelcomeHubModal, 400);
-    } catch(err) {
+    } catch (err) {
       console.warn('Firebase login error:', err.code);
       if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
         showToast('❌ Sai email hoặc mật khẩu!', 'danger');
@@ -403,7 +483,7 @@ async function handleRegisterSubmit(e) {
       closeModal('loginModal');
       navigateTo('learn');
       setTimeout(openWelcomeHubModal, 400);
-    } catch(err) {
+    } catch (err) {
       console.warn('Firebase register error:', err.code);
       if (err.code === 'auth/email-already-in-use') {
         showToast('⚠️ Email này đã được đăng ký!', 'danger');
@@ -425,7 +505,7 @@ async function handleGoogleSignIn() {
       closeModal('loginModal');
       navigateTo('learn');
       setTimeout(openWelcomeHubModal, 400);
-    } catch(err) {
+    } catch (err) {
       console.warn('Google sign-in error:', err);
       showToast('❌ Đăng nhập Google thất bại: ' + (err.message || 'Thử lại sau'), 'danger');
     }
@@ -452,7 +532,7 @@ async function handleLogout() {
   if (state.auth) {
     try {
       await state.auth.signOut();
-    } catch(e) {}
+    } catch (e) { }
   }
   state.currentUser = null;
   localStorage.removeItem('english_master_current_user');
@@ -509,7 +589,7 @@ async function addXp(amount) {
       await state.db.collection('users').doc(state.auth.currentUser.uid).update({
         xp: state.currentUser.xp
       });
-    } catch(e) {
+    } catch (e) {
       console.warn('Firestore XP update error:', e);
     }
   }
@@ -572,7 +652,7 @@ function initFirebaseAndStorage() {
             const userDocRef = state.db.collection('users').doc(user.uid);
             const doc = await userDocRef.get();
             // Record latest online/login activity
-            userDocRef.set({ lastLoginAt: Date.now(), status: 'active' }, { merge: true }).catch(() => {});
+            userDocRef.set({ lastLoginAt: Date.now(), status: 'active' }, { merge: true }).catch(() => { });
             if (doc.exists) {
               const d = doc.data();
               if (d.status === 'suspended') {
@@ -606,7 +686,7 @@ function initFirebaseAndStorage() {
                 createdAt: Date.now()
               }, { merge: true });
             }
-          } catch(e) {
+          } catch (e) {
             console.warn('User doc Firestore sync:', e);
           }
         }
@@ -651,7 +731,9 @@ function initFirebaseAndStorage() {
             ...d.data(),
             createdAt: d.data().createdAt ? new Date(d.data().createdAt).toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN')
           }));
+          state.statsSync.lessonsReady = true;
           saveToLocalStorage(false);
+          updateRealPlatformStats();
           if (state.currentView === 'learn') renderLessonsList();
         } else if (typeof CURRICULUM_DATA !== 'undefined' && CURRICULUM_DATA[m] && CURRICULUM_DATA[m].length > 0) {
           // Auto-seed Firestore from CURRICULUM_DATA if collection is empty (Section 10.1 Schema)
@@ -666,9 +748,13 @@ function initFirebaseAndStorage() {
             }, { merge: true });
           });
           batch.commit().catch(e => console.warn('Firestore seed commit error:', e));
+          state.statsSync.lessonsReady = true;
+          updateRealPlatformStats();
         }
       }, err => {
         console.warn(`Firestore onSnapshot error for lessons_${m}:`, err);
+        state.statsSync.lessonsFallback = true;
+        updateRealPlatformStats();
       });
     });
   }
@@ -688,7 +774,7 @@ function initFirebaseAndStorage() {
           }
         }
       }, err => console.warn('Firestore system/config snapshot error:', err));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // Cross-tab real-time sync channel
@@ -699,6 +785,7 @@ function initFirebaseAndStorage() {
         if (event.data?.type === 'SYNC_LESSONS') {
           state.lessons = event.data.lessons;
           saveToLocalStorage(false);
+          updateRealPlatformStats();
           if (state.currentView === 'learn') renderLessonsList();
         } else if (event.data?.type === 'FOUNDER_CONFIG_UPDATED') {
           applyFounderConfig(event.data.data);
@@ -711,7 +798,7 @@ function initFirebaseAndStorage() {
         }
       };
     }
-  } catch (err) {}
+  } catch (err) { }
 }
 
 async function addLessonToStorage(mode, lesson) {
@@ -757,10 +844,11 @@ function saveToLocalStorage(broadcast = true) {
   try {
     localStorage.setItem('english_master_lessons_v3', JSON.stringify(state.lessons));
     localStorage.setItem('english_master_lessons_v1', JSON.stringify(state.lessons));
+    updateRealPlatformStats();
     if (broadcast && state.syncChannel) {
       state.syncChannel.postMessage({ type: 'SYNC_LESSONS', lessons: state.lessons });
     }
-  } catch (e) {}
+  } catch (e) { }
 }
 
 /* ==========================================================================
@@ -796,7 +884,7 @@ async function handleCreateLesson(event) {
         if (state.auth && state.auth.currentUser) {
           idToken = await state.auth.currentUser.getIdToken(false);
         }
-      } catch (te) {}
+      } catch (te) { }
       const res = await fetch('/api/generate-lesson', {
         method: 'POST',
         headers: {
@@ -891,7 +979,7 @@ ${text.slice(0, 3000)}`;
           return parsed;
         }
       }
-    } catch(e) {
+    } catch (e) {
       console.warn('Gemini lesson generation fallback:', e);
     }
   }
@@ -946,7 +1034,7 @@ function renderLessonsList() {
   // Filter lessons based on search query, selected grade/level, and selected skill
   const filtered = activeLessons.filter(l => {
     // 1. Text search query
-    const matchQuery = !query || 
+    const matchQuery = !query ||
       (l.title && l.title.toLowerCase().includes(query)) ||
       (l.summary && l.summary.toLowerCase().includes(query)) ||
       (l.creator && l.creator.toLowerCase().includes(query));
@@ -973,7 +1061,7 @@ function renderLessonsList() {
   const displayLessons = (filtered.length > 0 || query) ? filtered : activeLessons;
 
   if (countBadge) {
-    const filterLabel = state.currentMode === 'tieuhoc' 
+    const filterLabel = state.currentMode === 'tieuhoc'
       ? (state.selectedGrade ? `Lớp ${state.selectedGrade}` : 'Tất cả')
       : (state.selectedLevel ? `Band ${state.selectedLevel}` : 'Tất cả');
     const skillLabel = state.selectedSkill ? ` · ${state.selectedSkill.toUpperCase()}` : '';
@@ -982,13 +1070,10 @@ function renderLessonsList() {
 
   if (displayLessons.length === 0) {
     container.innerHTML = `
-      <div class="empty-state" style="padding: 32px 16px; text-align: center;">
-        <div style="font-size: 2.5rem; margin-bottom: 12px;">📚</div>
-        <p style="font-weight: 700; color: var(--text-1); margin-bottom: 6px;">Chưa có bài học nào khớp với bộ lọc này.</p>
-        <p style="font-size: 0.85rem; color: var(--text-3); margin-bottom: 14px;">Bạn có thể tạo bài học AI mới bằng form bên cạnh hoặc bấm nút dưới để xem tất cả bài học.</p>
-        <button class="btn-secondary" style="font-size: 0.85rem; padding: 7px 18px;" onclick="clearLevelFilters()">
-          <i class="fa-solid fa-rotate-left"></i> Xem tất cả bài học
-        </button>
+      <div class="empty-state">
+        <p class="empty-state-title">Chưa có bài học nào khớp với bộ lọc này</p>
+        <p class="empty-state-desc">Bạn có thể tạo bài học mới bằng khung bên phải hoặc đặt lại bộ lọc để xem toàn bộ kho bài.</p>
+        <button class="btn-secondary btn-sm" onclick="clearLevelFilters()">Xem tất cả bài học</button>
       </div>
     `;
     return;
@@ -1009,15 +1094,14 @@ function clearLevelFilters() {
 function renderLessonCardHtml(lesson) {
   const isLiked = lesson.likes > 0;
   const isBookmarked = state.currentUser?.bookmarks?.includes(lesson.id);
-  const tagColor = lesson.skill === 'listening' ? '#10b981' : '#2563eb';
-  const tagBg = lesson.skill === 'listening' ? 'rgba(16,185,129,0.08)' : 'rgba(37,99,235,0.08)';
+  const isListening = lesson.skill === 'listening';
   const levelBadge = lesson.grade ? `Lớp ${lesson.grade}` : lesson.level ? `Band ${lesson.level}` : (lesson.mode === 'tieuhoc' ? 'Tiểu học' : 'IELTS');
 
   return `
     <div class="lesson-card" onclick="openLessonModal('${lesson.id}')">
       <div class="lesson-card-header">
         <h3 class="lesson-card-title">${escapeHtml(lesson.title)}</h3>
-        <div class="row" style="gap: 4px;" onclick="event.stopPropagation();">
+        <div class="lesson-card-actions" onclick="event.stopPropagation();">
           <button class="bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" title="Lưu bài học" onclick="toggleBookmark('${lesson.id}')">
             <i class="fa-solid fa-bookmark"></i>
           </button>
@@ -1026,18 +1110,12 @@ function renderLessonCardHtml(lesson) {
           </button>
         </div>
       </div>
-      <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 8px; line-clamp: 2; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
-        ${escapeHtml(lesson.summary)}
-      </p>
+      <p class="lesson-card-summary">${escapeHtml(lesson.summary)}</p>
       <div class="lesson-card-meta">
-        <span class="meta-item" style="color: var(--blue); font-weight: 700; background: rgba(37,99,235,0.08); padding: 2px 8px; border-radius: 999px;">
-          ${escapeHtml(levelBadge)}
-        </span>
-        <span class="meta-item" style="color: ${tagColor}; font-weight: 600; background: ${tagBg}; padding: 2px 8px; border-radius: 999px;">
-          ${lesson.skill === 'listening' ? '🎧 Listening' : '📖 Reading'}
-        </span>
-        <span class="meta-item"><i class="fa-solid fa-tag"></i> ${escapeHtml(lesson.tag || 'Chung')}</span>
-        <span class="meta-item"><i class="fa-solid fa-font"></i> ${lesson.vocab?.length || 0} từ</span>
+        <span class="meta-pill meta-pill--level">${escapeHtml(levelBadge)}</span>
+        <span class="meta-pill ${isListening ? 'meta-pill--listening' : ''}">${isListening ? 'Listening' : 'Reading'}</span>
+        <span class="meta-item">${escapeHtml(lesson.tag || 'Chung')}</span>
+        <span class="meta-item">&middot; ${lesson.vocab?.length || 0} từ</span>
         <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="event.stopPropagation(); toggleLike('${lesson.id}')">
           <i class="fa-solid fa-heart"></i> ${lesson.likes || 0}
         </button>
@@ -1096,8 +1174,8 @@ function renderExploreGrid() {
   if (!container) return;
 
   const allLessons = [...state.lessons.ielts, ...state.lessons.tieuhoc];
-  const filtered = state.activeExploreTag === 'All' 
-    ? allLessons 
+  const filtered = state.activeExploreTag === 'All'
+    ? allLessons
     : allLessons.filter(l => l.tag === state.activeExploreTag);
 
   if (filtered.length === 0) {
@@ -1137,13 +1215,17 @@ function syncLeaderboardFromFirestore() {
         });
       });
       state.users = realUsers;
+      state.statsSync.usersReady = true;
+      updateRealPlatformStats();
       if (state.currentView === 'leaderboard') {
         renderLeaderboard();
       }
     }, err => {
       console.warn('Leaderboard realtime sync error:', err);
+      state.statsSync.usersFallback = true;
+      updateRealPlatformStats();
     });
-  } catch(e) {
+  } catch (e) {
     console.warn('Leaderboard sync error:', e);
   }
 }
@@ -1233,14 +1315,14 @@ function renderLeaderboard() {
     const isMe = currentUid && (u.id === currentUid || (state.currentUser?.email && u.email === state.currentUser.email));
 
     let rankBadge = `<span class="rank-num">#${idx + 1}</span>`;
-    if (idx === 0) rankBadge = `<span class="rank-badge gold">🥇 #1</span>`;
-    else if (idx === 1) rankBadge = `<span class="rank-badge silver">🥈 #2</span>`;
-    else if (idx === 2) rankBadge = `<span class="rank-badge bronze">🥉 #3</span>`;
+    if (idx === 0) rankBadge = `<span class="rank-badge gold">#1</span>`;
+    else if (idx === 1) rankBadge = `<span class="rank-badge silver">#2</span>`;
+    else if (idx === 2) rankBadge = `<span class="rank-badge bronze">#3</span>`;
 
     return `
       <tr class="${isMe ? 'leaderboard-row-me' : ''}">
-        <td style="text-align: center;">${rankBadge}</td>
-        <td style="text-align: left;">
+        <td class="col-center">${rankBadge}</td>
+        <td class="col-left">
           <div class="leaderboard-user-cell">
             <div class="leaderboard-avatar">${escapeHtml((u.name || 'H').charAt(0).toUpperCase())}</div>
             <div class="leaderboard-user-meta">
@@ -1249,20 +1331,20 @@ function renderLeaderboard() {
             </div>
           </div>
         </td>
-        <td style="text-align: center;">
-          <span class="stat-pill time-pill"><i class="fa-regular fa-clock"></i> ${formatOnlineTime(onlineSecs)}</span>
+        <td class="col-center">
+          <span class="stat-pill time-pill">${formatOnlineTime(onlineSecs)}</span>
         </td>
-        <td style="text-align: center;">
-          <span class="stat-pill streak-pill"><i class="fa-solid fa-calendar-check"></i> ${attendanceCount} ngày</span>
+        <td class="col-center">
+          <span class="stat-pill streak-pill">${attendanceCount} ngày</span>
         </td>
-        <td style="text-align: center;">
+        <td class="col-center">
           <span class="lessons-count-badge"><strong>${completedCount}</strong> bài</span>
         </td>
-        <td style="text-align: center;">
-          <span class="stat-pill xp-pill"><i class="fa-solid fa-bolt"></i> ${u.xp || 0} XP</span>
+        <td class="col-center">
+          <span class="stat-pill xp-pill">${u.xp || 0} XP</span>
         </td>
-        <td style="text-align: center;">
-          <span class="badge-count-pill"><i class="fa-solid fa-award"></i> ${(u.badges || []).length} huy hiệu</span>
+        <td class="col-center">
+          <span class="badge-count-pill">${(u.badges || []).length} huy hiệu</span>
         </td>
       </tr>
     `;
@@ -1271,20 +1353,20 @@ function renderLeaderboard() {
 
 /* ── Section 10.5 & 10.6: Grade & Level Engine ── */
 const CEFR_LEVELS = [
-  { id: 'A1', name: 'A1 — Sơ cấp', sub: 'IELTS 1.0 – 2.5', icon: '🌱' },
-  { id: 'A2', name: 'A2 — Cơ bản', sub: 'IELTS 3.0 – 3.5', icon: '🌿' },
-  { id: 'B1', name: 'B1 — Trung cấp', sub: 'IELTS 4.0 – 5.0', icon: '⭐' },
-  { id: 'B2', name: 'B2 — Trung cao cấp', sub: 'IELTS 5.5 – 6.5', icon: '🚀' },
-  { id: 'C1', name: 'C1 — Cao cấp', sub: 'IELTS 7.0 – 8.0', icon: '🏆' },
-  { id: 'C2', name: 'C2 — Thành thạo', sub: 'IELTS 8.5 – 9.0', icon: '👑' }
+  { id: 'A1', name: 'A1 — Sơ cấp', sub: 'IELTS 1.0 – 2.5', icon: 'CEFR A1' },
+  { id: 'A2', name: 'A2 — Cơ bản', sub: 'IELTS 3.0 – 3.5', icon: 'CEFR A2' },
+  { id: 'B1', name: 'B1 — Trung cấp', sub: 'IELTS 4.0 – 5.0', icon: 'CEFR B1' },
+  { id: 'B2', name: 'B2 — Trung cao cấp', sub: 'IELTS 5.5 – 6.5', icon: 'CEFR B2' },
+  { id: 'C1', name: 'C1 — Cao cấp', sub: 'IELTS 7.0 – 8.0', icon: 'CEFR C1' },
+  { id: 'C2', name: 'C2 — Thành thạo', sub: 'IELTS 8.5 – 9.0', icon: 'CEFR C2' }
 ];
 
 const TIEUHOC_GRADES = [
-  { id: '1', name: 'Lớp 1', sub: 'Làm quen & Chữ cái', icon: '🎒' },
-  { id: '2', name: 'Lớp 2', sub: 'Từ vựng & Màu sắc', icon: '🎨' },
-  { id: '3', name: 'Lớp 3', sub: 'Giao tiếp cơ bản', icon: '📚' },
-  { id: '4', name: 'Lớp 4', sub: 'Mẫu câu & Đọc hiểu', icon: '✏️' },
-  { id: '5', name: 'Lớp 5', sub: 'Ôn luyện chuyển cấp', icon: '🎓' }
+  { id: '1', name: 'Lớp 1', sub: 'Làm quen & chữ cái', icon: 'KHỐI 1' },
+  { id: '2', name: 'Lớp 2', sub: 'Từ vựng & màu sắc', icon: 'KHỐI 2' },
+  { id: '3', name: 'Lớp 3', sub: 'Giao tiếp cơ bản', icon: 'KHỐI 3' },
+  { id: '4', name: 'Lớp 4', sub: 'Mẫu câu & đọc hiểu', icon: 'KHỐI 4' },
+  { id: '5', name: 'Lớp 5', sub: 'Ôn tập cuối cấp', icon: 'KHỐI 5' }
 ];
 
 function initLevelAndSkillEngine() {
@@ -1447,7 +1529,7 @@ function initActivityTracker() {
           if (state.db && state.auth && state.auth.currentUser) {
             state.db.collection('users').doc(state.auth.currentUser.uid).update({
               stats: state.currentUser.stats
-            }).catch(() => {});
+            }).catch(() => { });
           }
 
           // If leaderboard is currently open, live update the user's row time
@@ -1628,7 +1710,7 @@ async function callGeminiDirect(customKey, contents, onProgress) {
   for (let i = 0; i < prioritizedModels.length; i++) {
     const modelName = prioritizedModels[i];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(cleanKey)}`;
-    
+
     if (onProgress) {
       if (i === 0) {
         onProgress(`Đang kết nối ${modelName} (nhanh & ổn định nhất)...`);
@@ -1761,7 +1843,7 @@ async function handleSendAssistantMsg(e) {
           reply = `⚠️ Lỗi gọi Google Gemini API (${lastStatus}): ${lastErrText.slice(0, 200)}. Vui lòng kiểm tra lại API Key bằng cách bấm nút 🔑 ở trên!`;
         }
       }
-    } catch(err) {
+    } catch (err) {
       reply = `⚠️ Lỗi mạng khi gọi Gemini API: ${err.message}.`;
     }
   } else {
@@ -1773,7 +1855,7 @@ async function handleSendAssistantMsg(e) {
         if (state.auth && state.auth.currentUser) {
           idToken = await state.auth.currentUser.getIdToken(false);
         }
-      } catch (te) {}
+      } catch (te) { }
       const res = await fetch('/api/ai-chat', {
         method: 'POST',
         headers: {
@@ -1799,7 +1881,7 @@ async function handleSendAssistantMsg(e) {
         const keyBar = document.getElementById('chatApiKeyBar');
         if (keyBar) keyBar.style.display = 'block';
       }
-    } catch(err) {
+    } catch (err) {
       reply = `⚠️ <b>Chưa thể kết nối tới server AI</b>.<br>` +
         `Bạn hãy bấm nút biểu tượng <b>🔑 (Chìa khóa)</b> ở góc trên để dán Google Gemini API Key gọi trực tiếp nhé!`;
       const keyBar = document.getElementById('chatApiKeyBar');
@@ -1818,7 +1900,7 @@ async function handleSendAssistantMsg(e) {
       const chatCol = state.db.collection('chats').doc(state.currentUser.uid).collection('messages');
       await chatCol.add({ from: 'user', text, createdAt: Date.now(), readByAdmin: false });
       await chatCol.add({ from: 'ai', text: reply, createdAt: Date.now() + 1 });
-    } catch(e) {}
+    } catch (e) { }
   }
 
   if (msgs) msgs.scrollTop = msgs.scrollHeight;
@@ -1865,7 +1947,7 @@ function renderProfilePage() {
   const secInfo = document.getElementById('profileSecurityInfo');
   if (secInfo) {
     const isGoogle = state.auth?.currentUser?.providerData?.some(p => p.providerId === 'google.com');
-    secInfo.textContent = isGoogle 
+    secInfo.textContent = isGoogle
       ? 'Đăng nhập bảo mật qua Tài khoản Google'
       : 'Bảo mật tài khoản bằng Email & Mật khẩu mã hóa';
   }
@@ -1934,7 +2016,7 @@ async function handleUpdateProfile(e) {
           name: state.currentUser.name
         });
       }
-    } catch(err) {
+    } catch (err) {
       console.warn('Update profile error:', err);
       showToast('⚠️ Lỗi cập nhật: ' + err.message, 'danger');
       return;
@@ -2025,7 +2107,7 @@ async function handleSendFeedback(e) {
         localStorage.setItem('english_master_user_last_feedback_id', docRef.id);
       }
       showToast('💌 Đã gửi tin nhắn trực tiếp tới Admin thành công!');
-    } catch(err) {
+    } catch (err) {
       console.warn('Feedback send error:', err);
       showToast('⚠️ Đã lưu tin nhắn vào hàng đợi gửi!');
     }
@@ -2060,7 +2142,7 @@ function initUserSupportSync() {
         }
       }
     }, err => console.warn('User support sync error:', err));
-  } catch(e) {}
+  } catch (e) { }
 }
 
 function renderUserSupportThread(data) {
@@ -2091,7 +2173,7 @@ function renderUserSupportThread(data) {
     return `
       <div style="align-self: ${align}; max-width: 90%; background: ${bg}; border-radius: 10px; padding: 8px 12px; ${border} font-size: 0.85rem;">
         <div style="font-size: 0.72rem; font-weight: 700; color: ${nameColor}; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px;">
-          <span>${isAdmin ? '👑 Nguyễn Viết Kha (Chủ Web)' : '👤 ' + escapeHtml(item.author || 'Bạn')}</span>
+          <span>${isAdmin ? 'Nguyễn Viết Kha (Tác giả)' : escapeHtml(item.author || 'Bạn')}</span>
           <span style="font-weight: normal; color: var(--text-muted);">${timeStr}</span>
         </div>
         <div style="color: var(--text-1); line-height: 1.45;">${escapeHtml(item.text)}</div>
@@ -2234,13 +2316,13 @@ function renderFlashcardSection() {
     const srs = current.srsStatus || 'new';
     if (srs === 'mastered') {
       srsBadge.className = 'srs-badge srs-bucket-mastered';
-      srsBadge.innerHTML = '✅ Đã thuộc';
+      srsBadge.textContent = 'Đã thuộc';
     } else if (srs === 'learning') {
       srsBadge.className = 'srs-badge srs-bucket-learning';
-      srsBadge.innerHTML = '⚡ Đang nhớ';
+      srsBadge.textContent = 'Đang nhớ';
     } else {
       srsBadge.className = 'srs-badge srs-bucket-new';
-      srsBadge.innerHTML = '🐣 Mới học';
+      srsBadge.textContent = 'Mới học';
     }
   }
 
@@ -2323,7 +2405,7 @@ function handleReportLesson() {
   localStorage.setItem('english_master_feedback', JSON.stringify(existing));
 
   if (state.db) {
-    try { state.db.collection('feedback').add(reportObj); } catch(e) {}
+    try { state.db.collection('feedback').add(reportObj); } catch (e) { }
   }
 
   showToast('🚩 Đã gửi báo cáo lỗi bài học tới Ban Quản Trị. Cảm ơn đóng góp của bạn!');
@@ -2343,15 +2425,15 @@ function renderQuizSection() {
         <div class="quiz-question"><span style="color:var(--primary);">Câu ${qIndex + 1}:</span> ${escapeHtml(q.question)}</div>
         <div class="quiz-options">
           ${(q.options || []).map((opt, optIndex) => {
-            let cls = 'quiz-option';
-            if (isAnswered) {
-              cls += ' disabled';
-              if (optIndex === q.correct) cls += ' correct animate-correct';
-              else if (optIndex === selected) cls += ' incorrect animate-incorrect';
-            }
-            const prefix = String.fromCharCode(65 + optIndex);
-            return `<button class="${cls}" onclick="handleQuizAnswer(${qIndex}, ${optIndex})"><span class="option-prefix">${prefix}</span><span>${escapeHtml(opt)}</span></button>`;
-          }).join('')}
+      let cls = 'quiz-option';
+      if (isAnswered) {
+        cls += ' disabled';
+        if (optIndex === q.correct) cls += ' correct animate-correct';
+        else if (optIndex === selected) cls += ' incorrect animate-incorrect';
+      }
+      const prefix = String.fromCharCode(65 + optIndex);
+      return `<button class="${cls}" onclick="handleQuizAnswer(${qIndex}, ${optIndex})"><span class="option-prefix">${prefix}</span><span>${escapeHtml(opt)}</span></button>`;
+    }).join('')}
         </div>
       </div>
     `;
@@ -2361,10 +2443,10 @@ function renderQuizSection() {
 function handleQuizAnswer(qIndex, optIndex) {
   if (state.quizAnswers[qIndex] !== undefined) return;
   state.quizAnswers[qIndex] = optIndex;
-  
+
   const quizList = state.activeLesson?.quiz || [];
   const isCorrect = quizList[qIndex] && quizList[qIndex].correct === optIndex;
-  
+
   if (isCorrect) {
     addXp(10);
   }
@@ -2379,7 +2461,7 @@ function handleQuizAnswer(qIndex, optIndex) {
       if (state.quizAnswers[idx] === q.correct) correctCount++;
     });
     const percentage = Math.round((correctCount / quizList.length) * 100);
-    
+
     if (percentage >= 80) {
       triggerConfetti();
       showToast(`🎉 Xuất sắc! Bạn đạt ${correctCount}/${quizList.length} câu đúng (${percentage}%)! (+${correctCount * 10 + 20} XP)`);
@@ -2446,7 +2528,7 @@ async function handleAddComment() {
       await state.db.collection(colName).doc(state.activeLesson.id).set({
         comments: state.activeLesson.comments
       }, { merge: true });
-    } catch(err) {
+    } catch (err) {
       console.warn('Comment Firestore save error:', err);
     }
   }
@@ -2628,7 +2710,7 @@ function handleGlobalSearch(e) {
 
   const allLessons = [...state.lessons.ielts, ...state.lessons.tieuhoc];
   const matchedLessons = allLessons.filter(l => l.title.toLowerCase().includes(query) || (l.summary && l.summary.toLowerCase().includes(query)));
-  
+
   let vocabMatches = [];
   allLessons.forEach(l => {
     (l.vocab || []).forEach(v => {
@@ -2688,7 +2770,7 @@ function startQuickStudySession() {
   }
 
   const shuffled = [...allQuizzes].sort(() => 0.5 - Math.random()).slice(0, 5);
-  
+
   const quickLesson = {
     id: 'quick_session_' + Date.now(),
     title: '⚡ Thách Thức Học Nhanh 5 Phút',
@@ -2808,8 +2890,8 @@ function selectCourseFromHub(courseType) {
     const currentList = state.lessons[state.currentMode] || [];
     if (currentList.length > 0) {
       openLessonModal(currentList[0].id);
-      switchLessonTab('flashcards');
-      showToast('🧠 Đã mở Lò Luyện Từ Vựng Flashcard 3D!', 'success');
+      switchViewTab('flashcard');
+      showToast('Đã mở chế độ ôn từ vựng Flashcard SRS!', 'success');
     } else {
       showToast('🧠 Khám phá kho từ vựng Spaced Repetition thông minh!', 'success');
     }
@@ -2933,7 +3015,7 @@ function updateHashRoute(newHash) {
 function calculatePasswordStrength(pass) {
   if (!pass) return { score: 0, text: 'Chưa nhập mật khẩu', color: 'var(--text-3)', width: '0%' };
   if (pass.length < 6) return { score: 1, text: 'Quá ngắn (tối thiểu 6 ký tự)', color: '#ef4444', width: '25%' };
-  
+
   let strength = 1;
   if (pass.length >= 8) strength++;
   if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) strength++;
@@ -3095,7 +3177,7 @@ function closeSpeakingPracticeModal() {
   const modal = document.getElementById('speakingPracticeModal');
   if (modal) modal.classList.remove('active');
   if (speechRecognitionInstance && isSpeechRecording) {
-    try { speechRecognitionInstance.stop(); } catch(e) {}
+    try { speechRecognitionInstance.stop(); } catch (e) { }
   }
   isSpeechRecording = false;
 
@@ -3126,7 +3208,7 @@ async function toggleSpeechRecording() {
 
   if (isSpeechRecording) {
     if (speechRecognitionInstance) {
-      try { speechRecognitionInstance.stop(); } catch(e) {}
+      try { speechRecognitionInstance.stop(); } catch (e) { }
     }
     isSpeechRecording = false;
     if (micIcon) micIcon.className = 'fa-solid fa-microphone';
@@ -3142,7 +3224,7 @@ async function toggleSpeechRecording() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach(t => t.stop());
-    } catch(err) {
+    } catch (err) {
       console.warn('Microphone permission check:', err);
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         if (statusEl) {
@@ -3155,7 +3237,7 @@ async function toggleSpeechRecording() {
 
   try {
     speechRecognitionInstance = new SpeechRecognition();
-  } catch(e) {
+  } catch (e) {
     if (statusEl) statusEl.textContent = '⚠️ Không thể khởi tạo Speech Recognition trên trình duyệt này.';
     return;
   }
@@ -3241,7 +3323,7 @@ async function toggleSpeechRecording() {
 
   try {
     speechRecognitionInstance.start();
-  } catch(e) {
+  } catch (e) {
     console.warn('Speech recognition start error:', e);
   }
 }

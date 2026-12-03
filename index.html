@@ -3,387 +3,359 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>English Kha Master - Nền Tảng Học & Ôn Tiếng Anh Thông Minh</title>
+  <title>English Kha Master — Ôn IELTS &amp; Tiếng Anh Tiểu Học</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <meta name="description" content="Nền tảng học và ôn luyện tiếng Anh thông minh cho IELTS và Ôn thi Tiểu học với công nghệ AI, Flashcards 3D, Spaced Repetition và gamification.">
-  <meta property="og:title" content="English Kha Master - Nền Tảng Học & Ôn Tiếng Anh Thông Minh">
-  <meta property="og:description" content="Tự động tạo bài học, từ vựng, flashcard 3D, quizlet style từ tài liệu tiếng Anh với AI.">
+  <meta name="description" content="Ứng dụng ôn luyện IELTS (CEFR A1–C2) và Tiếng Anh Tiểu học (Lớp 1–5): đọc hiểu, từ vựng, flashcard lặp lại ngắt quãng SRS, trắc nghiệm và luyện phát âm.">
+  <meta property="og:title" content="English Kha Master — Ôn IELTS &amp; Tiếng Anh Tiểu Học">
+  <meta property="og:description" content="Tự học từ vựng, đọc hiểu, flashcard SRS và trắc nghiệm tiếng Anh mỗi ngày.">
   <meta property="og:image" content="favicon.svg">
-  
-  <!-- Fonts & Icons -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261203-v4">
 </head>
 <body>
 
-  <!-- Fullscreen Maintenance Overlay -->
-  <div id="maintenanceOverlay" class="modal-overlay" style="z-index: 999; background: rgba(11, 19, 41, 0.92); backdrop-filter: blur(20px);">
-    <div style="text-align: center; color: #ffffff; max-width: 500px; padding: 40px 20px;">
-      <div style="font-size: 4rem; color: #ef4444; margin-bottom: 20px; animation: pulse 2s infinite;">
-        <i class="fa-solid fa-screwdriver-wrench"></i>
-      </div>
-      <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.02em;">Trang Web Đang Bảo Trì</h2>
-      <p style="font-size: 1.05rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 24px;">
-        Hệ thống đang được nâng cấp tính năng để phục vụ học tập tốt hơn. Rất mong bạn cảm thông và vui lòng quay lại sau ít phút nhé!
-      </p>
-      <span class="mode-badge tieuhoc" style="font-size: 0.9rem; padding: 8px 16px;">✨ Đang nâng cấp hệ thống</span>
+  <!-- Maintenance Overlay -->
+  <div id="maintenanceOverlay" class="modal-overlay maintenance-overlay">
+    <div class="maintenance-card">
+      <i class="fa-solid fa-screwdriver-wrench"></i>
+      <h2>Hệ thống đang bảo trì</h2>
+      <p>Trang web đang được cập nhật để hoạt động ổn định hơn. Bạn vui lòng quay lại sau ít phút nhé.</p>
+      <span class="mode-badge tieuhoc">Đang bảo trì kỹ thuật</span>
     </div>
   </div>
 
-  <!-- Sticky Top Navigation -->
+  <!-- Top Sticky Navigation Bar -->
   <header class="sticky-header">
     <div class="header-container">
       <div class="logo-area" onclick="handleLogoClick()">
-        <div class="logo-icon" style="background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: 12px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; color: white;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
             <path d="M6 6h10"></path>
             <path d="M6 10h10"></path>
           </svg>
         </div>
-        <div>
-          <h1 class="logo-title" style="font-size: 1.25rem; font-weight: 800;">English Kha Master</h1>
-        </div>
+        <h1 class="logo-title">English Kha Master</h1>
       </div>
 
-      <!-- Main App Navigation Links -->
-      <nav class="nav-links">
-        <button id="navLanding" class="nav-link" onclick="navigateTo('landing')">
-          <i class="fa-solid fa-house"></i> Trang chủ
-        </button>
-        <button id="navLearn" class="nav-link active" onclick="navigateTo('learn')">
-          <i class="fa-solid fa-book-open-reader"></i> Học bài
-        </button>
-        <button id="navExplore" class="nav-link" onclick="navigateTo('explore')">
-          <i class="fa-solid fa-compass"></i> Khám phá
-        </button>
-        <button id="navLeaderboard" class="nav-link" onclick="navigateTo('leaderboard')">
-          <i class="fa-solid fa-trophy"></i> Xếp hạng
-        </button>
-        <button id="navMylessons" class="nav-link" onclick="navigateTo('mylessons')">
-          <i class="fa-solid fa-bookmark"></i> Bài của tôi
-        </button>
-        <a id="navAdmin" class="nav-link" style="color: var(--danger); text-decoration: none; display: none;" href="admin.html">
-          <i class="fa-solid fa-user-shield"></i> Bảng Quản trị
-        </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <button id="navLanding" class="nav-link" onclick="navigateTo('landing')">Trang chủ</button>
+        <button id="navLearn" class="nav-link active" onclick="navigateTo('learn')">Học bài</button>
+        <button id="navExplore" class="nav-link" onclick="navigateTo('explore')">Khám phá</button>
+        <button id="navLeaderboard" class="nav-link" onclick="navigateTo('leaderboard')">Xếp hạng</button>
+        <button id="navMylessons" class="nav-link" onclick="navigateTo('mylessons')">Bài của tôi</button>
+        <a id="navAdmin" class="nav-link nav-link--admin" href="admin.html">Quản trị</a>
       </nav>
 
-      <!-- Right Header Actions & User Profile -->
       <div class="header-actions">
-        <!-- Discover Classes Button -->
-        <button id="headerWelcomeHubBtn" class="btn-subtle welcome-hub-launcher-btn" onclick="openWelcomeHubModal()" title="Xem các lớp học trực tuyến & giới thiệu tính năng">
-          <i class="fa-solid fa-sparkles" style="color: var(--blue);"></i>
-          <span class="hub-btn-label">Lớp học nổi bật</span>
+        <button id="headerWelcomeHubBtn" class="welcome-hub-launcher-btn" onclick="openWelcomeHubModal()" title="Xem tổng quan các lộ trình học">
+          <span class="hub-btn-label">Lộ trình học</span>
         </button>
 
-        <!-- Autocomplete Search Bar -->
         <div class="nav-search-container">
           <i class="fa-solid fa-magnifying-glass nav-search-icon"></i>
           <input type="text" id="globalSearchInput" class="nav-search-input" placeholder="Tìm bài học, từ vựng..." oninput="handleGlobalSearch(event)" onfocus="handleGlobalSearch(event)" autocomplete="off">
           <div id="searchDropdown" class="search-autocomplete-dropdown"></div>
         </div>
 
-        <!-- Real-time Study Clock, Streak & XP Display -->
-        <div id="userStatsWidget" class="row" style="display: none; gap: 8px; align-items: center;">
-          <span class="stat-pill time-pill" id="headerStudyTimePill" title="Thời gian học thực tế hôm nay (đang đếm giây/phút)">
-            <i class="fa-solid fa-clock" style="color: var(--blue);"></i> <span id="headerStudyTimeVal">00:00</span>
+        <div id="userStatsWidget" class="stats-cluster header-stats-pill">
+          <span class="stat-pill time-pill" id="headerStudyTimePill" title="Thời gian học hôm nay">
+            <span id="headerStudyTimeVal">00:00</span>
           </span>
-          <span class="stat-pill streak-pill" id="headerStreakPill" title="Chuỗi điểm danh chuyên cần (cần học thực tế tối thiểu 1 phút mỗi ngày)">
+          <span class="stat-pill streak-pill" id="headerStreakPill" title="Chuỗi ngày học liên tiếp">
             <i class="fa-solid fa-fire"></i> <span id="headerStreakVal">0</span><span class="stat-pill-label"> ngày</span>
           </span>
-          <span class="stat-pill xp-pill" title="Điểm kinh nghiệm (XP)">
-            <i class="fa-solid fa-bolt"></i> <span id="headerXpVal">0</span><span class="stat-pill-label"> XP</span>
+          <span class="stat-pill xp-pill" title="Điểm kinh nghiệm tích lũy">
+            <span id="headerXpVal">0</span><span class="stat-pill-label"> XP</span>
           </span>
         </div>
 
-        <!-- Auth Button / Avatar Widget -->
         <div id="authArea">
-          <button id="loginBtn" class="btn-primary" style="padding: 8px 16px; font-size: 0.88rem;" onclick="navigateTo('login')">
-            <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
-          </button>
+          <button id="loginBtn" class="btn-primary btn-sm" onclick="navigateTo('login')">Đăng nhập</button>
 
-          <div id="userProfileWidget" class="user-widget" style="display: none;">
+          <div id="userProfileWidget" class="user-widget">
             <div id="userAvatar" class="user-avatar" onclick="toggleUserDropdown()">A</div>
             <div id="userDropdown" class="user-dropdown">
-              <div style="padding: 10px 14px; border-bottom: 1px solid var(--card-border);">
-                <div id="dropdownName" style="font-weight: 700; font-size: 0.95rem;">Học viên</div>
-                <div id="dropdownRole" style="font-size: 0.75rem; color: var(--primary); font-weight: 600;">Học viên</div>
+              <div class="dropdown-user-head">
+                <div id="dropdownName" class="dropdown-user-name">Học viên</div>
+                <div id="dropdownRole" class="dropdown-user-role">Học viên</div>
               </div>
-              <button class="dropdown-item" onclick="navigateTo('profile'); hideUserDropdown();">
-                <i class="fa-regular fa-id-card"></i> Hồ sơ cá nhân
-              </button>
-              <button id="dropdownAdminBtn" class="dropdown-item" style="display: none;" onclick="navigateTo('admin'); hideUserDropdown();">
-                <i class="fa-solid fa-sliders"></i> Cấu hình & Bảng Quản trị
-              </button>
-              <button class="dropdown-item" style="color: var(--danger);" onclick="handleLogout()">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất
-              </button>
+              <button class="dropdown-item" onclick="navigateTo('profile'); hideUserDropdown();">Hồ sơ cá nhân</button>
+              <button id="dropdownAdminBtn" class="dropdown-item" onclick="navigateTo('admin'); hideUserDropdown();">Bảng quản trị</button>
+              <button class="dropdown-item dropdown-item--danger" onclick="handleLogout()">Đăng xuất</button>
             </div>
           </div>
         </div>
 
-        <button id="themeToggleBtn" class="theme-toggle-btn" title="Chuyển chế độ Sáng/Tối" onclick="toggleTheme()">
+        <button id="themeToggleBtn" class="theme-toggle-btn" title="Chuyển chế độ Sáng / Tối" onclick="toggleTheme()">
           <i class="fa-solid fa-moon"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ================= VIEW 1: LANDING PAGE (POST-LOGIN ABOUT & WELCOME) ================= -->
+  <!-- ================= VIEW 1: LANDING & PRODUCT OVERVIEW ================= -->
   <main id="view-landing" class="app-view">
+    <div class="landing-stack">
 
-    <!-- 1. WELCOME HERO BANNER -->
-    <section class="about-hero-banner">
-      <div class="about-hero-blobs">
-        <div class="about-blob ab1"></div>
-        <div class="about-blob ab2"></div>
-        <div class="about-blob ab3"></div>
-      </div>
-      <div class="about-hero-content">
-        <div class="about-welcome-badge" id="landingWelcomeBadge">
-          <i class="fa-solid fa-star"></i> Chào mừng bạn đến với English Kha Master
+      <!-- 1. Left-aligned Hero + Live Product Frame -->
+      <section class="landing-hero">
+        <div class="landing-hero-copy">
+          <div class="landing-eyebrow" id="landingWelcomeBadge">Dự án cá nhân hỗ trợ tự học tiếng Anh</div>
+          <h1 class="landing-hero-title">Ôn IELTS và tiếng Anh tiểu học, mỗi ngày một ít</h1>
+          <p class="landing-hero-sub">
+            Đọc hiểu văn bản theo khung CEFR A1–C2 hoặc chương trình Tiểu học Lớp 1–5, tự rút từ vựng mới từ đoạn văn bất kỳ, ôn thẻ từ lặp lại ngắt quãng (SRS), làm trắc nghiệm 5 câu và luyện phát âm trực tiếp trên trình duyệt.
+          </p>
+          <div class="landing-hero-actions">
+            <button class="btn-primary" onclick="navigateTo('learn')">
+              Học thử bài đầu tiên <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button class="btn-secondary" onclick="navigateTo('explore')">Xem thư viện bài</button>
+          </div>
+          <div class="landing-stats-bar">
+            <div class="landing-stat-item" id="statUsersChip">
+              <span class="landing-stat-dot"></span>
+              <span id="statUsersText">Đang tải số học viên...</span>
+            </div>
+            <div class="landing-stat-item" id="statLessonsChip">
+              <span class="landing-stat-dot"></span>
+              <span id="statLessonsText">Đang tải số bài học...</span>
+            </div>
+            <div class="landing-stat-item" id="statTracksChip">
+              <span class="landing-stat-dot"></span>
+              <span id="statTracksText">2 lộ trình: IELTS A1–C2 &amp; Lớp 1–5</span>
+            </div>
+          </div>
         </div>
-        <h1 class="about-hero-title">Nền Tảng Học Tiếng Anh <span class="about-gradient-text">— Thông Minh Bằng AI</span></h1>
-        <p class="about-hero-sub">Từ sinh viên CNTT đến nền tảng giáo dục hiện đại — chúng tôi giúp bạn học <strong>IELTS &amp; Tiếng Anh Tiểu học</strong> nhanh hơn, hiệu quả hơn với sức mạnh của Gemini AI.</p>
-        <div class="about-hero-actions">
-          <button class="btn-primary about-cta-btn" onclick="navigateTo('learn')">
-            <i class="fa-solid fa-rocket"></i> Bắt đầu học ngay
-          </button>
-          <button class="btn-secondary about-cta-btn" onclick="navigateTo('explore')">
-            <i class="fa-solid fa-compass"></i> Khám phá bài học
-          </button>
-        </div>
-        <div class="about-stats-row">
-          <div class="about-stat-chip"><i class="fa-solid fa-users"></i><span>1,000+ Học viên</span></div>
-          <div class="about-stat-chip"><i class="fa-solid fa-book-open"></i><span>500+ Bài học AI</span></div>
-          <div class="about-stat-chip"><i class="fa-solid fa-award"></i><span>IELTS &amp; Tiểu học</span></div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 2. FOUNDER / CEO SECTION (ĐƯA LÊN ĐẦU TIÊN) -->
-    <section class="about-section about-founder-section">
-      <div class="about-section-header">
-        <div class="about-section-tag"><i class="fa-solid fa-crown"></i> Ban Lãnh Đạo &amp; Nhà Sáng Lập</div>
-        <h2 class="about-section-title">Chủ Sở Hữu &amp; Chủ Tịch CEO</h2>
-        <p class="about-section-desc">Người trực tiếp sáng tạo, lập trình và phát triển nền tảng English Kha Master</p>
-      </div>
-      <div class="about-founder-card">
-        <!-- LEFT: Photo -->
-        <div class="about-founder-photo-col">
-          <div class="about-founder-photo-wrap">
-            <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha CEO Founder" class="about-founder-img" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=2563eb&color=fff&bold=true'">
-            <div class="about-founder-glow"></div>
+        <!-- Product Interface Preview Frame -->
+        <div class="browser-frame" aria-label="Minh họa màn hình học từ vựng và trắc nghiệm">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <span class="browser-url">english-kha-master / bài-học / flashcard-srs</span>
           </div>
-          <div id="landingFounderRoleBadge" class="about-founder-role-badge">
-            <i class="fa-solid fa-crown"></i> Nhà Sáng Lập &amp; Chủ Tịch CEO
-          </div>
-          <div class="about-founder-socials">
-            <a id="landingFounderGithub" href="https://github.com/zietkha" target="_blank" class="founder-social-btn" title="GitHub"><i class="fa-brands fa-github"></i></a>
-            <a id="landingFounderFacebook" href="#" class="founder-social-btn" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
-            <a id="landingFounderLinkedin" href="#" class="founder-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+          <div class="browser-viewport">
+            <div class="preview-lesson-head">
+              <span class="preview-lesson-title">IELTS B2 · Renewable Energy</span>
+              <span class="mode-badge ielts">Band B2</span>
+            </div>
+            <div class="preview-card-mock">
+              <span class="preview-word">Sustainable</span>
+              <span class="preview-ipa">/səˈsteɪ.nə.bəl/</span>
+              <span class="preview-meaning">Bền vững, thân thiện lâu dài với môi trường (adj)</span>
+            </div>
+            <div class="preview-srs-row">
+              <span class="preview-srs-pill">Cần ôn lại</span>
+              <span class="preview-srs-pill is-active">Đang nhớ</span>
+              <span class="preview-srs-pill">Đã thuộc</span>
+            </div>
+            <div class="preview-quiz-box">
+              <div class="preview-quiz-q">Câu 1: What is a key benefit of solar power mentioned in the passage?</div>
+              <div class="preview-quiz-opt is-correct">A. Lower carbon emissions over time</div>
+              <div class="preview-quiz-opt">B. Higher coal consumption</div>
+            </div>
           </div>
         </div>
-        <!-- RIGHT: Info -->
-        <div class="about-founder-info-col">
-          <div class="about-founder-name-row">
-            <h3 id="landingFounderName" class="about-founder-name">Nguyễn Viết Kha</h3>
-            <span class="about-founder-verified"><i class="fa-solid fa-circle-check"></i></span>
+      </section>
+
+      <!-- 2. Comparison Table: 2 Learning Tracks -->
+      <section>
+        <div class="section-head">
+          <h2>So sánh hai lộ trình học trên hệ thống</h2>
+          <p>Chọn chế độ phù hợp với mục tiêu ôn thi học thuật hoặc ôn tập chương trình phổ thông.</p>
+        </div>
+
+        <div class="compare-table-card">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="compare-criteria">Tiêu chí</th>
+                <th>IELTS Academic &amp; General</th>
+                <th>Tiếng Anh Tiểu học</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="compare-criteria">Cấp độ phân chia</td>
+                <td>
+                  <div class="level-chips-inline">
+                    <span class="level-chip">A1</span>
+                    <span class="level-chip">A2</span>
+                    <span class="level-chip">B1</span>
+                    <span class="level-chip">B2</span>
+                    <span class="level-chip">C1</span>
+                    <span class="level-chip">C2</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="level-chips-inline">
+                    <span class="level-chip">Lớp 1</span>
+                    <span class="level-chip">Lớp 2</span>
+                    <span class="level-chip">Lớp 3</span>
+                    <span class="level-chip">Lớp 4</span>
+                    <span class="level-chip">Lớp 5</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="compare-criteria">Nội dung trọng tâm</td>
+                <td>Bài đọc học thuật, khoa học, xã hội và từ vựng theo dải Band 1.0 – 9.0.</td>
+                <td>Từ vựng và mẫu câu gần gũi theo chủ đề gia đình, trường lớp, màu sắc, con vật.</td>
+              </tr>
+              <tr>
+                <td class="compare-criteria">Kỹ năng &amp; bài tập</td>
+                <td>Reading, Listening, tóm tắt tiếng Việt, Flashcard SRS, Quiz 5 câu và chấm phát âm từ.</td>
+                <td>Bài đọc ngắn dễ nhớ, nghe mẫu tốc độ thường/chậm, lật thẻ từ và câu đố kiểm tra.</td>
+              </tr>
+              <tr>
+                <td class="compare-criteria">Tự tạo bài học riêng</td>
+                <td>Dán bài báo hoặc đề đọc tiếng Anh bất kỳ để tách từ mới và tạo câu hỏi tự động.</td>
+                <td>Dán đoạn truyện ngắn hoặc bài học trên lớp để tạo bộ thẻ ôn tập tại nhà.</td>
+              </tr>
+              <tr>
+                <td class="compare-criteria">Bắt đầu học</td>
+                <td>
+                  <button class="btn-primary btn-sm" onclick="navigateTo('learn');setTimeout(()=>switchMode('ielts'),100)">
+                    Vào lộ trình IELTS <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </td>
+                <td>
+                  <button class="btn-secondary btn-sm" onclick="navigateTo('learn');setTimeout(()=>switchMode('tieuhoc'),100)">
+                    Vào lộ trình Tiểu học <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Vertical 4-Step Study Workflow -->
+      <section class="workflow-layout">
+        <div class="section-head">
+          <h2>Cách sử dụng trong một buổi tự học</h2>
+          <p>Mỗi bài học gom gọn phần đọc, từ vựng, thẻ ghi nhớ và câu hỏi kiểm tra ở cùng một chỗ để bạn không phải chuyển qua lại nhiều công cụ.</p>
+        </div>
+
+        <div class="workflow-list">
+          <div class="workflow-item">
+            <span class="workflow-step-num">01</span>
+            <div>
+              <h3>Chọn bài có sẵn hoặc dán văn bản tiếng Anh của bạn</h3>
+              <p>Lọc bài theo Band A1–C2, Lớp 1–5 hoặc dán một đoạn tiếng Anh bất kỳ để Gemini tạo bản tóm tắt tiếng Việt, danh sách từ mới và câu hỏi ôn tập.</p>
+            </div>
           </div>
-          <p id="landingFounderTitle" class="about-founder-title-text">Sinh viên CNTT &middot; Trường Đại học HUTECH, TP.HCM</p>
-          <p id="landingFounderBio" class="about-founder-bio">Xuất phát từ niềm đam mê công nghệ và mong muốn giúp người Việt học tiếng Anh hiệu quả hơn, tôi đã tự thiết kế và xây dựng <strong>English Kha Master</strong> — một nền tảng học tập hoàn toàn miễn phí, tích hợp trí tuệ nhân tạo AI hiện đại nhất dành cho mọi lứa tuổi.</p>
-          <div class="about-founder-info-grid">
-            <div class="about-info-item">
-              <div class="about-info-icon"><i class="fa-solid fa-calendar-days"></i></div>
-              <div>
-                <div class="about-info-label">Ngày thành lập</div>
-                <div id="landingFounderEstablished" class="about-info-value">2024 &middot; TP. Hồ Chí Minh</div>
-              </div>
+          <div class="workflow-item">
+            <span class="workflow-step-num">02</span>
+            <div>
+              <h3>Đọc tóm tắt đối chiếu và nghe phát âm từ vựng</h3>
+              <p>Xem nhanh ý chính trước khi đọc đoạn văn gốc, bấm nghe giọng đọc mẫu từng từ để nắm nghĩa trong ngữ cảnh.</p>
             </div>
-            <div class="about-info-item">
-              <div class="about-info-icon"><i class="fa-solid fa-lightbulb"></i></div>
-              <div>
-                <div class="about-info-label">Sáng tạo từ</div>
-                <div id="landingFounderCreatedFrom" class="about-info-value">Cá nhân &mdash; Khởi nguồn đam mê</div>
-              </div>
+          </div>
+          <div class="workflow-item">
+            <span class="workflow-step-num">03</span>
+            <div>
+              <h3>Đánh dấu mức độ nhớ trên Flashcard SRS</h3>
+              <p>Lật thẻ kiểm tra nghĩa và phân loại từ vào 3 nhóm: Cần ôn lại, Đang nhớ hoặc Đã thuộc để tập trung vào từ hay quên.</p>
             </div>
-            <div class="about-info-item">
-              <div class="about-info-icon"><i class="fa-solid fa-bullseye"></i></div>
-              <div>
+          </div>
+          <div class="workflow-item">
+            <span class="workflow-step-num">04</span>
+            <div>
+              <h3>Làm Quiz trắc nghiệm và luyện phát âm qua micro</h3>
+              <p>Trả lời câu hỏi đọc hiểu để kiểm tra mức độ nắm bài, sau đó thử đọc to từ vựng để đối chiếu từng âm tiết.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Project & Author Section (All 16 landingFounder* IDs preserved) -->
+      <section>
+        <div class="section-head">
+          <h2>Người xây dựng</h2>
+          <p>Dự án cá nhân do sinh viên tự thiết kế, lập trình và duy trì mở miễn phí.</p>
+        </div>
+
+        <div class="about-founder-card">
+          <div class="about-founder-photo-col">
+            <div class="about-founder-photo-wrap">
+              <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha - Tác giả dự án" class="about-founder-img" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=1d4ed8&color=fff&bold=true'">
+            </div>
+            <div id="landingFounderRoleBadge" class="about-founder-role-badge">Tác giả &amp; lập trình viên</div>
+            <div class="about-founder-socials">
+              <a id="landingFounderGithub" href="https://github.com/zietkha" target="_blank" rel="noopener noreferrer" class="founder-social-btn" title="GitHub"><i class="fa-brands fa-github"></i></a>
+              <a id="landingFounderFacebook" href="#" class="founder-social-btn" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
+              <a id="landingFounderLinkedin" href="#" class="founder-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+
+          <div class="about-founder-info-col">
+            <div class="about-founder-name-row">
+              <h3 id="landingFounderName" class="about-founder-name">Nguyễn Viết Kha</h3>
+            </div>
+            <p id="landingFounderTitle" class="about-founder-title-text">Sinh viên CNTT &middot; HUTECH, TP.HCM</p>
+            <p id="landingFounderBio" class="about-founder-bio">
+              Mình là sinh viên CNTT tại HUTECH, tự làm <strong>English Kha Master</strong> như một dự án cá nhân với mong muốn có một nơi ôn đọc hiểu IELTS và tiếng Anh tiểu học gọn nhẹ, dễ dùng và miễn phí cho mọi người.
+            </p>
+
+            <div class="about-founder-info-grid">
+              <div class="about-info-item">
+                <div class="about-info-label">Khởi tạo</div>
+                <div id="landingFounderEstablished" class="about-info-value">2024 &middot; Dự án cá nhân tại TP.HCM</div>
+              </div>
+              <div class="about-info-item">
                 <div class="about-info-label">Mục đích</div>
-                <div id="landingFounderPurpose" class="about-info-value">Học tiếng Anh chuẩn &amp; miễn phí cho mọi người</div>
+                <div id="landingFounderPurpose" class="about-info-value">Hỗ trợ tự ôn IELTS &amp; Tiếng Anh Tiểu học miễn phí</div>
               </div>
-            </div>
-            <div class="about-info-item">
-              <div class="about-info-icon"><i class="fa-solid fa-star"></i></div>
-              <div>
-                <div class="about-info-label">Kỳ vọng</div>
-                <div id="landingFounderVision" class="about-info-value">Trở thành nền tảng EdTech AI hàng đầu Việt Nam</div>
-              </div>
-            </div>
-            <div class="about-info-item">
-              <div class="about-info-icon"><i class="fa-solid fa-code"></i></div>
-              <div>
+              <div class="about-info-item">
                 <div class="about-info-label">Công nghệ</div>
-                <div id="landingFounderTech" class="about-info-value">Gemini AI &middot; Firebase &middot; Netlify &middot; Speech AI</div>
+                <div id="landingFounderTech" class="about-info-value">HTML/CSS/JS &middot; Firebase &middot; Gemini API &middot; Web Speech</div>
+              </div>
+              <div class="about-info-item">
+                <div class="about-info-label">Trạng thái dự án</div>
+                <div id="landingFounderVision" class="about-info-value">Đang hoàn thiện &amp; bổ sung bài học thường xuyên</div>
               </div>
             </div>
-            <div class="about-info-item">
-              <div class="about-info-icon"><i class="fa-solid fa-heart"></i></div>
-              <div>
-                <div class="about-info-label">Sứ mệnh</div>
-                <div id="landingFounderMission" class="about-info-value">&ldquo;Mọi người Việt đều xứng đáng có cơ hội học tập tốt nhất&rdquo;</div>
-              </div>
-            </div>
-          </div>
-          <blockquote class="about-founder-quote">
-            <i class="fa-solid fa-quote-left"></i>
-            <span id="landingFounderQuoteText">Tôi tin rằng công nghệ và trí tuệ nhân tạo có thể giúp bất kỳ ai &mdash; dù ở bất kỳ đâu, điều kiện nào &mdash; cũng có thể học tiếng Anh đạt chuẩn quốc tế một cách dễ dàng và hiệu quả nhất. Đó là lý do English Kha Master ra đời.</span>
-            <footer id="landingFounderQuoteAuthor">&mdash; Nguyễn Viết Kha, Nhà Sáng Lập &amp; Chủ Tịch CEO</footer>
-          </blockquote>
-        </div>
-      </div>
-    </section>
 
-    <!-- 3. WHAT YOU LEARN (NỘI DUNG HỌC TẬP) -->
-    <section class="about-section">
-      <div class="about-section-header">
-        <div class="about-section-tag"><i class="fa-solid fa-graduation-cap"></i> Nội dung học tập</div>
-        <h2 class="about-section-title">Bạn Sẽ Học Được Những Gì?</h2>
-        <p class="about-section-desc">Hai lộ trình học tập được thiết kế riêng biệt — phù hợp với mọi độ tuổi và mục tiêu học tập</p>
-      </div>
-      <div class="about-courses-grid">
-        <div class="about-course-card about-course-ielts">
-          <div class="about-course-header">
-            <div class="about-course-icon-wrap ielts-icon"><i class="fa-solid fa-chart-line"></i></div>
-            <div>
-              <div class="about-course-badge">Luyện thi Quốc tế</div>
-              <h3 class="about-course-name">IELTS Academic &amp; General</h3>
-            </div>
-          </div>
-          <p class="about-course-desc">Hệ thống bài học theo 6 cấp độ CEFR (A1 đến C2), tích hợp đầy đủ 4 kỹ năng Reading, Listening, Writing và Speaking.</p>
-          <ul class="about-course-features">
-            <li><i class="fa-solid fa-check"></i> Chuẩn khung Châu Âu A1 – C2 (CEFR)</li>
-            <li><i class="fa-solid fa-check"></i> Luyện Reading &amp; Listening từ văn bản thực tế</li>
-            <li><i class="fa-solid fa-check"></i> Từ vựng học thuật chuyên sâu IELTS Band 4.0 – 9.0</li>
-            <li><i class="fa-solid fa-check"></i> Quiz 5 câu trắc nghiệm + Flashcard SRS ghi nhớ sâu</li>
-            <li><i class="fa-solid fa-check"></i> Luyện phát âm Speaking AI chấm điểm trực tiếp</li>
-          </ul>
-          <div class="about-course-levels">
-            <span class="level-chip a1">A1</span><span class="level-chip a2">A2</span>
-            <span class="level-chip b1">B1</span><span class="level-chip b2">B2</span>
-            <span class="level-chip c1">C1</span><span class="level-chip c2">C2</span>
-          </div>
-          <button class="about-course-btn ielts-btn" onclick="navigateTo('learn');setTimeout(()=>switchMode('ielts'),100)">
-            <i class="fa-solid fa-arrow-right"></i> Vào học IELTS Ngay
-          </button>
-        </div>
-        <div class="about-course-card about-course-tieuhoc">
-          <div class="about-course-header">
-            <div class="about-course-icon-wrap tieuhoc-icon"><i class="fa-solid fa-child"></i></div>
-            <div>
-              <div class="about-course-badge tieuhoc-badge">Tiểu học</div>
-              <h3 class="about-course-name">Tiếng Anh Tiểu Học (Lớp 1 – 5)</h3>
-            </div>
-          </div>
-          <p class="about-course-desc">Chương trình bám sát theo từng lớp từ Lớp 1 đến Lớp 5 của Bộ GD&amp;ĐT, giúp học sinh nắm vững từ vựng và ngữ pháp qua hình ảnh sinh động.</p>
-          <ul class="about-course-features">
-            <li><i class="fa-solid fa-check"></i> Chuẩn khung chương trình Bộ GD&amp;ĐT Lớp 1 – 5</li>
-            <li><i class="fa-solid fa-check"></i> Bài học hình ảnh minh họa sinh động, dễ tiếp thu</li>
-            <li><i class="fa-solid fa-check"></i> Từ vựng gần gũi: Gia đình, bạn bè, động vật, màu sắc...</li>
-            <li><i class="fa-solid fa-check"></i> Game hóa học tập: Tích XP, Chuỗi Streak, Nhận Huy hiệu</li>
-            <li><i class="fa-solid fa-check"></i> Báo cáo tiến độ giúp phụ huynh dễ dàng đồng hành</li>
-          </ul>
-          <div class="about-course-levels">
-            <span class="level-chip lop">Lớp 1</span><span class="level-chip lop">Lớp 2</span>
-            <span class="level-chip lop">Lớp 3</span><span class="level-chip lop">Lớp 4</span>
-            <span class="level-chip lop">Lớp 5</span>
-          </div>
-          <button class="about-course-btn tieuhoc-btn" onclick="navigateTo('learn');setTimeout(()=>switchMode('tieuhoc'),100)">
-            <i class="fa-solid fa-arrow-right"></i> Vào học Tiểu Học Ngay
-          </button>
-        </div>
-      </div>
-    </section>
+            <span id="landingFounderCreatedFrom" hidden>Dự án cá nhân sinh viên</span>
+            <span id="landingFounderMission" hidden>Chia sẻ công cụ tự học tiếng Anh miễn phí</span>
 
-    <!-- 4. PLATFORM FEATURES (TÍNH NĂNG NỔI BẬT) -->
-    <section class="about-section about-section-alt">
-      <div class="about-section-header">
-        <div class="about-section-tag"><i class="fa-solid fa-sparkles"></i> Tính năng vượt trội</div>
-        <h2 class="about-section-title">Nền Tảng Có Những Gì Nổi Bật?</h2>
-        <p class="about-section-desc">Được xây dựng với công nghệ AI tiên tiến nhất, mang lại trải nghiệm học tập vượt trội</p>
-      </div>
-      <div class="about-features-grid">
-        <div class="about-feature-card">
-          <div class="about-feature-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-          <h4>AI Soạn Bài Tự Động</h4>
-          <p>Dán bất kỳ đoạn văn tiếng Anh nào — Gemini AI lập tức tạo ra bài học hoàn chỉnh kèm tóm tắt, từ vựng và quiz trong vài giây.</p>
+            <blockquote class="about-founder-quote">
+              <span id="landingFounderQuoteText">Mình xây dựng trang web này từ chính nhu cầu tự học mỗi ngày: dán đoạn văn tiếng Anh để lọc từ mới, lật flashcard ôn lại từ hay quên và làm vài câu quiz kiểm tra nhanh.</span>
+              <footer id="landingFounderQuoteAuthor">&mdash; Nguyễn Viết Kha, Sinh viên CNTT HUTECH</footer>
+            </blockquote>
+          </div>
         </div>
-        <div class="about-feature-card">
-          <div class="about-feature-icon" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)"><i class="fa-solid fa-layer-group"></i></div>
-          <h4>Flashcard 3D &amp; Thuật Toán SRS</h4>
-          <p>Thẻ học từ vựng lật 3D mượt mà, kết hợp hệ thống Lặp lại ngắt quãng (Spaced Repetition) tự động nhắc bài đúng lúc bạn sắp quên.</p>
-        </div>
-        <div class="about-feature-card">
-          <div class="about-feature-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"><i class="fa-solid fa-fire"></i></div>
-          <h4>Gamification Đua Top</h4>
-          <p>Chuỗi ngày học Streak, điểm kinh nghiệm XP, Huy hiệu thành tích và Bảng xếp hạng cộng đồng — học tiếng Anh cuốn hút như chơi game.</p>
-        </div>
-        <div class="about-feature-card">
-          <div class="about-feature-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fa-solid fa-microphone"></i></div>
-          <h4>Luyện Phát Âm AI</h4>
-          <p>Web Speech AI nhận diện và chấm điểm phát âm theo thời gian thực. Nói — Nhận phản hồi — Chuẩn hóa giọng đọc chuẩn bản xứ.</p>
-        </div>
-        <div class="about-feature-card">
-          <div class="about-feature-icon" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)"><i class="fa-solid fa-comments"></i></div>
-          <h4>Trợ Lý AI Đồng Hành 24/7</h4>
-          <p>Trợ lý AI luôn sẵn sàng giải thích ngữ pháp, dịch nghĩa từ vựng, gợi ý cách dùng từ mọi lúc — học không cần chờ đợi.</p>
-        </div>
-        <div class="about-feature-card">
-          <div class="about-feature-icon" style="background:linear-gradient(135deg,#f97316,#fb923c)"><i class="fa-solid fa-trophy"></i></div>
-          <h4>Bảng Xếp Hạng Toàn Quốc</h4>
-          <p>So sánh tiến độ, số bài hoàn thành và điểm số thi đua cùng bạn bè khắp mọi nơi — giữ vững động lực học mỗi ngày.</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 5. QUICK START CTA -->
-    <section class="about-cta-section">
-      <div class="about-cta-card">
-        <div class="about-cta-blob"></div>
-        <h2 class="about-cta-title">Sẵn sàng bắt đầu hành trình chinh phục Tiếng Anh?</h2>
-        <p class="about-cta-desc">Gia nhập cùng hàng nghìn học viên đang học tập mỗi ngày trên English Kha Master &mdash; Hoàn toàn miễn phí, không giới hạn.</p>
-        <div class="about-cta-actions">
-          <button class="btn-primary about-cta-btn" onclick="navigateTo('learn')">
-            <i class="fa-solid fa-play"></i> Bắt đầu học ngay hôm nay
-          </button>
-          <button class="btn-secondary about-cta-btn" onclick="navigateTo('explore')">
-            <i class="fa-solid fa-compass"></i> Xem bài học mẫu
-          </button>
+      <!-- 5. Bottom CTA Strip -->
+      <section class="landing-cta-strip">
+        <div>
+          <h2>Bắt đầu buổi học hôm nay</h2>
+          <p>Chọn một bài đọc sẵn có theo cấp độ của bạn hoặc tự dán đoạn văn tiếng Anh để tạo bài mới.</p>
         </div>
-      </div>
-    </section>
+        <div class="row-wrap">
+          <button class="btn-primary" onclick="navigateTo('learn')">Vào trang học bài <i class="fa-solid fa-arrow-right"></i></button>
+          <button class="btn-secondary" onclick="navigateTo('explore')">Xem bài cộng đồng</button>
+        </div>
+      </section>
 
+    </div>
   </main>
 
-
-  <!-- ================= VIEW 2: LOGIN & REGISTER VIEW ================= -->
+  <!-- ================= VIEW 2: INLINE LOGIN & REGISTER ================= -->
   <main id="view-login" class="app-view">
-    <div class="auth-panel-container">
-      <div class="blob blob1"></div>
-      <div class="blob blob2"></div>
-
-      <div class="card" style="position: relative; z-index: 1;">
-        <div class="view-tabs" style="margin-bottom: 20px;">
+    <div class="auth-panel-side">
+      <div class="auth-card">
+        <div class="view-tabs form-group">
           <button id="authTabLogin" class="view-tab active" onclick="switchAuthTab('login')">Đăng nhập</button>
           <button id="authTabRegister" class="view-tab" onclick="switchAuthTab('register')">Đăng ký</button>
         </div>
 
-        <!-- Login Form -->
         <form id="loginForm" onsubmit="handleLoginSubmit(event)">
           <div class="form-group">
             <label class="form-label" for="loginEmail">Email</label>
@@ -393,14 +365,11 @@
             <label class="form-label" for="loginPassword">Mật khẩu</label>
             <input type="password" id="loginPassword" class="form-input" autocomplete="current-password" required placeholder="••••••••">
           </div>
-          <div style="text-align: right; margin-bottom: 14px;">
-            <a style="font-size: 0.85rem; color: var(--primary); cursor: pointer;" onclick="handleForgotPassword()">Quên mật khẩu?</a>
-          </div>
-          <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 14px;">Đăng nhập</button>
+          <a class="forgot-link" onclick="handleForgotPassword()">Quên mật khẩu?</a>
+          <button type="submit" class="btn-primary btn-block">Đăng nhập</button>
         </form>
 
-        <!-- Register Form -->
-        <form id="registerForm" style="display: none;" onsubmit="handleRegisterSubmit(event)">
+        <form id="registerForm" onsubmit="handleRegisterSubmit(event)">
           <div class="form-group">
             <label class="form-label" for="regName">Họ và tên</label>
             <input type="text" id="regName" class="form-input" autocomplete="name" required placeholder="Nguyễn Văn A">
@@ -413,217 +382,197 @@
             <label class="form-label" for="regPassword">Mật khẩu</label>
             <input type="password" id="regPassword" class="form-input" autocomplete="new-password" required placeholder="Tối thiểu 6 ký tự">
           </div>
-          <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 14px;">Tạo tài khoản</button>
+          <button type="submit" class="btn-primary btn-block">Tạo tài khoản</button>
         </form>
 
         <div class="divider">hoặc</div>
 
         <button class="btn-google" onclick="handleGoogleSignIn()">
-          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.8 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.4 0-13.8 4.1-17.1 10.1z"/><path fill="#4CAF50" d="M24 45c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.6C29.5 35.9 26.9 37 24 37c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.9 40.5 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.9-2.9 5.3-5.4 6.9l6.6 5.6C39.9 38.1 43 32.6 43 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.8 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.4 0-13.8 4.1-17.1 10.1z"/><path fill="#4CAF50" d="M24 45c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.6C29.5 35.9 26.9 37 24 37c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.9 40.5 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.9-2.9 5.3-5.4 6.9l6.6 5.6C39.9 38.1 43 32.6 43 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
           Đăng nhập với Google
         </button>
       </div>
     </div>
   </main>
 
-  <!-- ================= VIEW 3: LEARN & PRACTICE VIEW ================= -->
+  <!-- ================= VIEW 3: LEARN & PRACTICE WORKSPACE ================= -->
   <main id="view-learn" class="app-view active">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <div class="learn-toolbar">
       <nav class="nav-tabs" aria-label="Chế độ học">
-        <button id="tabIelts" class="tab-btn active" onclick="switchMode('ielts')">
-          <i class="fa-solid fa-award"></i> IELTS Academic
-        </button>
-        <button id="tabTieuhoc" class="tab-btn" onclick="switchMode('tieuhoc')">
-          <i class="fa-solid fa-child-reaching"></i> Ôn thi Tiểu học
-        </button>
+        <button id="tabIelts" class="tab-btn active" onclick="switchMode('ielts')">IELTS Academic (A1–C2)</button>
+        <button id="tabTieuhoc" class="tab-btn" onclick="switchMode('tieuhoc')">Tiểu học (Lớp 1–5)</button>
       </nav>
-      
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <button class="btn-primary" style="padding: 8px 16px; font-size: 0.88rem; background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="startQuickStudySession()">
-          <i class="fa-solid fa-bolt"></i> ⚡ Học nhanh 5 phút
-        </button>
+
+      <div class="learn-toolbar-right">
         <span id="currentModeBadge" class="mode-badge ielts">IELTS Academic</span>
+        <button class="btn-secondary btn-sm" onclick="startQuickStudySession()">
+          <i class="fa-solid fa-bolt"></i> Ôn nhanh 5 câu
+        </button>
       </div>
     </div>
 
-    <!-- Section 10.5 & 10.6: Grade & Level Selector + 4-Skill Cards -->
-    <div class="level-selector-section card" style="margin-bottom: 24px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-        <h3 id="levelSelectorTitle" style="font-size: 1.12rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-graduation-cap" style="color: var(--blue);"></i>
-          <span id="levelSelectorHeadingText">Chọn Cấp Độ Mục Tiêu (CEFR / IELTS)</span>
-        </h3>
-        <span id="selectedLevelDesc" class="mode-badge ielts" style="font-size: 0.8rem;">Đang chọn: Band B1 (IELTS 4.0 - 5.0)</span>
+    <!-- Level & 4-Skill Filter Panel -->
+    <section class="level-selector-section card">
+      <div class="selector-head">
+        <h2 id="levelSelectorTitle" class="selector-title">
+          <span id="levelSelectorHeadingText">Chọn cấp độ mục tiêu (CEFR / IELTS)</span>
+        </h2>
+        <span id="selectedLevelDesc" class="mode-badge ielts">Đang chọn: B1 (IELTS 4.0 – 5.0)</span>
       </div>
 
-      <!-- Level Cards Grid -->
-      <div id="levelCardsContainer" class="level-cards-grid">
-        <!-- Rendered dynamically based on mode -->
-      </div>
+      <div id="levelCardsContainer" class="level-cards-grid"></div>
 
-      <!-- 4-Skill Cards -->
-      <div style="margin-top: 18px;">
-        <h4 style="font-size: 0.92rem; font-weight: 700; color: var(--text-2); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-          <i class="fa-solid fa-layer-group" style="color: var(--blue);"></i> 4 Kỹ Năng Trọng Tâm:
-        </h4>
+      <div class="skills-bar-wrap">
+        <div class="skills-bar-label">Lọc theo kỹ năng</div>
         <div class="skill-cards-grid">
           <div class="skill-card active" id="skillCardReading" onclick="selectSkill('reading')">
-            <div class="skill-icon-wrap" style="background: rgba(37,99,235,0.12); color: #2563eb;">
-              <i class="fa-solid fa-book-open"></i>
-            </div>
             <div class="skill-card-info">
               <h4>Reading</h4>
-              <p>Đọc hiểu & Từ vựng</p>
-              <span class="skill-badge ready">● Sẵn sàng học</span>
+              <p>Đọc hiểu &amp; từ vựng</p>
             </div>
+            <span class="skill-badge ready">Sẵn sàng</span>
           </div>
 
           <div class="skill-card" id="skillCardListening" onclick="selectSkill('listening')">
-            <div class="skill-icon-wrap" style="background: rgba(16,185,129,0.12); color: #10b981;">
-              <i class="fa-solid fa-headphones"></i>
-            </div>
             <div class="skill-card-info">
               <h4>Listening</h4>
-              <p>Luyện nghe & Hội thoại</p>
-              <span class="skill-badge ready">● Sẵn sàng học</span>
+              <p>Nghe hiểu &amp; hội thoại</p>
             </div>
+            <span class="skill-badge ready">Sẵn sàng</span>
           </div>
 
           <div class="skill-card" id="skillCardWriting" onclick="selectSkill('writing')">
-            <div class="skill-icon-wrap" style="background: rgba(245,158,11,0.12); color: #f59e0b;">
-              <i class="fa-solid fa-pen-nib"></i>
-            </div>
             <div class="skill-card-info">
               <h4>Writing</h4>
-              <p>Luyện viết học thuật</p>
-              <span class="skill-badge wip">⏳ Đang phát triển</span>
+              <p>Viết học thuật</p>
             </div>
+            <span class="skill-badge wip">Đang mở rộng</span>
           </div>
 
           <div class="skill-card" id="skillCardSpeaking" onclick="selectSkill('speaking')">
-            <div class="skill-icon-wrap" style="background: rgba(139,92,246,0.12); color: #8b5cf6;">
-              <i class="fa-solid fa-microphone"></i>
-            </div>
             <div class="skill-card-info">
               <h4>Speaking</h4>
-              <p>Phát âm & Nói tương tác</p>
-              <span class="skill-badge wip">⏳ Đang phát triển</span>
+              <p>Phát âm &amp; phản xạ</p>
             </div>
+            <span class="skill-badge wip">Đang mở rộng</span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
+    <!-- Main 2-Column Workspace: Lesson Library (Left) + Lesson Composer (Right) -->
     <div class="learn-grid">
-      <!-- Lesson Creator Form -->
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">
-            <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--primary);"></i>
-            Tạo bài học từ tài liệu
-          </h2>
+          <div>
+            <h2 class="card-title">Danh sách bài học</h2>
+            <p class="card-subtitle">Bấm vào một bài để đọc tóm tắt, học từ vựng, lật thẻ SRS và làm quiz</p>
+          </div>
+          <span id="lessonsCountBadge" class="mode-badge ielts">0 bài học</span>
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="searchInput" class="form-input" placeholder="Tìm tên bài học, chủ đề hoặc từ khóa..." oninput="renderLessonsList()">
+        </div>
+
+        <div id="lessonsList" class="lessons-list"></div>
+      </section>
+
+      <section class="card composer-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tạo bài học từ văn bản</h2>
+            <p class="card-subtitle">Dán đoạn tiếng Anh để tách từ mới, tóm tắt và tạo câu hỏi tự động</p>
+          </div>
         </div>
 
         <form id="lessonForm" onsubmit="handleCreateLesson(event)">
           <div class="form-group">
-            <label class="form-label" for="userNameInput"><i class="fa-regular fa-user"></i> Tên tác giả</label>
-            <input type="text" id="userNameInput" class="form-input" placeholder="Tên bạn...">
+            <label class="form-label" for="userNameInput">Tên người tạo</label>
+            <input type="text" id="userNameInput" class="form-input" placeholder="Tên của bạn...">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="lessonTitleInput"><i class="fa-regular fa-bookmark"></i> Tên bài học (Tùy chọn)</label>
-            <input type="text" id="lessonTitleInput" class="form-input" placeholder="Ví dụ: Reading Passages & Science...">
+            <label class="form-label" for="lessonTitleInput">Tiêu đề bài học (tùy chọn)</label>
+            <input type="text" id="lessonTitleInput" class="form-input" placeholder="Ví dụ: Urban Transport &amp; Environment">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="lessonTagInput"><i class="fa-solid fa-tag"></i> Chủ đề (Tag)</label>
+            <label class="form-label" for="lessonTagInput">Chủ đề</label>
             <select id="lessonTagInput" class="form-select">
               <option value="Chung">Chung / Đa dạng</option>
-              <option value="Môi trường">Môi trường & Khoa học</option>
-              <option value="Gia đình">Gia đình & Cuộc sống</option>
-              <option value="Công nghệ">Công nghệ & Tương lai</option>
-              <option value="Giáo dục">Giáo dục & Học tập</option>
+              <option value="Môi trường">Môi trường &amp; Khoa học</option>
+              <option value="Gia đình">Gia đình &amp; Cuộc sống</option>
+              <option value="Công nghệ">Công nghệ &amp; Tương lai</option>
+              <option value="Giáo dục">Giáo dục &amp; Học tập</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="englishContentInput"><i class="fa-regular fa-file-lines"></i> Nội dung tiếng Anh *</label>
-            <textarea id="englishContentInput" class="form-textarea" required placeholder="Dán bài đọc tiếng Anh vào đây (AI sẽ tóm tắt, giải nghĩa từ vựng và tạo câu hỏi quiz)..."></textarea>
+            <label class="form-label" for="englishContentInput">Đoạn văn tiếng Anh *</label>
+            <textarea id="englishContentInput" class="form-textarea" required placeholder="Dán bài đọc tiếng Anh vào đây..."></textarea>
           </div>
 
-          <button type="submit" id="generateBtn" class="btn-primary" style="width: 100%;">
-            <span id="btnText"><i class="fa-solid fa-wand-magic-sparkles"></i> Tóm tắt & Tạo bài học</span>
-            <div id="btnSpinner" class="spinner" style="display: none;"></div>
+          <button type="submit" id="generateBtn" class="btn-primary btn-block">
+            <span id="btnText">Phân tích &amp; tạo bài học</span>
+            <div id="btnSpinner" class="spinner"></div>
           </button>
         </form>
       </section>
-
-      <!-- Saved Lessons List -->
-      <section class="card">
-        <div class="card-header">
-          <h2 class="card-title">
-            <i class="fa-solid fa-book-open" style="color: var(--primary);"></i>
-            Bài học đã tạo
-          </h2>
-          <span id="lessonsCountBadge" class="mode-badge ielts">0 bài học</span>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 14px;">
-          <input type="text" id="searchInput" class="form-input" placeholder="🔍 Tìm kiếm bài học hoặc từ khoá..." oninput="renderLessonsList()">
-        </div>
-
-        <div id="lessonsList" class="lessons-list">
-          <!-- Dynamically Rendered Lessons -->
-        </div>
-      </section>
     </div>
   </main>
 
-  <!-- ================= VIEW 4: EXPLORE & COMMUNITY ================= -->
+  <!-- ================= VIEW 4: EXPLORE COMMUNITY LIBRARY ================= -->
   <main id="view-explore" class="app-view">
-    <div class="card" style="margin-bottom: 24px;">
-      <h2 class="card-title" style="margin-bottom: 16px;"><i class="fa-solid fa-compass" style="color: var(--primary);"></i> Khám phá Thư viện Cộng đồng</h2>
-      <div class="row" style="gap: 10px; flex-wrap: wrap;">
-        <button class="btn-secondary" onclick="filterExploreTag('All')">Tất cả</button>
-        <button class="btn-secondary" onclick="filterExploreTag('Môi trường')">🌱 Môi trường</button>
-        <button class="btn-secondary" onclick="filterExploreTag('Gia đình')">🏡 Gia đình</button>
-        <button class="btn-secondary" onclick="filterExploreTag('Công nghệ')">💻 Công nghệ</button>
-        <button class="btn-secondary" onclick="filterExploreTag('Giáo dục')">🎓 Giáo dục</button>
+    <div class="card form-group">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Thư viện bài học cộng đồng</h2>
+          <p class="card-subtitle">Tổng hợp tất cả bài học IELTS và Tiểu học theo từng chủ đề</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-chip" onclick="filterExploreTag('All')">Tất cả</button>
+        <button class="filter-chip" onclick="filterExploreTag('Môi trường')">Môi trường</button>
+        <button class="filter-chip" onclick="filterExploreTag('Gia đình')">Gia đình</button>
+        <button class="filter-chip" onclick="filterExploreTag('Công nghệ')">Công nghệ</button>
+        <button class="filter-chip" onclick="filterExploreTag('Giáo dục')">Giáo dục</button>
       </div>
     </div>
 
-    <div id="exploreGrid" class="learn-grid">
-      <!-- Popular Community Lessons -->
-    </div>
+    <div id="exploreGrid" class="explore-grid"></div>
   </main>
 
-  <!-- ================= VIEW 5: LEADERBOARD & RANKINGS ================= -->
+  <!-- ================= VIEW 5: LEADERBOARD ================= -->
   <main id="view-leaderboard" class="app-view">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title"><i class="fa-solid fa-trophy" style="color: #f59e0b;"></i> Bảng Xếp Hạng Học Viên Tích Cực</h2>
-        <span class="mode-badge ielts">Tuần này</span>
+        <div>
+          <h2 class="card-title">Bảng xếp hạng học tập</h2>
+          <p class="card-subtitle">Ghi nhận điểm XP, số ngày chuyên cần và thời gian học thực tế</p>
+        </div>
+        <span class="mode-badge ielts">Đồng bộ trực tiếp</span>
       </div>
 
       <div class="podium-container">
+        <div class="podium-step podium-1">
+          <div class="podium-avatar">#1</div>
+          <div class="podium-pillar">
+            <span id="podium1Name" class="podium-name">Chờ cập nhật</span>
+            <span id="podium1Xp" class="podium-xp">0 XP</span>
+          </div>
+        </div>
+
         <div class="podium-step podium-2">
-          <div class="podium-avatar">🥈</div>
+          <div class="podium-avatar">#2</div>
           <div class="podium-pillar">
             <span id="podium2Name" class="podium-name">Chờ cập nhật</span>
             <span id="podium2Xp" class="podium-xp">0 XP</span>
           </div>
         </div>
 
-        <div class="podium-step podium-1">
-          <div class="podium-avatar" style="border-color: #f59e0b;">👑</div>
-          <div class="podium-pillar">
-            <span id="podium1Name" class="podium-name">Chờ Quán quân</span>
-            <span id="podium1Xp" class="podium-xp">0 XP</span>
-          </div>
-        </div>
-
         <div class="podium-step podium-3">
-          <div class="podium-avatar">🥉</div>
+          <div class="podium-avatar">#3</div>
           <div class="podium-pillar">
             <span id="podium3Name" class="podium-name">Chờ cập nhật</span>
             <span id="podium3Xp" class="podium-xp">0 XP</span>
@@ -635,18 +584,16 @@
         <table class="leaderboard-table">
           <thead>
             <tr>
-              <th style="width: 80px; text-align: center;">Hạng</th>
-              <th style="min-width: 220px; text-align: left;">Học viên</th>
-              <th style="width: 150px; text-align: center;">Thời gian học</th>
-              <th style="width: 130px; text-align: center;">Điểm danh</th>
-              <th style="width: 110px; text-align: center;">Bài đã học</th>
-              <th style="width: 130px; text-align: center;">Điểm XP</th>
-              <th style="width: 120px; text-align: center;">Huy hiệu</th>
+              <th class="col-center">Hạng</th>
+              <th class="col-left">Học viên</th>
+              <th class="col-center">Thời gian học</th>
+              <th class="col-center">Điểm danh</th>
+              <th class="col-center">Bài đã học</th>
+              <th class="col-center">Điểm XP</th>
+              <th class="col-center">Huy hiệu</th>
             </tr>
           </thead>
-          <tbody id="leaderboardTbody">
-            <!-- Dynamically filled -->
-          </tbody>
+          <tbody id="leaderboardTbody"></tbody>
         </table>
       </div>
     </div>
@@ -656,61 +603,62 @@
   <main id="view-mylessons" class="app-view">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title"><i class="fa-solid fa-bookmark" style="color: var(--primary);"></i> Bài học của tôi & Đã lưu</h2>
+        <div>
+          <h2 class="card-title">Bài học của tôi &amp; Đã lưu</h2>
+          <p class="card-subtitle">Quản lý các bài bạn đã tự tạo và danh sách đánh dấu ôn lại</p>
+        </div>
       </div>
 
-      <div class="view-tabs" style="margin-bottom: 20px;">
-        <button id="myTabCreated" class="view-tab active" onclick="switchMyLessonsTab('created')">Bài học tôi đã tạo</button>
-        <button id="myTabSaved" class="view-tab" onclick="switchMyLessonsTab('saved')">Bài học yêu thích (Bookmark)</button>
+      <div class="view-tabs form-group">
+        <button id="myTabCreated" class="view-tab active" onclick="switchMyLessonsTab('created')">Bài tôi đã tạo</button>
+        <button id="myTabSaved" class="view-tab" onclick="switchMyLessonsTab('saved')">Bài đã lưu (Bookmark)</button>
       </div>
 
-      <div id="myLessonsGrid" class="lessons-list">
-        <!-- Rendered list -->
-      </div>
+      <div id="myLessonsGrid" class="lessons-list"></div>
     </div>
   </main>
 
-  <!-- ================= VIEW 7: USER PROFILE & BADGES ================= -->
+  <!-- ================= VIEW 7: PROFILE & BADGES ================= -->
   <main id="view-profile" class="app-view">
-    <div class="learn-grid">
+    <div class="profile-grid">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title"><i class="fa-regular fa-id-card"></i> Thông tin cá nhân</h2>
+          <h2 class="card-title">Thông tin tài khoản</h2>
         </div>
+
         <form onsubmit="handleUpdateProfile(event)">
-          <!-- Account Security Status Card -->
-          <div class="account-security-card" style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; background: var(--surface-2); border-radius: 12px; margin-bottom: 18px; border: 1px solid var(--border);">
-            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(16,185,129,0.12); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
-              <i class="fa-solid fa-shield-check"></i>
+          <div class="account-security-card">
+            <div class="security-icon-box">
+              <i class="fa-solid fa-shield-halved"></i>
             </div>
             <div>
-              <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-1);">Bảo mật tài khoản: <span style="color: #10b981;">Đã kích hoạt</span></div>
-              <div id="profileSecurityInfo" style="font-size: 0.78rem; color: var(--text-3);">Xác thực an toàn qua Firebase Auth</div>
+              <div class="security-title">Bảo mật tài khoản: <span class="security-status-ok">Đang hoạt động</span></div>
+              <div id="profileSecurityInfo" class="security-sub">Xác thực qua Firebase Authentication</div>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Họ và tên</label>
+            <label class="form-label" for="profileNameInput">Họ và tên</label>
             <input type="text" id="profileNameInput" class="form-input" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Email</label>
+            <label class="form-label" for="profileEmailInput">Email</label>
             <input type="email" id="profileEmailInput" class="form-input" disabled>
           </div>
           <div class="form-group">
-            <label class="form-label">Mật khẩu mới (Bỏ trống nếu không đổi)</label>
+            <label class="form-label" for="profilePassInput">Mật khẩu mới (để trống nếu không đổi)</label>
             <input type="password" id="profilePassInput" class="form-input" placeholder="••••••••" oninput="handleProfilePassInput()">
-            <div class="password-strength-wrap" id="profileStrengthWrap" style="display: none; margin-top: 6px;">
-              <div style="height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 4px;">
-                <div id="profilePassStrengthBar" style="height: 100%; width: 0%; transition: all 0.25s ease; border-radius: 999px;"></div>
+            <div class="password-strength-wrap" id="profileStrengthWrap">
+              <div class="password-meter-track">
+                <div id="profilePassStrengthBar" class="password-meter-bar"></div>
               </div>
-              <div id="profilePassStrengthText" style="font-size: 0.76rem; font-weight: 600; color: var(--text-3);">Độ mạnh mật khẩu</div>
+              <div id="profilePassStrengthText" class="password-meter-label">Độ mạnh mật khẩu</div>
             </div>
           </div>
-          <div class="form-group" id="profileConfirmPassGroup" style="display: none;">
-            <label class="form-label">Xác nhận mật khẩu mới</label>
+          <div class="form-group" id="profileConfirmPassGroup">
+            <label class="form-label" for="profileConfirmPassInput">Xác nhận mật khẩu mới</label>
             <input type="password" id="profileConfirmPassInput" class="form-input" placeholder="••••••••">
-            <div id="profilePassErr" style="color: var(--danger); font-size: 0.8rem; margin-top: 4px; font-weight: 600;"></div>
+            <div id="profilePassErr" class="field-error"></div>
           </div>
           <button type="submit" class="btn-primary">Lưu thay đổi</button>
         </form>
@@ -718,254 +666,221 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title"><i class="fa-solid fa-award" style="color: #8b5cf6;"></i> Bộ sưu tập Huy hiệu</h2>
+          <div>
+            <h2 class="card-title">Huy hiệu đạt được</h2>
+            <p class="card-subtitle">Các cột mốc tự động mở khi bạn duy trì việc học</p>
+          </div>
         </div>
-        <div id="badgesGrid" class="badges-grid">
-          <!-- Rendered badges -->
-        </div>
+        <div id="badgesGrid" class="badges-grid"></div>
       </div>
     </div>
   </main>
 
-  <!-- ================= VIEW 8: WEB OWNER ADMIN GATEWAY ================= -->
+  <!-- ================= VIEW 8: ADMIN GATEWAY ================= -->
   <main id="view-admin" class="app-view">
-    <div class="card glass-panel" style="max-width: 480px; margin: 40px auto; padding: 36px 24px; text-align: center;">
-      <div style="font-size: 3rem; color: var(--danger); margin-bottom: 16px;">
-        <i class="fa-solid fa-user-shield"></i>
+    <div class="auth-panel-side">
+      <div class="auth-card onboarding-card">
+        <div class="onboarding-icon">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h2 class="card-title">Bảng quản trị hệ thống</h2>
+        <p class="card-subtitle form-group">Khu vực quản lý thành viên, bài học và cấu hình hệ thống dành riêng cho tài khoản Admin.</p>
+        <a href="admin.html" class="btn-primary">
+          Mở trang quản trị <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
       </div>
-      <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 10px;">Bảng Quản Trị Hệ Thống</h2>
-      <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">
-        Bảng Quản Trị được cách ly hoàn toàn trên cổng bảo mật riêng và yêu cầu tài khoản Admin có quyền hạn được cấp qua Firebase.
-      </p>
-      <a href="admin.html" class="btn-primary" style="display: inline-flex; text-decoration: none; padding: 12px 28px;">
-        <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở Trang Quản Trị
-      </a>
     </div>
   </main>
 
-  <!-- ================= MODAL: STUDY & QUIZ & FLASHCARDS ================= -->
+  <!-- ================= MODAL: LESSON READER, VOCAB, SRS & QUIZ ================= -->
   <div id="lessonModal" class="modal-overlay" onclick="handleModalOverlayClick(event)">
-    <div class="modal-dialog glass-panel">
+    <div class="modal-dialog">
       <div class="modal-header">
         <div>
           <h2 id="modalTitle" class="card-title">Chi tiết bài học</h2>
           <div class="lesson-card-meta" id="modalMeta"></div>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <button class="btn-subtle share-lesson-btn" onclick="shareCurrentLesson()" title="Sao chép liên kết bài học để chia sẻ" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(37,99,235,0.08); color: var(--blue); border: 1px solid rgba(37,99,235,0.2); font-size: 0.82rem; font-weight: 600; cursor: pointer;">
-            <i class="fa-solid fa-share-nodes"></i> <span class="hide-mobile">Chia sẻ</span>
+        <div class="modal-header-actions">
+          <button class="share-lesson-btn" onclick="shareCurrentLesson()" title="Sao chép liên kết bài học">
+            <i class="fa-solid fa-link"></i> <span class="hide-mobile">Chia sẻ</span>
           </button>
-          <button class="report-btn" onclick="handleReportLesson()" title="Báo cáo bài học có nội dung không chính xác">
-            <i class="fa-regular fa-flag"></i> Báo cáo
+          <button class="report-btn" onclick="handleReportLesson()" title="Báo lỗi nội dung bài học">
+            <span class="hide-mobile">Báo lỗi</span>
           </button>
-          <button class="modal-close-btn" onclick="closeLessonModal()">
+          <button class="modal-close-btn" onclick="closeLessonModal()" aria-label="Đóng">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
 
-      <!-- Pinned Lesson Navigation Tabs Bar (Always visible, never scrolled away) -->
       <div class="modal-nav-bar">
         <div class="view-tabs">
-          <button id="viewTabSummary" class="view-tab active" onclick="switchViewTab('summary')">
-            <i class="fa-solid fa-align-left"></i> Tóm tắt
-          </button>
-          <button id="viewTabVocab" class="view-tab" onclick="switchViewTab('vocab')">
-            <i class="fa-solid fa-font"></i> Từ vựng (<span id="modalVocabCount">0</span>)
-          </button>
-          <button id="viewTabFlashcard" class="view-tab" onclick="switchViewTab('flashcard')">
-            <i class="fa-solid fa-layer-group"></i> Flashcards 3D (SRS)
-          </button>
-          <button id="viewTabQuiz" class="view-tab" onclick="switchViewTab('quiz')">
-            <i class="fa-solid fa-circle-question"></i> Ôn tập Quiz (<span id="modalQuizCount">0</span>)
-          </button>
+          <button id="viewTabSummary" class="view-tab active" onclick="switchViewTab('summary')">Tóm tắt &amp; Bài đọc</button>
+          <button id="viewTabVocab" class="view-tab" onclick="switchViewTab('vocab')">Từ vựng (<span id="modalVocabCount">0</span>)</button>
+          <button id="viewTabFlashcard" class="view-tab" onclick="switchViewTab('flashcard')">Flashcards SRS</button>
+          <button id="viewTabQuiz" class="view-tab" onclick="switchViewTab('quiz')">Trắc nghiệm (<span id="modalQuizCount">0</span>)</button>
         </div>
       </div>
 
       <div class="modal-body">
         <div id="summarySection">
-          <h3 style="font-size: 1.05rem; margin-bottom: 12px; color: var(--primary);">
-            <i class="fa-solid fa-lightbulb"></i> Tóm tắt tiếng Việt:
-          </h3>
+          <h3 class="reader-heading">Tóm tắt tiếng Việt</h3>
           <div id="modalSummary" class="summary-box"></div>
-          
-          <h3 style="font-size: 1.05rem; margin-top: 20px; margin-bottom: 12px; color: var(--text-secondary);">
-            <i class="fa-solid fa-file-text"></i> Đoạn văn gốc (Tiếng Anh):
-          </h3>
-          <div id="modalOriginalContent" style="background: var(--bg-color); padding: 14px; border-radius: var(--radius-md); font-size: 0.9rem; color: var(--text-secondary); max-height: 180px; overflow-y: auto; border: 1px solid var(--card-border);"></div>
+
+          <h3 class="reader-heading reader-heading--spaced">Đoạn văn gốc (Tiếng Anh)</h3>
+          <div id="modalOriginalContent" class="passage-box"></div>
         </div>
 
-        <div id="vocabSection" style="display: none;">
-          <div class="vocab-section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-            <span style="font-size: 0.9rem; color: var(--text-2); font-weight: 600;">
-              <i class="fa-solid fa-list-check" style="color: var(--blue);"></i> Danh sách từ vựng trọng tâm trong bài
-            </span>
-            <button class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;" onclick="switchViewTab('flashcard')">
-              <i class="fa-solid fa-layer-group" style="color: var(--blue);"></i> Luyện qua Flashcards 3D ➔
+        <div id="vocabSection">
+          <div class="vocab-section-header">
+            <span class="srs-label">Danh sách từ vựng trọng tâm trong bài</span>
+            <button class="btn-secondary btn-sm" onclick="switchViewTab('flashcard')">
+              Luyện qua Flashcards SRS <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
           <div id="modalVocabGrid" class="vocab-grid"></div>
         </div>
 
-        <div id="flashcardSection" style="display: none;">
-          <!-- Spaced Repetition (SRS) Status -->
+        <div id="flashcardSection">
           <div class="srs-status-bar">
-            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);">
-              <i class="fa-solid fa-clock-rotate-left"></i> Trạng thái ghi nhớ:
-            </div>
-            <span id="fcSrsBadge" class="srs-badge srs-bucket-new">🐣 Mới học</span>
+            <span class="srs-label">Mức độ ghi nhớ hiện tại</span>
+            <span id="fcSrsBadge" class="srs-badge srs-bucket-new">Mới học</span>
           </div>
 
           <div class="flashcard-container">
             <div id="flashcard" class="flashcard" onclick="flipFlashcard()">
               <div class="flashcard-front">
                 <span id="fcWord" class="flashcard-word">Word</span>
-                <span style="font-size: 0.85rem; color: var(--text-muted);">(Chạm để lật mặt sau)</span>
+                <span class="flashcard-hint">Chạm vào thẻ để lật xem nghĩa tiếng Việt</span>
               </div>
               <div class="flashcard-back">
                 <span id="fcMeaning" class="flashcard-meaning">Nghĩa tiếng Việt</span>
               </div>
             </div>
           </div>
+
           <div class="flashcard-controls">
-            <button class="btn-secondary" onclick="prevFlashcard()"><i class="fa-solid fa-arrow-left"></i> Trước</button>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <button class="audio-btn" onclick="speakCurrentFlashcard()" title="Nghe máy đọc phát âm mẫu"><i class="fa-solid fa-volume-high"></i></button>
-              <span id="fcIndex" style="font-weight: 700;">1 / 5</span>
-              <button class="voice-practice-btn" onclick="practiceCurrentFlashcardSpeaking()" title="Luyện nói & chấm điểm từ này"><i class="fa-solid fa-microphone"></i></button>
+            <button class="btn-secondary btn-sm" onclick="prevFlashcard()"><i class="fa-solid fa-arrow-left"></i> Trước</button>
+            <div class="row">
+              <button class="audio-btn" onclick="speakCurrentFlashcard()" title="Nghe phát âm mẫu"><i class="fa-solid fa-volume-high"></i></button>
+              <span id="fcIndex" class="fc-counter">1 / 5</span>
+              <button class="voice-practice-btn" onclick="practiceCurrentFlashcardSpeaking()" title="Luyện đọc từ này"><i class="fa-solid fa-microphone"></i></button>
             </div>
-            <button class="btn-primary" onclick="nextFlashcard()">Tiếp theo <i class="fa-solid fa-arrow-right"></i></button>
+            <button class="btn-primary btn-sm" onclick="nextFlashcard()">Tiếp <i class="fa-solid fa-arrow-right"></i></button>
           </div>
 
-          <!-- Spaced Repetition Bucket Buttons -->
           <div class="srs-controls">
-            <button class="srs-btn" onclick="setWordSrs('new')">🔄 Cần ôn lại</button>
-            <button class="srs-btn" onclick="setWordSrs('learning')">⚡ Đang nhớ</button>
-            <button class="srs-btn" onclick="setWordSrs('mastered')">✅ Đã thuộc</button>
+            <button class="srs-btn" onclick="setWordSrs('new')">Cần ôn lại</button>
+            <button class="srs-btn" onclick="setWordSrs('learning')">Đang nhớ</button>
+            <button class="srs-btn" onclick="setWordSrs('mastered')">Đã thuộc</button>
           </div>
         </div>
 
-        <div id="quizSection" style="display: none;">
+        <div id="quizSection">
           <div id="modalQuizContainer" class="quiz-container"></div>
         </div>
 
         <div class="comments-section">
-          <h4 style="font-size: 1rem; margin-bottom: 12px;"><i class="fa-solid fa-comments"></i> Bình luận & Thảo luận</h4>
+          <h4 class="comments-heading">Thảo luận về bài học</h4>
           <div class="comment-input-box">
-            <input type="text" id="commentInput" class="form-input" placeholder="Viết bình luận của bạn...">
-            <button class="btn-primary" onclick="handleAddComment()"><i class="fa-solid fa-paper-plane"></i> Gửi</button>
+            <input type="text" id="commentInput" class="form-input" placeholder="Nhập câu hỏi hoặc ghi chú của bạn...">
+            <button class="btn-primary" onclick="handleAddComment()">Gửi</button>
           </div>
-          <div id="commentsList" class="comments-list">
-            <!-- Dynamic comments -->
-          </div>
+          <div id="commentsList" class="comments-list"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Floating Multi-Action Assistant & Contact Menu (Section 10.10) -->
+  <!-- Floating Quick Help & AI Assistant Trigger -->
   <div class="fab-container">
     <div id="fabMenu" class="fab-menu">
       <button class="fab-item-btn" onclick="openAssistantChat()">
-        <span style="font-size: 1.15rem;">🤖</span>
-        <span>Hỏi trợ lý AI (Gemini)</span>
+        <i class="fa-solid fa-message"></i>
+        <span>Hỏi trợ lý học tập AI</span>
       </button>
       <button class="fab-item-btn" onclick="openFeedbackModal(); closeFabMenu();">
-        <span style="font-size: 1.15rem;">👨‍💻</span>
-        <span>Liên hệ Admin Nguyễn Viết Kha</span>
+        <i class="fa-solid fa-headset"></i>
+        <span>Nhắn tin cho tác giả</span>
       </button>
     </div>
-    <button class="fab-main-btn" id="fabToggleBtn" onclick="toggleFabMenu()" title="Trợ lý học tập & Hỗ trợ" aria-label="Trợ lý học tập và Hỗ trợ">
+    <button class="fab-main-btn" id="fabToggleBtn" onclick="toggleFabMenu()" title="Trợ lý học tập &amp; Hỗ trợ" aria-label="Trợ lý học tập và Hỗ trợ">
       <i class="fa-solid fa-comments" id="fabMainIcon"></i>
     </button>
   </div>
 
-  <!-- Floating AI Assistant Chat Window -->
+  <!-- Floating AI Assistant Window -->
   <div id="assistantChatWindow" class="chat-window-overlay">
     <div class="chat-header">
       <div class="chat-header-title">
-        <i class="fa-solid fa-robot" style="color: var(--blue);"></i>
-        <span>Trợ Lý Học Tiếng Anh AI</span>
+        <span>Trợ lý học tiếng Anh</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <span class="mode-badge ielts" style="font-size: 0.7rem; font-weight: 700; padding: 2px 8px;">
-          <i class="fa-solid fa-sparkles"></i> AI Online
-        </span>
-        <button class="modal-close-btn" onclick="closeAssistantChat()"><i class="fa-solid fa-xmark"></i></button>
+      <div class="row">
+        <span class="mode-badge ielts">Trực tuyến</span>
+        <button class="modal-close-btn" onclick="closeAssistantChat()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </div>
 
     <div id="assistantChatMessages" class="chat-messages">
       <div class="chat-msg bot">
-        Xin chào! Mình là trợ lý AI của English Kha Master. Bạn có thắc mắc gì về ngữ pháp, từ vựng hay muốn giải nghĩa câu cứ gõ ở dưới nhé! ✨
+        Xin chào! Bạn cần giải thích ngữ pháp, tra nghĩa từ trong ngữ cảnh hay đặt câu ví dụ cứ nhắn ở bên dưới nhé.
       </div>
     </div>
     <form class="chat-input-area" onsubmit="handleSendAssistantMsg(event)">
-      <input type="text" id="assistantChatInput" class="chat-input" placeholder="Hỏi AI bất kỳ điều gì..." autocomplete="off">
-      <button type="submit" class="chat-send-btn" title="Gửi câu hỏi"><i class="fa-solid fa-paper-plane"></i></button>
+      <input type="text" id="assistantChatInput" class="chat-input" placeholder="Nhập câu hỏi tiếng Anh..." autocomplete="off">
+      <button type="submit" class="chat-send-btn" title="Gửi"><i class="fa-solid fa-paper-plane"></i></button>
     </form>
   </div>
 
-  <!-- Interactive 1-on-1 Support & Direct Messaging With Admin -->
+  <!-- Direct Support Messaging Modal -->
   <div id="feedbackModal" class="modal-overlay" onclick="handleFeedbackOverlayClick(event)">
-    <div class="modal-dialog" style="max-width: 520px;">
+    <div class="modal-dialog modal-dialog--md">
       <div class="modal-header">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div class="logo-icon" style="width: 36px; height: 36px; font-size: 15px; border-radius: 10px; background: linear-gradient(135deg, #2563eb, #7c3aed);">
-            <i class="fa-solid fa-headset" style="color: #fff;"></i>
-          </div>
-          <div>
-            <h3 class="card-title" style="margin: 0; font-size: 1rem;">Nhắn Tin Trực Tiếp 1-1 Với Chủ Web</h3>
-            <span style="font-size: 0.76rem; color: var(--primary); font-weight: 700;">
-              <i class="fa-solid fa-circle" style="color: #10b981; font-size: 0.6rem;"></i> Nguyễn Viết Kha (CEO Founder) &middot; Trực tuyến
-            </span>
-          </div>
+        <div>
+          <h3 class="card-title">Nhắn tin hỗ trợ trực tiếp</h3>
+          <span class="card-subtitle">
+            <span id="supportAdminName">Nguyễn Viết Kha</span> (Tác giả dự án) &middot; Phản hồi trực tiếp
+          </span>
         </div>
-        <button class="modal-close-btn" onclick="closeFeedbackModal()"><i class="fa-solid fa-xmark"></i></button>
+        <button class="modal-close-btn" onclick="closeFeedbackModal()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <div class="modal-body" style="padding: 16px 20px;">
-        <!-- Live Chat Thread if previous conversation exists -->
-        <div id="userSupportThreadContainer" style="display: none; margin-bottom: 14px;">
-          <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;">
-            <i class="fa-solid fa-comments"></i> Hội thoại trực tiếp với Admin:
-          </div>
-          <div id="userSupportThreadMessages" style="max-height: 240px; overflow-y: auto; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-            <!-- Dynamic 1-on-1 messages list -->
-          </div>
+      <div class="modal-body">
+        <div id="userSupportThreadContainer" class="form-group">
+          <div class="form-label">Lịch sử trao đổi</div>
+          <div id="userSupportThreadMessages" class="support-thread-box"></div>
         </div>
 
-        <!-- Compose / Send Message Form -->
         <form id="userSupportForm" onsubmit="handleSendFeedback(event)">
-          <div id="userContactFieldWrap" style="margin-bottom: 10px;">
-            <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">Email hoặc SĐT liên hệ của bạn (để Admin dễ nhận diện):</label>
-            <input type="text" id="fbContact" class="form-input" placeholder="Ví dụ: yourname@gmail.com hoặc SĐT" style="font-size: 0.85rem; min-height: 38px;">
+          <div id="userContactFieldWrap" class="form-group">
+            <label class="form-label" for="fbContact">Email hoặc số điện thoại liên hệ</label>
+            <input type="text" id="fbContact" class="form-input" placeholder="Ví dụ: email@domain.com">
           </div>
-          <div style="margin-bottom: 12px;">
-            <label id="fbMessageLabel" style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">Nội dung tin nhắn / câu hỏi hỗ trợ:</label>
-            <textarea id="fbMessage" class="form-textarea" placeholder="Nhập tin nhắn, báo lỗi hoặc thắc mắc bài học cho Admin..." style="min-height: 80px; font-size: 0.88rem; padding: 10px;" required></textarea>
+          <div class="form-group">
+            <label id="fbMessageLabel" class="form-label" for="fbMessage">Nội dung góp ý / câu hỏi hỗ trợ</label>
+            <textarea id="fbMessage" class="form-textarea" placeholder="Nhập tin nhắn, báo lỗi hoặc câu hỏi..." required></textarea>
           </div>
-          <button type="submit" id="fbSubmitBtn" class="btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;">
-            <i class="fa-solid fa-paper-plane"></i> <span id="fbSubmitBtnText">Gửi tin nhắn 1-1 tới Admin</span>
+          <button type="submit" id="fbSubmitBtn" class="btn-primary btn-block">
+            <span id="fbSubmitBtnText">Gửi tin nhắn tới tác giả</span>
           </button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Footer Credit -->
+  <!-- Footer -->
   <footer class="app-footer">
-    <p>Phần mềm được phát triển bởi <strong class="footer-author">Nguyễn Viết Kha</strong> — Sinh viên CNTT, Trường Đại học HUTECH, TP.HCM</p>
+    <p>Dự án cá nhân phát triển bởi <strong class="footer-author">Nguyễn Viết Kha</strong> &middot; Sinh viên CNTT, HUTECH TP.HCM</p>
   </footer>
 
-  <!-- Mobile Liquid Glass Bottom Navigation Bar -->
-  <nav class="bottom-nav" aria-label="Thanh điều hướng di động">
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Điều hướng di động">
     <button id="bnav-landing" class="nav-item" onclick="handleLogoClick()">
       <i class="fa-solid fa-house"></i>
       <span>Trang chủ</span>
     </button>
     <button id="bnav-learn" class="nav-item active" onclick="navigateTo('learn')">
-      <i class="fa-solid fa-book-open-reader"></i>
+      <i class="fa-solid fa-book-open"></i>
       <span>Học bài</span>
     </button>
     <button id="bnav-explore" class="nav-item" onclick="navigateTo('explore')">
@@ -982,299 +897,222 @@
     </button>
   </nav>
 
-  <!-- Welcome & Discovery Hub Modal (Lớp giới thiệu học trực tuyến & thẻ lớp học siêu bắt mắt giữ chân học viên) -->
+  <!-- Track Directory / Quick Launcher Modal -->
   <div id="welcomeHubModal" class="modal-overlay" onclick="handleWelcomeHubOverlayClick(event)">
     <div class="modal-dialog welcome-hub-dialog">
-      <!-- Header Banner -->
       <div class="welcome-hub-header">
         <button class="welcome-hub-close-btn" onclick="closeWelcomeHubModal()" title="Đóng">
           <i class="fa-solid fa-xmark"></i>
         </button>
-        <div class="welcome-hub-badge">
-          <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span>HỌC TIẾNG ANH 4.0 VỚI AI • HIỆU QUẢ VƯỢT TRỘI</span>
-        </div>
-        <h2 id="welcomeHubTitle" class="welcome-hub-title">Chào mừng bạn đến với English Kha Master!</h2>
+        <h2 id="welcomeHubTitle" class="welcome-hub-title">Chọn lộ trình bắt đầu trên English Kha Master</h2>
         <p class="welcome-hub-subtitle">
-          Nền tảng học trực tuyến thông minh, bám sát thực tế với công nghệ AI kèm 1-1 và phương pháp ghi nhớ Spaced Repetition độc quyền.
+          Ôn đọc hiểu, nghe hiểu, từ vựng lặp lại ngắt quãng (SRS) và luyện phát âm theo cấp độ của bạn.
         </p>
-
-        <!-- 3 Feature Highlight Pills -->
-        <div class="welcome-hub-highlights">
-          <div class="welcome-hub-pill">
-            <div class="pill-icon" style="background: rgba(37,99,235,0.15); color: #2563eb;">
-              <i class="fa-solid fa-bolt-lightning"></i>
-            </div>
-            <div>
-              <div class="pill-title">Học Siêu Tốc & Tinh Gọn</div>
-              <div class="pill-desc">Rút ngắn 50% thời gian với lộ trình thực chiến</div>
-            </div>
-          </div>
-
-          <div class="welcome-hub-pill">
-            <div class="pill-icon" style="background: rgba(139,92,246,0.15); color: #8b5cf6;">
-              <i class="fa-solid fa-robot"></i>
-            </div>
-            <div>
-              <div class="pill-title">Gia Sư AI Bản Xứ 24/7</div>
-              <div class="pill-desc">Luyện nói phản xạ & sửa phát âm IPA chuẩn xác</div>
-            </div>
-          </div>
-
-          <div class="welcome-hub-pill">
-            <div class="pill-icon" style="background: rgba(16,185,129,0.15); color: #10b981;">
-              <i class="fa-solid fa-fire"></i>
-            </div>
-            <div>
-              <div class="pill-title">Động Lực Học Mỗi Ngày</div>
-              <div class="pill-desc">Tích lũy Streak, kiếm XP và leo Bảng Xếp Hạng</div>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <!-- Course & Class Showcase Body -->
       <div class="welcome-hub-body">
         <div class="welcome-hub-section-head">
-          <div class="section-title-wrap">
-            <span class="hub-section-badge">KHÁM PHÁ NGAY</span>
-            <h3 class="hub-section-heading"><i class="fa-solid fa-chalkboard-user" style="color: var(--blue);"></i> Các Lớp Học & Chuyên Đề Trực Tuyến Nổi Bật</h3>
-          </div>
-          <span class="hub-active-count"><i class="fa-solid fa-users" style="color: #10b981;"></i> <strong>3,400+</strong> học viên đang online</span>
+          <h3 class="hub-section-heading">Các học phần hiện có</h3>
+          <span class="hub-active-count" id="hubUsersCountText">Đang tải số học viên...</span>
         </div>
 
         <div class="welcome-hub-grid">
-          <!-- Class Card 1: IELTS Fast-Track -->
-          <div class="welcome-course-card card-ielts">
-            <div class="course-ribbon ribbon-red">🔥 HOT NHẤT</div>
-            <div class="course-card-top">
-              <div class="course-icon-wrap icon-ielts">
-                <i class="fa-solid fa-graduation-cap"></i>
+          <div class="welcome-course-card">
+            <div>
+              <h4 class="course-card-title">Lộ trình IELTS (A1 – C2)</h4>
+              <div class="course-tags">
+                <span class="c-tag">CEFR A1–C2</span>
+                <span class="c-tag">Reading</span>
+                <span class="c-tag">Listening</span>
               </div>
-              <div>
-                <h4 class="course-card-title">Luyện Thi IELTS Cấp Tốc (6.5 - 7.5+)</h4>
-                <div class="course-tags">
-                  <span class="c-tag">Academic</span>
-                  <span class="c-tag">General</span>
-                  <span class="c-tag">AI chấm điểm</span>
-                </div>
+              <p class="course-card-desc">
+                Bài đọc học thuật chia theo 6 bậc từ cơ bản đến nâng cao kèm bản tóm tắt, từ vựng và 5 câu trắc nghiệm.
+              </p>
+            </div>
+            <div>
+              <div class="course-card-stats">
+                <span id="hubIeltsLessonCount">Đang tải...</span>
+                <span>6 cấp độ</span>
+                <span>Có sẵn Quiz</span>
               </div>
+              <button class="course-action-btn" onclick="selectCourseFromHub('ielts')">
+                <span>Mở lộ trình IELTS</span> <i class="fa-solid fa-arrow-right"></i>
+              </button>
             </div>
-            <p class="course-card-desc">
-              Bứt phá điểm Reading, Writing & Speaking với kho 1,200+ từ vựng học thuật trọng tâm và phân tích lỗi sai chi tiết.
-            </p>
-            <div class="course-card-stats">
-              <span><i class="fa-solid fa-book-open"></i> 48 bài học</span>
-              <span><i class="fa-solid fa-user-graduate"></i> 980+ bạn học</span>
-              <span class="rating"><i class="fa-solid fa-star"></i> 4.9</span>
-            </div>
-            <button class="course-action-btn btn-ielts" onclick="selectCourseFromHub('ielts')">
-              <span>Vào lớp IELTS ngay</span> <i class="fa-solid fa-arrow-right"></i>
-            </button>
           </div>
 
-          <!-- Class Card 2: AI Voice Speaking & Communication -->
-          <div class="welcome-course-card card-speaking">
-            <div class="course-ribbon ribbon-blue">✨ AI VOICE 1-1</div>
-            <div class="course-card-top">
-              <div class="course-icon-wrap icon-speaking">
-                <i class="fa-solid fa-comments"></i>
+          <div class="welcome-course-card">
+            <div>
+              <h4 class="course-card-title">Tiếng Anh Tiểu học (Lớp 1 – 5)</h4>
+              <div class="course-tags">
+                <span class="c-tag">Lớp 1–5</span>
+                <span class="c-tag">Từ vựng cơ bản</span>
+                <span class="c-tag">Câu đố</span>
               </div>
-              <div>
-                <h4 class="course-card-title">Giao Tiếp Phản Xạ Thực Chiến 30 Ngày</h4>
-                <div class="course-tags">
-                  <span class="c-tag">Hội thoại thực tế</span>
-                  <span class="c-tag">Chuẩn IPA</span>
-                  <span class="c-tag">Phản xạ tức thì</span>
-                </div>
+              <p class="course-card-desc">
+                Bám sát chủ đề sách giáo khoa tiểu học, từ vựng ngắn gọn dễ nhớ kèm phát âm mẫu rõ ràng.
+              </p>
+            </div>
+            <div>
+              <div class="course-card-stats">
+                <span id="hubTieuhocLessonCount">Đang tải...</span>
+                <span>Lớp 1 – Lớp 5</span>
+                <span>Từ vựng &amp; Quiz</span>
               </div>
+              <button class="course-action-btn" onclick="selectCourseFromHub('tieuhoc')">
+                <span>Mở lộ trình Tiểu học</span> <i class="fa-solid fa-arrow-right"></i>
+              </button>
             </div>
-            <p class="course-card-desc">
-              Xóa tan rào cản sợ nói tiếng Anh. Tự do đàm thoại 1-1 với trợ lý AI giọng bản xứ US/UK trong mọi tình huống đời sống & công việc.
-            </p>
-            <div class="course-card-stats">
-              <span><i class="fa-solid fa-microphone"></i> 36 chủ đề</span>
-              <span><i class="fa-solid fa-user-graduate"></i> 1,450+ bạn học</span>
-              <span class="rating"><i class="fa-solid fa-star"></i> 5.0</span>
-            </div>
-            <button class="course-action-btn btn-speaking" onclick="selectCourseFromHub('speaking')">
-              <span>Luyện nói với AI ngay</span> <i class="fa-solid fa-arrow-right"></i>
-            </button>
           </div>
 
-          <!-- Class Card 3: Primary English -->
-          <div class="welcome-course-card card-primary">
-            <div class="course-ribbon ribbon-green">⭐ CHUẨN BỘ GD</div>
-            <div class="course-card-top">
-              <div class="course-icon-wrap icon-primary">
-                <i class="fa-solid fa-shapes"></i>
+          <div class="welcome-course-card">
+            <div>
+              <h4 class="course-card-title">Ôn từ vựng Flashcard SRS</h4>
+              <div class="course-tags">
+                <span class="c-tag">Lặp lại ngắt quãng</span>
+                <span class="c-tag">3 mức nhớ</span>
               </div>
-              <div>
-                <h4 class="course-card-title">Tiếng Anh Tiểu Học - Nền Tảng Vàng (Lớp 1 - 5)</h4>
-                <div class="course-tags">
-                  <span class="c-tag">Dễ hiểu</span>
-                  <span class="c-tag">Hình hoạt họa</span>
-                  <span class="c-tag">Mini Game</span>
-                </div>
+              <p class="course-card-desc">
+                Lật thẻ kiểm tra nghĩa và tự đánh dấu Cần ôn lại, Đang nhớ hoặc Đã thuộc để tránh học trước quên sau.
+              </p>
+            </div>
+            <div>
+              <div class="course-card-stats">
+                <span id="hubVocabCount">Đang tải...</span>
+                <span>Miễn phí</span>
+                <span>Lưu tiến độ</span>
               </div>
+              <button class="course-action-btn" onclick="selectCourseFromHub('flashcard')">
+                <span>Mở Flashcard SRS</span> <i class="fa-solid fa-arrow-right"></i>
+              </button>
             </div>
-            <p class="course-card-desc">
-              Bám sát sách giáo khoa mới. Bé học từ vựng và mẫu câu qua hình ảnh sinh động, lật thẻ 3D và câu đố vui nhộn không gây áp lực.
-            </p>
-            <div class="course-card-stats">
-              <span><i class="fa-solid fa-puzzle-piece"></i> 24 bài học</span>
-              <span><i class="fa-solid fa-user-graduate"></i> 860+ bé học</span>
-              <span class="rating"><i class="fa-solid fa-star"></i> 4.8</span>
-            </div>
-            <button class="course-action-btn btn-primary-course" onclick="selectCourseFromHub('tieuhoc')">
-              <span>Vào lớp Tiểu Học</span> <i class="fa-solid fa-arrow-right"></i>
-            </button>
           </div>
 
-          <!-- Class Card 4: Smart SRS Flashcards -->
-          <div class="welcome-course-card card-vocab">
-            <div class="course-ribbon ribbon-purple">💡 NHỚ LÂU X3</div>
-            <div class="course-card-top">
-              <div class="course-icon-wrap icon-vocab">
-                <i class="fa-solid fa-brain"></i>
+          <div class="welcome-course-card">
+            <div>
+              <h4 class="course-card-title">Hỏi đáp ngữ pháp &amp; từ vựng</h4>
+              <div class="course-tags">
+                <span class="c-tag">Giải nghĩa câu</span>
+                <span class="c-tag">Hỗ trợ tự học</span>
               </div>
-              <div>
-                <h4 class="course-card-title">Lò Luyện Từ Vựng Hack Não (Flashcard 3D)</h4>
-                <div class="course-tags">
-                  <span class="c-tag">Spaced Repetition</span>
-                  <span class="c-tag">Lật thẻ 3D</span>
-                  <span class="c-tag">Quiz Game</span>
-                </div>
+              <p class="course-card-desc">
+                Tra nhanh cách dùng từ, cấu trúc ngữ pháp hoặc nhờ giải thích câu khó ngay trong lúc đang đọc bài.
+              </p>
+            </div>
+            <div>
+              <div class="course-card-stats">
+                <span>Gemini API</span>
+                <span>Hỏi trực tiếp</span>
               </div>
+              <button class="course-action-btn" onclick="selectCourseFromHub('speaking')">
+                <span>Mở khung hỏi đáp</span> <i class="fa-solid fa-arrow-right"></i>
+              </button>
             </div>
-            <p class="course-card-desc">
-              Phương pháp lặp lại ngắt quãng thông minh giúp ghi nhớ 30+ từ mới mỗi ngày vào trí nhớ dài hạn mà không lo học trước quên sau.
-            </p>
-            <div class="course-card-stats">
-              <span><i class="fa-solid fa-layer-group"></i> 1,500+ thẻ từ</span>
-              <span><i class="fa-solid fa-bolt"></i> Miễn phí 100%</span>
-              <span class="rating"><i class="fa-solid fa-star"></i> 4.9</span>
-            </div>
-            <button class="course-action-btn btn-vocab" onclick="selectCourseFromHub('flashcard')">
-              <span>Mở Flashcard 3D</span> <i class="fa-solid fa-arrow-right"></i>
-            </button>
           </div>
         </div>
       </div>
 
-      <!-- Footer Bar with Quick Dismiss & Primary Action -->
       <div class="welcome-hub-footer">
         <label class="welcome-hub-checkbox-wrap">
           <input type="checkbox" id="welcomeHubDontShowAgain" onchange="handleWelcomeDontShowToggle(event)">
-          <span>Không tự động hiển thị lại khi đăng nhập</span>
+          <span>Không tự mở bảng này khi đăng nhập</span>
         </label>
-        <div style="display: flex; gap: 10px; align-items: center;">
-          <button class="btn-secondary" style="padding: 10px 18px;" onclick="closeWelcomeHubModal()">Để sau</button>
-          <button class="btn-primary welcome-hub-cta-btn" onclick="startLearningFromHub()">
-            <span>Bắt Đầu Hành Trình Ngay 🚀</span>
-          </button>
+        <div class="row">
+          <button class="btn-secondary btn-sm" onclick="closeWelcomeHubModal()">Đóng</button>
+          <button class="btn-primary btn-sm" onclick="startLearningFromHub()">Vào học ngay</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Onboarding Walkthrough Tour Modal -->
+  <!-- Onboarding Tour Modal -->
   <div id="onboardingModal" class="modal-overlay">
-    <div class="modal-dialog glass-panel" style="max-width: 480px;">
-      <div class="modal-header" style="justify-content: flex-end; border-bottom: none; padding-bottom: 0;">
-        <button class="modal-close-btn" onclick="closeOnboardingModal()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <span class="mode-badge ielts">Hướng dẫn nhanh</span>
+        <button class="modal-close-btn" onclick="closeOnboardingModal()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="modal-body onboarding-card">
         <div id="onboardingIcon" class="onboarding-icon">
-          <i class="fa-solid fa-rocket"></i>
+          <i class="fa-solid fa-book-open"></i>
         </div>
-        <h3 id="onboardingTitle" style="font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.02em;">Chào mừng đến với English Kha Master!</h3>
-        <p id="onboardingText" style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6;">
-          Nền tảng giúp bạn học từ vựng IELTS & Ôn thi Tiểu học cực kỳ hiệu quả bằng công nghệ AI, Spaced Repetition và Flashcard 3D.
+        <h3 id="onboardingTitle" class="card-title">Chào mừng đến với English Kha Master</h3>
+        <p id="onboardingText" class="card-subtitle">
+          Chọn lộ trình IELTS hoặc Tiếng Anh Tiểu học để đọc bài, ôn thẻ từ SRS và kiểm tra trắc nghiệm.
         </p>
-        
+
         <div class="onboarding-steps-dots">
           <span id="dot1" class="step-dot active"></span>
           <span id="dot2" class="step-dot"></span>
           <span id="dot3" class="step-dot"></span>
         </div>
 
-        <div style="display: flex; gap: 12px; justify-content: space-between; margin-top: 10px;">
-          <button class="btn-secondary" onclick="closeOnboardingModal()">Bỏ qua</button>
-          <button id="onboardingNextBtn" class="btn-primary" onclick="nextOnboardingStep()">Tiếp tục <i class="fa-solid fa-arrow-right"></i></button>
+        <div class="row-between">
+          <button class="btn-secondary btn-sm" onclick="closeOnboardingModal()">Bỏ qua</button>
+          <button id="onboardingNextBtn" class="btn-primary btn-sm" onclick="nextOnboardingStep()">Tiếp tục <i class="fa-solid fa-arrow-right"></i></button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Force Password Change Modal (Section 2.5 & 3.2) -->
-  <div id="forcePasswordModal" class="modal-overlay" style="z-index: 9999; background: rgba(11, 19, 41, 0.88); backdrop-filter: blur(16px);">
-    <div class="modal-dialog glass-panel" style="max-width: 440px; background: #ffffff; border-radius: 24px; padding: 28px 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.3); margin: auto;">
-      <div style="text-align: center; margin-bottom: 20px;">
-        <div style="font-size: 3rem; color: var(--primary); margin-bottom: 10px;">
-          <i class="fa-solid fa-shield-keyhole"></i>
+  <!-- Force Password Change Modal -->
+  <div id="forcePasswordModal" class="modal-overlay">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <div>
+          <h3 class="card-title">Đặt mật khẩu mới</h3>
+          <p class="card-subtitle">Tài khoản đang dùng mật khẩu tạm thời, vui lòng đổi mật khẩu riêng để tiếp tục.</p>
         </div>
-        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-1); margin: 0 0 8px 0;">Thiết Lập Mật Khẩu Mới</h3>
-        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
-          Quản trị viên đã cấp mật khẩu tạm thời cho tài khoản của bạn. Vui lòng tạo mật khẩu mới của riêng bạn để bảo vệ tài khoản trước khi tiếp tục học.
-        </p>
       </div>
-
-      <form id="forcePasswordForm" onsubmit="handleForcePasswordSubmit(event)">
-        <div class="form-group">
-          <label class="form-label" for="forceNewPass">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-          <input type="password" id="forceNewPass" class="form-input" required placeholder="••••••••" minlength="6" oninput="updatePasswordStrengthDisplay('forceNewPass', 'forcePassStrengthBar', 'forcePassStrengthText')">
-          <div class="password-strength-wrap" style="margin-top: 6px;">
-            <div style="height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 4px;">
-              <div id="forcePassStrengthBar" style="height: 100%; width: 0%; transition: all 0.25s ease; border-radius: 999px;"></div>
+      <div class="modal-body">
+        <form id="forcePasswordForm" onsubmit="handleForcePasswordSubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="forceNewPass">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+            <input type="password" id="forceNewPass" class="form-input" required placeholder="••••••••" minlength="6" oninput="updatePasswordStrengthDisplay('forceNewPass', 'forcePassStrengthBar', 'forcePassStrengthText')">
+            <div class="password-strength-wrap">
+              <div class="password-meter-track">
+                <div id="forcePassStrengthBar" class="password-meter-bar"></div>
+              </div>
+              <div id="forcePassStrengthText" class="password-meter-label">Nhập tối thiểu 6 ký tự</div>
             </div>
-            <div id="forcePassStrengthText" style="font-size: 0.76rem; font-weight: 600; color: var(--text-3);">Nhập mật khẩu (tối thiểu 6 ký tự)</div>
           </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="forceConfirmPass">Xác nhận mật khẩu mới</label>
-          <input type="password" id="forceConfirmPass" class="form-input" required placeholder="••••••••" minlength="6">
-          <div id="forcePassErr" style="color: var(--danger); font-size: 0.8rem; margin-top: 6px; font-weight: 600;"></div>
-        </div>
-        <button type="submit" id="forcePassSubmitBtn" class="btn-primary" style="width: 100%; margin-top: 10px;">
-          <span id="forcePassBtnText">Lưu Mật Khẩu & Bắt Đầu Học 🚀</span>
-        </button>
-      </form>
+          <div class="form-group">
+            <label class="form-label" for="forceConfirmPass">Xác nhận mật khẩu mới</label>
+            <input type="password" id="forceConfirmPass" class="form-input" required placeholder="••••••••" minlength="6">
+            <div id="forcePassErr" class="field-error"></div>
+          </div>
+          <button type="submit" id="forcePassSubmitBtn" class="btn-primary btn-block">
+            <span id="forcePassBtnText">Lưu mật khẩu &amp; Tiếp tục</span>
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 
-  <!-- Interactive Speaking & Pronunciation Practice Modal (Mục 2.7 & 3.5 Web Speech API) -->
-  <!-- Interactive Speaking & Pronunciation Practice Modal (AI Assistant Standard) -->
+  <!-- Speaking & Pronunciation Practice Modal -->
   <div id="speakingPracticeModal" class="modal-overlay">
-    <div class="modal-dialog glass-panel speaking-modal-dialog">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <div class="speaking-header-badge">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> Trợ lý AI Chấm Phát Âm Chuẩn Quốc Tế
-        </div>
+    <div class="modal-dialog speaking-modal-dialog">
+      <div class="speaking-top-row">
+        <span class="speaking-header-badge">Luyện phát âm từ vựng</span>
         <button class="modal-close-btn" onclick="closeSpeakingPracticeModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <!-- Target Word & Phonetic -->
       <div class="speaking-target-area">
         <div id="speakingTargetWord" class="speaking-target-word">Environment</div>
         <div id="speakingPhonetic" class="speaking-phonetic">/ɪnˈvaɪ.rən.mənt/</div>
       </div>
 
-      <!-- Live Mic Recording Area -->
       <div id="speakingMicArea" class="speaking-mic-area">
         <div class="speaking-mic-btn-wrapper">
           <div id="speakingPulseRing" class="speaking-pulse-ring"></div>
-          <button id="speakingRecordBtn" type="button" class="speaking-record-btn" onclick="toggleSpeechRecording()" title="Bấm để nói">
+          <button id="speakingRecordBtn" type="button" class="speaking-record-btn" onclick="toggleSpeechRecording()" title="Bấm để bắt đầu đọc">
             <i id="speakingMicIcon" class="fa-solid fa-microphone"></i>
           </button>
         </div>
 
-        <div id="speakingStatusText" class="speaking-status-text">
-          Nhấn micro và đọc to từ trên
-        </div>
+        <div id="speakingStatusText" class="speaking-status-text">Nhấn biểu tượng micro và đọc rõ từ phía trên</div>
 
-        <!-- Audio waves animation when speaking -->
-        <div id="speakingWaveBars" class="speaking-wave-bars" style="display: none;">
+        <div id="speakingWaveBars" class="speaking-wave-bars">
           <span class="wave-bar"></span>
           <span class="wave-bar"></span>
           <span class="wave-bar"></span>
@@ -1284,34 +1122,29 @@
 
         <div class="speaking-controls-row">
           <button type="button" class="btn-speaking-control" onclick="speakWord(currentVoiceTargetWord)">
-            <i class="fa-solid fa-volume-high" style="color: var(--blue);"></i> Nghe mẫu (1.0x)
+            <i class="fa-solid fa-volume-high"></i> Nghe mẫu (1.0x)
           </button>
           <button type="button" class="btn-speaking-control" onclick="speakWordSlowly(currentVoiceTargetWord)">
-            <i class="fa-solid fa-gauge-simple-low" style="color: #10b981;"></i> Nghe chậm (0.75x)
+            Nghe chậm (0.75x)
           </button>
-          <button type="button" id="braveHelpBtn" class="btn-speaking-control brave-btn" style="display: none;" onclick="toggleBraveHelp()">
-            <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Bật Mic trên Brave
+          <button type="button" id="braveHelpBtn" class="btn-speaking-control" onclick="toggleBraveHelp()">
+            Hướng dẫn bật Mic trên Brave
           </button>
         </div>
 
-        <div id="braveHelpBox" class="brave-help-box" style="display: none;">
-          💡 <b>Cách bật Mic trên Brave:</b><br>
-          1. Vào <code>brave://settings/system</code><br>
-          2. Bật công tắc <b>"Use Google services for speech recognition"</b>.<br>
-          3. Hoặc mở web trên <b>Google Chrome / Edge</b> để nhận diện mượt mà nhất.
+        <div id="braveHelpBox" class="brave-help-box">
+          <strong>Cách bật nhận diện giọng nói trên trình duyệt Brave:</strong><br>
+          1. Mở <code>brave://settings/system</code><br>
+          2. Bật tùy chọn <strong>Use Google services for speech recognition</strong>.<br>
+          3. Hoặc sử dụng Chrome / Edge để nhận diện ổn định hơn.
         </div>
       </div>
 
-      <!-- AI Pronunciation Assessment Box (Bảng tròn % & Trợ lý đánh giá) -->
-      <div id="speakingResultBox" class="speaking-result-box" style="display: none;">
-        
-        <!-- Bảng Tròn Đánh Giá Tỷ Lệ % Theo Yêu Cầu -->
+      <div id="speakingResultBox" class="speaking-result-box">
         <div class="speaking-gauge-section">
           <div class="speaking-gauge-wrap">
             <svg class="speaking-gauge-svg" viewBox="0 0 120 120" width="136" height="136">
-              <!-- Vòng tròn nền track mờ -->
               <circle class="speaking-gauge-bg" cx="60" cy="60" r="50" stroke-width="9" fill="none" />
-              <!-- Vòng tròn tiến trình màu sắc động (Xanh: Ổn, Vàng: Gần đúng, Đỏ: Chưa đạt) -->
               <circle id="speakingGaugeCircle" class="speaking-gauge-progress" cx="60" cy="60" r="50" stroke-width="9" fill="none"
                 stroke-linecap="round"
                 stroke-dasharray="314.16"
@@ -1320,80 +1153,63 @@
             </svg>
             <div class="speaking-gauge-inner">
               <div class="speaking-gauge-number-wrap">
-                <span id="speakingGaugeNumber">0</span><span class="speaking-gauge-percent-sign">%</span>
+                <span id="speakingGaugeNumber">0</span><span>%</span>
               </div>
-              <div id="speakingGaugeTier" class="speaking-gauge-tier">Chuẩn xác</div>
+              <div id="speakingGaugeTier" class="speaking-gauge-tier">Độ khớp</div>
             </div>
           </div>
 
-          <!-- Huy hiệu trạng thái -->
-          <div id="speakingVerdictBadge" class="speaking-verdict-badge tier-good">
+          <div id="speakingVerdictBadge" class="speaking-verdict-badge">
             <i id="speakingVerdictIcon" class="fa-solid fa-circle-check"></i>
-            <span id="speakingVerdictText">Xuất sắc</span>
+            <span id="speakingVerdictText">Đạt chuẩn</span>
           </div>
         </div>
 
-        <!-- Trợ Lý AI Kha Speaking Coach -->
         <div class="speaking-coach-card">
           <div class="speaking-coach-header">
             <div class="coach-avatar">
-              <i class="fa-solid fa-robot"></i>
+              <i class="fa-solid fa-wave-square"></i>
             </div>
-            <div class="coach-meta">
-              <div class="coach-title">Trợ Lý AI Kha Speaking Coach</div>
-              <div class="coach-subtitle">Phân tích âm học theo tiêu chuẩn ELSA / Duolingo</div>
-            </div>
-          </div>
-
-          <!-- Phân tích chi tiết từng âm tiết / từ -->
-          <div class="speaking-breakdown-section">
-            <div class="breakdown-label">Phân tích từng âm / chữ:</div>
-            <div id="speakingBreakdownTokens" class="speaking-breakdown-tokens">
-              <!-- Render token động: xanh (chuẩn), vàng (gần đúng), đỏ (sai/nuốt âm) -->
+            <div>
+              <div class="coach-title">Nhận xét phát âm</div>
+              <div class="coach-subtitle">Đối chiếu âm tiết thu được với từ mục tiêu</div>
             </div>
           </div>
 
-          <!-- So sánh những gì máy nghe thấy vs từ chuẩn -->
+          <div>
+            <div class="breakdown-label">Chi tiết từng phần âm:</div>
+            <div id="speakingBreakdownTokens" class="speaking-breakdown-tokens"></div>
+          </div>
+
           <div class="speaking-transcript-compare">
             <div class="compare-row">
-              <span class="compare-label">Máy nghe thấy:</span>
-              <span id="speakingRecognizedText" class="compare-text spoken">"..."</span>
+              <span class="compare-label">Máy nghe được:</span>
+              <span id="speakingRecognizedText" class="compare-text">"..."</span>
             </div>
             <div class="compare-row">
               <span class="compare-label">Từ mục tiêu:</span>
-              <span id="speakingExpectedText" class="compare-text target">"..."</span>
+              <span id="speakingExpectedText" class="compare-text">"..."</span>
             </div>
           </div>
 
-          <!-- Lời khuyên sư phạm của Trợ lý AI -->
           <div class="speaking-coach-tip-box">
-            <i class="fa-solid fa-lightbulb tip-icon"></i>
-            <div id="speakingCoachTip" class="tip-text">
-              Đang phân tích cách phát âm của bạn...
-            </div>
+            <i class="fa-solid fa-circle-info tip-icon"></i>
+            <div id="speakingCoachTip">Đang phân tích cách phát âm...</div>
           </div>
 
-          <!-- Nút hành động -->
           <div class="speaking-result-actions">
-            <button type="button" class="btn-try-again" onclick="retrySpeakingRecording()">
-              <i class="fa-solid fa-rotate-right"></i> Luyện nói lại
-            </button>
-            <button type="button" class="btn-listen-slow" onclick="speakWordSlowly(currentVoiceTargetWord)">
-              <i class="fa-solid fa-headphones"></i> Nghe lại âm mẫu
-            </button>
+            <button type="button" class="btn-try-again" onclick="retrySpeakingRecording()">Đọc thử lại</button>
+            <button type="button" class="btn-listen-slow" onclick="speakWordSlowly(currentVoiceTargetWord)">Nghe mẫu chậm</button>
           </div>
         </div>
-
       </div>
     </div>
   </div>
 
-  <!-- Confetti Canvas Overlay -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Toast Notification -->
   <div id="toast" class="toast">
-    <i id="toastIcon" class="fa-solid fa-circle-check" style="color: var(--success);"></i>
+    <i id="toastIcon" class="fa-solid fa-circle-check"></i>
     <span id="toastMessage">Thông báo</span>
   </div>
 
@@ -1402,8 +1218,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <!-- Core Curriculum Database -->
-  <script src="curriculum.js?v=20260927-02"></script>
-  <script src="app.js?v=20260927-02"></script>
+  <!-- Core Curriculum & App Logic -->
+  <script src="curriculum.js?v=20261203-v4"></script>
+  <script src="app.js?v=20261203-v4"></script>
 </body>
 </html>

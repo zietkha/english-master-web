@@ -1,0 +1,87 @@
+# VAI TRÒ
+Bạn là Senior Frontend Engineer kiêm UI/UX designer. Hãy refactor giao diện repo `english-master-web` để loại bỏ "AI slop", làm giao diện đáng tin và có cá tính riêng, nhưng KHÔNG làm hỏng chức năng hiện có.
+
+# BỐI CẢNH DỰ ÁN
+- Stack: HTML/CSS/JS thuần (không build step), Firebase Auth + Firestore, deploy Vercel/Netlify.
+- File chính: `index.html`, `login.html`, `admin.html`, `styles.css`, `app.js`, `admin.js`, `curriculum.js`.
+- Tác giả là sinh viên CNTT HUTECH. Đây là dự án cá nhân, không phải công ty.
+- Ngôn ngữ giao diện: tiếng Việt.
+
+# RÀNG BUỘC BẮT BUỘC
+1. KHÔNG đổi logic Firebase, Firestore rules, API, auth, leaderboard, SRS, Speech API.
+2. KHÔNG xóa hoặc đổi `id` / `class` đang được `app.js` và `admin.js` dùng (ví dụ các id `landingFounder*`, `navLanding`, `userStatsWidget`...). Trước khi sửa HTML, grep toàn repo để xác nhận id/class đó có được JS tham chiếu hay không.
+3. Giữ nguyên dark mode (`[data-theme="dark"]`) và responsive (360px đến desktop).
+4. Không thêm framework hay thư viện build mới. Cần thêm thì chỉ dùng CDN nhẹ, và nên tránh.
+5. Làm từng bước, sau mỗi bước tóm tắt file đã đổi để tôi review. Không gộp tất cả vào một lần.
+
+# BƯỚC 0 — KHẢO SÁT (chưa sửa code)
+- Liệt kê các section trong `view-landing` của `index.html`.
+- Tìm mọi id/class trong landing được JS tham chiếu (`grep -n` trong `app.js`, `admin.js`).
+- Đếm: số inline `style="..."`, số icon FontAwesome, số emoji, số `backdrop-filter`, số `@keyframes`, số `linear-gradient`.
+- Xuất báo cáo ngắn "trước khi sửa" để so sánh sau này.
+
+# BƯỚC 1 — SỐ LIỆU THẬT THAY CHO SỐ BỊA
+Vấn đề: chip "1,000+ Học viên", "500+ Bài học AI" là số hard-code, không có căn cứ.
+- Kiểm tra `app.js` xem đã có chỗ đọc số user/lesson từ Firestore chưa.
+- Nếu có thể: đọc số lượng thật (đếm document `users`, `lessons_ielts` + `lessons_tieuhoc`) và hiển thị, kèm trạng thái loading/fallback.
+- Nếu không thể làm an toàn (rules không cho đọc công khai): thay bằng thông tin đúng sự thật, ví dụ "2 lộ trình: IELTS A1–C2 và Tiểu học Lớp 1–5", "4 kỹ năng: Reading, Listening, Writing, Speaking". Tuyệt đối không giữ số bịa.
+- KHÔNG sửa `firestore.rules` để mở quyền đọc nếu việc đó ảnh hưởng bảo mật. Nếu cần, hãy báo tôi.
+
+# BƯỚC 2 — SỬA CHỨC DANH, NỘI DUNG PHÓNG ĐẠI
+- Đổi "Ban Lãnh Đạo & Nhà Sáng Lập", "Chủ Sở Hữu & Chủ Tịch CEO", badge "Nhà Sáng Lập & Chủ Tịch CEO" thành giọng thật, ví dụ:
+  - Tag: "Về dự án"
+  - Tiêu đề: "Người xây dựng"
+  - Badge: "Tác giả & lập trình viên"
+  - Chú thích: "Sinh viên CNTT · HUTECH, TP.HCM"
+- Bỏ mục "Kỳ vọng: Trở thành nền tảng EdTech AI hàng đầu Việt Nam" hoặc viết lại khiêm tốn, cụ thể.
+- Rút gọn khối founder: giảm từ 6 ô thông tin xuống còn 3–4 ô thật sự có ích (mục đích, công nghệ, trạng thái dự án).
+- Phải giữ nguyên các id `landingFounder*` để admin vẫn chỉnh sửa được nội dung.
+
+# BƯỚC 3 — VIẾT LẠI COPY (BỎ SÁO RỖNG)
+Thay các câu chung chung bằng câu cụ thể, mô tả đúng tính năng đang có:
+- "Nền Tảng Học Tiếng Anh — Thông Minh Bằng AI" → ví dụ "Ôn IELTS và tiếng Anh tiểu học, mỗi ngày một ít".
+- Mô tả hero: nói thẳng sản phẩm làm được gì (bài học theo CEFR A1–C2, quiz, flashcard lặp lại ngắt quãng, luyện phát âm).
+- Bỏ các cụm: "hàng đầu", "hiện đại", "sức mạnh của AI", "trải nghiệm vượt trội", "unlock".
+- Nút CTA: ngắn, rõ hành động ("Học thử bài đầu tiên", "Xem lộ trình").
+- Giọng văn: thân thiện, giống người thật viết, không quảng cáo.
+Đưa tôi bảng "câu cũ → câu mới" trước khi áp dụng.
+
+# BƯỚC 4 — GIẢM HIỆU ỨNG NỀN, GRADIENT
+- Xóa `.about-hero-blobs` và 3 `.about-blob` khỏi hero, xóa CSS và keyframes `blobFloat`, `blobDrift`, `glowPulse` nếu không còn nơi nào dùng (grep trước khi xóa).
+- Bỏ `about-gradient-text` trên tiêu đề, dùng màu chữ đặc.
+- Logo: đổi gradient xanh-tím thành một màu đặc `var(--blue)`, hoặc dùng `favicon.svg` làm logo.
+- Giữ MỘT màu nhấn chính (xanh). Chỉ dùng màu phụ (tím cho IELTS, xanh ngọc cho Tiểu học) như nhãn phân loại, không dùng làm nền gradient.
+- Giảm `backdrop-filter`: chỉ giữ ở header sticky và modal. Các thẻ nội dung dùng nền đặc `var(--surface)` + viền `var(--border)`.
+- Giảm `--glass-shadow` và `--shadow-lg/xl` trên thẻ thường, ưu tiên `--shadow-xs/sm`.
+
+# BƯỚC 5 — GIẢM ICON VÀ EMOJI
+- Danh sách tick ("✓ Chuẩn khung..."): bỏ icon `fa-check` ở từng dòng, dùng bullet CSS đơn giản (`list-style` hoặc `::before` nhỏ).
+- Chỉ giữ icon khi giúp nhận diện: điều hướng, nút hành động chính, trạng thái (streak, XP).
+- Xóa icon trang trí trong badge/tag section (`fa-crown`, `fa-star`, `fa-graduation-cap`...).
+- Thay emoji trang trí (✨🚀💡🎓👑) trong HTML bằng chữ thường. Emoji huy hiệu/xếp hạng trong leaderboard (🥈🥉) có thể giữ nếu JS cần.
+- Mục tiêu: giảm ít nhất 50% số icon trong `index.html`.
+
+# BƯỚC 6 — PHÁ KHUÔN SECTION GIỐNG NHAU
+Hiện mọi section đều là: tag nhỏ + tiêu đề + mô tả + lưới thẻ bo góc.
+- Bỏ "tag nhỏ" phía trên tiêu đề ở hầu hết section, chỉ giữ tiêu đề + 1 dòng mô tả.
+- Đổi nhịp bố cục: hero căn trái (không căn giữa), một section dạng danh sách dọc, một section dạng bảng so sánh 2 lộ trình, thay vì toàn lưới thẻ.
+- Giảm bán kính bo góc: thẻ dùng `--r-md` (14px) thay `--r-lg/xl`, nút dùng `--r-sm`. Bỏ `--r-full` ở thẻ lớn.
+- Thay khối chữ giới thiệu bằng ẢNH CHỤP MÀN HÌNH sản phẩm thật (trang quiz, flashcard) đặt trong khung trình duyệt đơn giản. Nếu chưa có ảnh, để placeholder `assets/screenshot-*.png` và ghi chú cho tôi tự chụp.
+
+# BƯỚC 7 — DỌN INLINE STYLE, TÁI CẤU TRÚC CSS
+- Chuyển 158 `style="..."` trong `index.html` sang class trong `styles.css` (đặt tên theo BEM đơn giản hoặc tiếp tục tiền tố hiện có).
+- Với style được JS bật/tắt (`display:none` rồi JS đổi thành block), giữ nguyên cách điều khiển bằng JS hoặc chuyển sang class `.hidden` nhưng phải cập nhật JS tương ứng và kiểm tra lại.
+- Xóa CSS chết (class không còn xuất hiện trong HTML/JS).
+- Không đổi tên biến token trong `:root`.
+
+# BƯỚC 8 — KIỂM TRA CUỐI
+- Chạy static server (`npx serve .` hoặc `python -m http.server`) và kiểm tra: landing, learn, explore, leaderboard, login, admin có còn hiển thị đúng không, console không có lỗi `null` do thiếu id.
+- Kiểm tra light/dark và 3 độ rộng: 360px, 768px, 1280px.
+- Chạy lại thống kê của Bước 0 và lập bảng TRƯỚC / SAU (inline style, icon, emoji, backdrop-filter, keyframes, gradient).
+- Liệt kê file đã đổi và những điểm cần tôi tự làm (ảnh chụp màn hình, nội dung thật, số liệu).
+
+# ĐỊNH DẠNG TRẢ LỜI MỖI BƯỚC
+1. Việc đã làm (gạch đầu dòng ngắn)
+2. File và dòng đã đổi
+3. Rủi ro hoặc điều cần tôi xác nhận
+4. Hỏi "Tiếp tục bước tiếp theo?" rồi dừng, không tự chạy hết các bước.
