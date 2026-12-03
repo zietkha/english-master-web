@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v4">
+  <link rel="stylesheet" href="styles.css?v=20261203-v5">
 </head>
 <body>
 
@@ -98,193 +98,182 @@
     </div>
   </header>
 
-  <!-- ================= VIEW 1: LANDING & PRODUCT OVERVIEW ================= -->
+  <!-- ================= VIEW 1: HIGH-TECH BENTO LANDING ================= -->
   <main id="view-landing" class="app-view">
     <div class="landing-stack">
 
-      <!-- 1. Left-aligned Hero + Live Product Frame -->
+      <!-- 1. Split Hero + Dark Carbon AI Pipeline Console -->
       <section class="landing-hero">
-        <div class="landing-hero-copy">
-          <div class="landing-eyebrow" id="landingWelcomeBadge">Dự án cá nhân hỗ trợ tự học tiếng Anh</div>
-          <h1 class="landing-hero-title">Ôn IELTS và tiếng Anh tiểu học, mỗi ngày một ít</h1>
+        <div>
+          <div class="landing-eyebrow" id="landingWelcomeBadge">AI Study Workspace · v4.0</div>
+          <h1 class="landing-hero-title">Ôn IELTS &amp; Tiếng Anh Tiểu học với AI</h1>
           <p class="landing-hero-sub">
-            Đọc hiểu văn bản theo khung CEFR A1–C2 hoặc chương trình Tiểu học Lớp 1–5, tự rút từ vựng mới từ đoạn văn bất kỳ, ôn thẻ từ lặp lại ngắt quãng (SRS), làm trắc nghiệm 5 câu và luyện phát âm trực tiếp trên trình duyệt.
+            Dán văn bản tiếng Anh để tách từ vựng, ôn Flashcard SRS, làm trắc nghiệm và chấm phát âm trực tiếp trên trình duyệt.
           </p>
           <div class="landing-hero-actions">
             <button class="btn-primary" onclick="navigateTo('learn')">
-              Học thử bài đầu tiên <i class="fa-solid fa-arrow-right"></i>
+              Bắt đầu học <i class="fa-solid fa-arrow-right"></i>
             </button>
-            <button class="btn-secondary" onclick="navigateTo('explore')">Xem thư viện bài</button>
+            <button class="btn-secondary" onclick="navigateTo('explore')">Kho bài học</button>
           </div>
-          <div class="landing-stats-bar">
-            <div class="landing-stat-item" id="statUsersChip">
-              <span class="landing-stat-dot"></span>
-              <span id="statUsersText">Đang tải số học viên...</span>
+          <div class="landing-telemetry-row">
+            <div class="telemetry-chip" id="statUsersChip">
+              <span class="telemetry-dot"></span>
+              <span id="statUsersText">Đang tải...</span>
             </div>
-            <div class="landing-stat-item" id="statLessonsChip">
-              <span class="landing-stat-dot"></span>
-              <span id="statLessonsText">Đang tải số bài học...</span>
+            <div class="telemetry-chip" id="statLessonsChip">
+              <span class="telemetry-dot"></span>
+              <span id="statLessonsText">Đang tải...</span>
             </div>
-            <div class="landing-stat-item" id="statTracksChip">
-              <span class="landing-stat-dot"></span>
-              <span id="statTracksText">2 lộ trình: IELTS A1–C2 &amp; Lớp 1–5</span>
+            <div class="telemetry-chip" id="statTracksChip">
+              <span class="telemetry-dot"></span>
+              <span id="statTracksText">IELTS A1–C2 · Lớp 1–5</span>
             </div>
           </div>
         </div>
 
-        <!-- Product Interface Preview Frame -->
-        <div class="browser-frame" aria-label="Minh họa màn hình học từ vựng và trắc nghiệm">
-          <div class="browser-chrome">
-            <div class="browser-dots"><span></span><span></span><span></span></div>
-            <span class="browser-url">english-kha-master / bài-học / flashcard-srs</span>
+        <!-- Dark Carbon AI Engine Console -->
+        <div class="ai-console-box" aria-label="Quy trình xử lý bài học bằng AI">
+          <div class="ai-console-bar">
+            <div class="ai-console-dots"><span></span><span></span><span></span></div>
+            <span>gemini-lesson-pipeline.js</span>
+            <span class="ai-console-status">READY</span>
           </div>
-          <div class="browser-viewport">
-            <div class="preview-lesson-head">
-              <span class="preview-lesson-title">IELTS B2 · Renewable Energy</span>
-              <span class="mode-badge ielts">Band B2</span>
+          <div class="ai-console-body">
+            <div class="ai-pipe-step">
+              <div>
+                <div class="ai-pipe-label">01. Input</div>
+                <div class="ai-pipe-val">English Passage / Topic</div>
+              </div>
+              <span class="ai-pipe-tag">CEFR / K1-5</span>
             </div>
-            <div class="preview-card-mock">
-              <span class="preview-word">Sustainable</span>
-              <span class="preview-ipa">/səˈsteɪ.nə.bəl/</span>
-              <span class="preview-meaning">Bền vững, thân thiện lâu dài với môi trường (adj)</span>
+            <div class="ai-pipe-step">
+              <div>
+                <div class="ai-pipe-label">02. AI Extraction</div>
+                <div class="ai-pipe-val">Tóm tắt + 5 Từ vựng + 5 Quiz</div>
+              </div>
+              <span class="ai-pipe-tag">Gemini API</span>
             </div>
-            <div class="preview-srs-row">
-              <span class="preview-srs-pill">Cần ôn lại</span>
-              <span class="preview-srs-pill is-active">Đang nhớ</span>
-              <span class="preview-srs-pill">Đã thuộc</span>
-            </div>
-            <div class="preview-quiz-box">
-              <div class="preview-quiz-q">Câu 1: What is a key benefit of solar power mentioned in the passage?</div>
-              <div class="preview-quiz-opt is-correct">A. Lower carbon emissions over time</div>
-              <div class="preview-quiz-opt">B. Higher coal consumption</div>
+            <div class="ai-pipe-step">
+              <div>
+                <div class="ai-pipe-label">03. Retention</div>
+                <div class="ai-pipe-val">Flashcard SRS + Speech IPA</div>
+              </div>
+              <span class="ai-pipe-tag">Realtime Sync</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 2. Comparison Table: 2 Learning Tracks -->
-      <section>
-        <div class="section-head">
-          <h2>So sánh hai lộ trình học trên hệ thống</h2>
-          <p>Chọn chế độ phù hợp với mục tiêu ôn thi học thuật hoặc ôn tập chương trình phổ thông.</p>
-        </div>
+      <!-- 2. Asymmetric Bento Grid (4 Distinct Box Treatments) -->
+      <section class="bento-grid">
 
-        <div class="compare-table-card">
-          <table class="compare-table">
+        <!-- Box A (7 cols, Top-accented Matrix): 2 Learning Tracks -->
+        <div class="bento-box bento-span-7 bento-tracks-box">
+          <div class="bento-kicker">01 · Lộ trình</div>
+          <h2 class="bento-title">Hai chương trình học tách biệt</h2>
+          <table class="track-matrix">
             <thead>
               <tr>
-                <th class="compare-criteria">Tiêu chí</th>
-                <th>IELTS Academic &amp; General</th>
-                <th>Tiếng Anh Tiểu học</th>
+                <th>Hệ thống</th>
+                <th>Phân cấp</th>
+                <th>Trọng tâm</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="compare-criteria">Cấp độ phân chia</td>
+                <td><strong>IELTS Academic</strong></td>
+                <td><span class="mode-badge ielts">A1 – C2</span></td>
+                <td>Đọc hiểu, từ vựng học thuật, Quiz</td>
                 <td>
-                  <div class="level-chips-inline">
-                    <span class="level-chip">A1</span>
-                    <span class="level-chip">A2</span>
-                    <span class="level-chip">B1</span>
-                    <span class="level-chip">B2</span>
-                    <span class="level-chip">C1</span>
-                    <span class="level-chip">C2</span>
-                  </div>
-                </td>
-                <td>
-                  <div class="level-chips-inline">
-                    <span class="level-chip">Lớp 1</span>
-                    <span class="level-chip">Lớp 2</span>
-                    <span class="level-chip">Lớp 3</span>
-                    <span class="level-chip">Lớp 4</span>
-                    <span class="level-chip">Lớp 5</span>
-                  </div>
+                  <button class="btn-primary btn-sm" onclick="navigateTo('learn');setTimeout(()=>switchMode('ielts'),100)">Mở</button>
                 </td>
               </tr>
               <tr>
-                <td class="compare-criteria">Nội dung trọng tâm</td>
-                <td>Bài đọc học thuật, khoa học, xã hội và từ vựng theo dải Band 1.0 – 9.0.</td>
-                <td>Từ vựng và mẫu câu gần gũi theo chủ đề gia đình, trường lớp, màu sắc, con vật.</td>
-              </tr>
-              <tr>
-                <td class="compare-criteria">Kỹ năng &amp; bài tập</td>
-                <td>Reading, Listening, tóm tắt tiếng Việt, Flashcard SRS, Quiz 5 câu và chấm phát âm từ.</td>
-                <td>Bài đọc ngắn dễ nhớ, nghe mẫu tốc độ thường/chậm, lật thẻ từ và câu đố kiểm tra.</td>
-              </tr>
-              <tr>
-                <td class="compare-criteria">Tự tạo bài học riêng</td>
-                <td>Dán bài báo hoặc đề đọc tiếng Anh bất kỳ để tách từ mới và tạo câu hỏi tự động.</td>
-                <td>Dán đoạn truyện ngắn hoặc bài học trên lớp để tạo bộ thẻ ôn tập tại nhà.</td>
-              </tr>
-              <tr>
-                <td class="compare-criteria">Bắt đầu học</td>
+                <td><strong>Tiểu học</strong></td>
+                <td><span class="mode-badge tieuhoc">Lớp 1 – 5</span></td>
+                <td>Từ vựng cơ bản, nghe mẫu, đố vui</td>
                 <td>
-                  <button class="btn-primary btn-sm" onclick="navigateTo('learn');setTimeout(()=>switchMode('ielts'),100)">
-                    Vào lộ trình IELTS <i class="fa-solid fa-arrow-right"></i>
-                  </button>
-                </td>
-                <td>
-                  <button class="btn-secondary btn-sm" onclick="navigateTo('learn');setTimeout(()=>switchMode('tieuhoc'),100)">
-                    Vào lộ trình Tiểu học <i class="fa-solid fa-arrow-right"></i>
-                  </button>
+                  <button class="btn-secondary btn-sm" onclick="navigateTo('learn');setTimeout(()=>switchMode('tieuhoc'),100)">Mở</button>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-      </section>
 
-      <!-- 3. Vertical 4-Step Study Workflow -->
-      <section class="workflow-layout">
-        <div class="section-head">
-          <h2>Cách sử dụng trong một buổi tự học</h2>
-          <p>Mỗi bài học gom gọn phần đọc, từ vựng, thẻ ghi nhớ và câu hỏi kiểm tra ở cùng một chỗ để bạn không phải chuyển qua lại nhiều công cụ.</p>
-        </div>
-
-        <div class="workflow-list">
-          <div class="workflow-item">
-            <span class="workflow-step-num">01</span>
-            <div>
-              <h3>Chọn bài có sẵn hoặc dán văn bản tiếng Anh của bạn</h3>
-              <p>Lọc bài theo Band A1–C2, Lớp 1–5 hoặc dán một đoạn tiếng Anh bất kỳ để Gemini tạo bản tóm tắt tiếng Việt, danh sách từ mới và câu hỏi ôn tập.</p>
+        <!-- Box B (5 cols, Dashed Tech Surface): Core Stack -->
+        <div class="bento-box bento-span-5 bento-engine-box">
+          <div class="bento-kicker">02 · Kiến trúc</div>
+          <h2 class="bento-title">Công nghệ tích hợp</h2>
+          <div class="engine-list">
+            <div class="engine-row">
+              <div class="engine-row-left">
+                <span class="engine-num">AI</span>
+                <span class="engine-name">Tạo bài &amp; Giải nghĩa câu</span>
+              </div>
+              <span class="engine-tech">Gemini API</span>
             </div>
-          </div>
-          <div class="workflow-item">
-            <span class="workflow-step-num">02</span>
-            <div>
-              <h3>Đọc tóm tắt đối chiếu và nghe phát âm từ vựng</h3>
-              <p>Xem nhanh ý chính trước khi đọc đoạn văn gốc, bấm nghe giọng đọc mẫu từng từ để nắm nghĩa trong ngữ cảnh.</p>
+            <div class="engine-row">
+              <div class="engine-row-left">
+                <span class="engine-num">SRS</span>
+                <span class="engine-name">Ghi nhớ lặp lại ngắt quãng</span>
+              </div>
+              <span class="engine-tech">3 Levels</span>
             </div>
-          </div>
-          <div class="workflow-item">
-            <span class="workflow-step-num">03</span>
-            <div>
-              <h3>Đánh dấu mức độ nhớ trên Flashcard SRS</h3>
-              <p>Lật thẻ kiểm tra nghĩa và phân loại từ vào 3 nhóm: Cần ôn lại, Đang nhớ hoặc Đã thuộc để tập trung vào từ hay quên.</p>
-            </div>
-          </div>
-          <div class="workflow-item">
-            <span class="workflow-step-num">04</span>
-            <div>
-              <h3>Làm Quiz trắc nghiệm và luyện phát âm qua micro</h3>
-              <p>Trả lời câu hỏi đọc hiểu để kiểm tra mức độ nắm bài, sau đó thử đọc to từ vựng để đối chiếu từng âm tiết.</p>
+            <div class="engine-row">
+              <div class="engine-row-left">
+                <span class="engine-num">ASR</span>
+                <span class="engine-name">Chấm phát âm theo âm tiết</span>
+              </div>
+              <span class="engine-tech">Web Speech</span>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- 4. Project & Author Section (All 16 landingFounder* IDs preserved) -->
-      <section>
-        <div class="section-head">
-          <h2>Người xây dựng</h2>
-          <p>Dự án cá nhân do sinh viên tự thiết kế, lập trình và duy trì mở miễn phí.</p>
-        </div>
-
-        <div class="about-founder-card">
-          <div class="about-founder-photo-col">
-            <div class="about-founder-photo-wrap">
-              <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha - Tác giả dự án" class="about-founder-img" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=1d4ed8&color=fff&bold=true'">
+        <!-- Box C (5 cols, Compact Profile Box): Author (All 16 landingFounder* IDs kept) -->
+        <div class="bento-box bento-span-5 bento-author-box">
+          <div>
+            <div class="bento-kicker">03 · Tác giả</div>
+            <div class="author-compact-head">
+              <div class="author-compact-avatar">
+                <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=059669&color=fff&bold=true'">
+              </div>
+              <div>
+                <h3 id="landingFounderName" class="author-compact-name">Nguyễn Viết Kha</h3>
+                <p id="landingFounderTitle" class="author-compact-sub">Sinh viên CNTT · HUTECH, TP.HCM</p>
+              </div>
             </div>
+          </div>
+
+          <div class="author-specs-compact">
+            <div class="author-spec-cell">
+              <div class="author-spec-label">Khởi tạo</div>
+              <div id="landingFounderEstablished" class="author-spec-val">2024 · Dự án cá nhân</div>
+            </div>
+            <div class="author-spec-cell">
+              <div class="author-spec-label">Mục tiêu</div>
+              <div id="landingFounderPurpose" class="author-spec-val">Tự học miễn phí</div>
+            </div>
+            <div class="author-spec-cell">
+              <div class="author-spec-label">Stack</div>
+              <div id="landingFounderTech" class="author-spec-val">JS · Firebase · Gemini</div>
+            </div>
+            <div class="author-spec-cell">
+              <div class="author-spec-label">Trạng thái</div>
+              <div id="landingFounderVision" class="author-spec-val">Đang phát triển</div>
+            </div>
+          </div>
+
+          <div hidden>
+            <p id="landingFounderBio">Dự án cá nhân của sinh viên CNTT HUTECH hỗ trợ ôn IELTS và tiếng Anh tiểu học.</p>
+            <span id="landingFounderCreatedFrom">Dự án cá nhân sinh viên</span>
+            <span id="landingFounderMission">Chia sẻ công cụ tự học tiếng Anh miễn phí</span>
+            <span id="landingFounderQuoteText">Học đều mỗi ngày với bài đọc, flashcard và quiz.</span>
+            <span id="landingFounderQuoteAuthor">— Nguyễn Viết Kha</span>
+          </div>
+
+          <div class="author-compact-foot">
             <div id="landingFounderRoleBadge" class="about-founder-role-badge">Tác giả &amp; lập trình viên</div>
             <div class="about-founder-socials">
               <a id="landingFounderGithub" href="https://github.com/zietkha" target="_blank" rel="noopener noreferrer" class="founder-social-btn" title="GitHub"><i class="fa-brands fa-github"></i></a>
@@ -292,56 +281,50 @@
               <a id="landingFounderLinkedin" href="#" class="founder-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
             </div>
           </div>
+        </div>
 
-          <div class="about-founder-info-col">
-            <div class="about-founder-name-row">
-              <h3 id="landingFounderName" class="about-founder-name">Nguyễn Viết Kha</h3>
-            </div>
-            <p id="landingFounderTitle" class="about-founder-title-text">Sinh viên CNTT &middot; HUTECH, TP.HCM</p>
-            <p id="landingFounderBio" class="about-founder-bio">
-              Mình là sinh viên CNTT tại HUTECH, tự làm <strong>English Kha Master</strong> như một dự án cá nhân với mong muốn có một nơi ôn đọc hiểu IELTS và tiếng Anh tiểu học gọn nhẹ, dễ dùng và miễn phí cho mọi người.
-            </p>
+        <!-- Box D (7 cols, Quick-Launch Workspace Tiles) -->
+        <div class="bento-box bento-span-7 bento-launch-box">
+          <div>
+            <div class="bento-kicker">04 · Truy cập nhanh</div>
+            <h2 class="bento-title">Mở trực tiếp công cụ học tập</h2>
+          </div>
 
-            <div class="about-founder-info-grid">
-              <div class="about-info-item">
-                <div class="about-info-label">Khởi tạo</div>
-                <div id="landingFounderEstablished" class="about-info-value">2024 &middot; Dự án cá nhân tại TP.HCM</div>
+          <div class="quick-tiles-grid">
+            <button class="quick-tile-btn" onclick="navigateTo('learn');setTimeout(()=>selectSkill('reading'),100)">
+              <div>
+                <span class="quick-tile-title">Luyện Reading</span>
+                <span class="quick-tile-sub">Đọc hiểu &amp; tách từ mới</span>
               </div>
-              <div class="about-info-item">
-                <div class="about-info-label">Mục đích</div>
-                <div id="landingFounderPurpose" class="about-info-value">Hỗ trợ tự ôn IELTS &amp; Tiếng Anh Tiểu học miễn phí</div>
-              </div>
-              <div class="about-info-item">
-                <div class="about-info-label">Công nghệ</div>
-                <div id="landingFounderTech" class="about-info-value">HTML/CSS/JS &middot; Firebase &middot; Gemini API &middot; Web Speech</div>
-              </div>
-              <div class="about-info-item">
-                <div class="about-info-label">Trạng thái dự án</div>
-                <div id="landingFounderVision" class="about-info-value">Đang hoàn thiện &amp; bổ sung bài học thường xuyên</div>
-              </div>
-            </div>
+              <i class="fa-solid fa-arrow-right quick-tile-arrow"></i>
+            </button>
 
-            <span id="landingFounderCreatedFrom" hidden>Dự án cá nhân sinh viên</span>
-            <span id="landingFounderMission" hidden>Chia sẻ công cụ tự học tiếng Anh miễn phí</span>
+            <button class="quick-tile-btn" onclick="navigateTo('learn');setTimeout(()=>selectSkill('listening'),100)">
+              <div>
+                <span class="quick-tile-title">Luyện Listening</span>
+                <span class="quick-tile-sub">Nghe mẫu &amp; transcript</span>
+              </div>
+              <i class="fa-solid fa-arrow-right quick-tile-arrow"></i>
+            </button>
 
-            <blockquote class="about-founder-quote">
-              <span id="landingFounderQuoteText">Mình xây dựng trang web này từ chính nhu cầu tự học mỗi ngày: dán đoạn văn tiếng Anh để lọc từ mới, lật flashcard ôn lại từ hay quên và làm vài câu quiz kiểm tra nhanh.</span>
-              <footer id="landingFounderQuoteAuthor">&mdash; Nguyễn Viết Kha, Sinh viên CNTT HUTECH</footer>
-            </blockquote>
+            <button class="quick-tile-btn" onclick="startQuickStudySession()">
+              <div>
+                <span class="quick-tile-title">Ôn nhanh 5 câu Quiz</span>
+                <span class="quick-tile-sub">Trắc nghiệm ngẫu nhiên</span>
+              </div>
+              <i class="fa-solid fa-arrow-right quick-tile-arrow"></i>
+            </button>
+
+            <button class="quick-tile-btn" onclick="navigateTo('leaderboard')">
+              <div>
+                <span class="quick-tile-title">Bảng xếp hạng XP</span>
+                <span class="quick-tile-sub">Theo dõi thời gian học</span>
+              </div>
+              <i class="fa-solid fa-arrow-right quick-tile-arrow"></i>
+            </button>
           </div>
         </div>
-      </section>
 
-      <!-- 5. Bottom CTA Strip -->
-      <section class="landing-cta-strip">
-        <div>
-          <h2>Bắt đầu buổi học hôm nay</h2>
-          <p>Chọn một bài đọc sẵn có theo cấp độ của bạn hoặc tự dán đoạn văn tiếng Anh để tạo bài mới.</p>
-        </div>
-        <div class="row-wrap">
-          <button class="btn-primary" onclick="navigateTo('learn')">Vào trang học bài <i class="fa-solid fa-arrow-right"></i></button>
-          <button class="btn-secondary" onclick="navigateTo('explore')">Xem bài cộng đồng</button>
-        </div>
       </section>
 
     </div>
