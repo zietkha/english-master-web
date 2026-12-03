@@ -1694,14 +1694,11 @@ async function callGeminiDirect(customKey, contents, onProgress) {
   // 2. Danh sách các mô hình Gemini xếp theo thứ tự ưu tiên:
   // Ít bị nghẽn tải nhất -> Siêu nhẹ (Flash-Lite) -> Tốc độ nhanh nhất -> Độ chính xác cao
   const prioritizedModels = [
-    'gemini-3.6-flash',          // Ưu tiên 1: Ít bị nghẽn tải nhất hiện tại, phản hồi siêu tốc & rất chuẩn xác
-    'gemini-3.5-flash-lite',     // Ưu tiên 2: Bản Flash-Lite siêu nhẹ, chuyên chống quá tải máy chủ
-    'gemini-3.1-flash-lite',     // Ưu tiên 3: Flash-Lite tối ưu tài nguyên thế hệ 3.1
-    'gemini-3.5-flash',          // Ưu tiên 4: Flash 3.5 cân bằng tốc độ và trí tuệ
-    'gemini-flash-lite-latest',  // Ưu tiên 5: Luôn trỏ tới Flash-Lite phiên bản mới nhất
-    'gemini-3.8-flash',          // Ưu tiên 6: Phiên bản flagship 3.8 (rất thông minh nhưng hay bị quá tải)
-    'gemini-3.7-flash',          // Ưu tiên 7: Phiên bản 3.7
-    'gemini-flash-latest'        // Ưu tiên 8: Flash tiêu chuẩn mới nhất
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
+    'gemini-flash-latest',
+    'gemini-2.0-flash-lite',
+    'gemini-flash-lite-latest'
   ];
 
   let lastStatus = 0;

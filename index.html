@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v10">
+  <link rel="stylesheet" href="styles.css?v=20261203-v11">
 </head>
 <body>
 
@@ -288,6 +288,11 @@
                   <h4>Học từ vựng &amp; nghe mẫu mỗi ngày</h4>
                   <p>Chủ đề gần gũi cho học sinh tiểu học, có nút nghe chậm 0.75x và câu đố kiểm tra ngắn.</p>
                 </div>
+                <ul class="promo-mini-list">
+                  <li><i class="fa-solid fa-circle-check"></i> 10 bài mẫu theo 5 khối lớp</li>
+                  <li><i class="fa-solid fa-circle-check"></i> Nghe phát âm chuẩn Anh – Mỹ</li>
+                  <li><i class="fa-solid fa-circle-check"></i> Cộng XP &amp; giữ chuỗi Streak</li>
+                </ul>
                 <button class="btn-secondary btn-sm" onclick="navigateTo('learn');setTimeout(()=>switchMode('tieuhoc'),100)">
                   Mở lớp Tiểu học <i class="fa-solid fa-arrow-right"></i>
                 </button>
@@ -299,8 +304,28 @@
                   <h4>Flashcard 3D &amp; Chấm phát âm</h4>
                   <p>Phân loại từ Cần ôn lại, Đang nhớ, Đã thuộc và đọc trực tiếp qua micro để đối chiếu âm tiết.</p>
                 </div>
+                <ul class="promo-mini-list">
+                  <li><i class="fa-solid fa-circle-check"></i> Thẻ lật 3D theo thuật toán SRS</li>
+                  <li><i class="fa-solid fa-circle-check"></i> Chấm điểm phát âm theo từng âm tiết</li>
+                  <li><i class="fa-solid fa-circle-check"></i> Bộ 5 câu Quiz ôn nhanh tức thì</li>
+                </ul>
                 <button class="btn-secondary btn-sm" onclick="startQuickStudySession()">
                   Ôn nhanh 5 câu Quiz <i class="fa-solid fa-bolt"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="promo-strip-card">
+              <div class="promo-strip-info">
+                <h4>Cộng đồng chia sẻ bài &amp; Trợ lý AI song hành</h4>
+                <p>Khám phá bài học do thành viên đăng, đua top bảng xếp hạng XP hoặc hỏi AI giải thích ngữ pháp 24/7.</p>
+              </div>
+              <div class="row-wrap">
+                <button class="btn-secondary btn-sm" onclick="navigateTo('leaderboard')">
+                  <i class="fa-solid fa-trophy"></i> Bảng xếp hạng
+                </button>
+                <button class="btn-primary btn-sm" onclick="toggleAssistantChat()">
+                  <i class="fa-solid fa-robot"></i> Hỏi Trợ lý AI
                 </button>
               </div>
             </div>

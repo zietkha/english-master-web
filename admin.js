@@ -1330,9 +1330,19 @@ async function handleAdminAiDraft() {
       level: mode === 'ielts' ? levelOrGrade : undefined
     };
 
+    let idToken = null;
+    try {
+      if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) {
+        idToken = await firebase.auth().currentUser.getIdToken(false);
+      }
+    } catch (te) {}
+
     const res = await fetch('/api/generate-lesson', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(idToken ? { 'Authorization': `Bearer ${idToken}` } : {})
+      },
       body: JSON.stringify(payload)
     });
 

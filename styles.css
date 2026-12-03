@@ -749,7 +749,7 @@ code, .font-mono { font-family: var(--font-mono); }
   display: grid;
   grid-template-columns: 370px 1fr;
   gap: 28px;
-  align-items: stretch;
+  align-items: start;
 }
 
 /* Upright Portrait Author Card with real physical shadow */
@@ -871,7 +871,6 @@ code, .font-mono { font-family: var(--font-mono); }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-  flex: 1;
 }
 
 .promo-card {
@@ -879,11 +878,10 @@ code, .font-mono { font-family: var(--font-mono); }
   border: 2px solid var(--border);
   border-radius: var(--r-md);
   box-shadow: 0 12px 24px rgba(11, 42, 82, 0.12), 5px 5px 0 var(--border);
-  padding: 22px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 [data-theme="dark"] .promo-card {
   background: #102D54;
@@ -894,6 +892,45 @@ code, .font-mono { font-family: var(--font-mono); }
 .promo-card--coral { border-top: 5px solid var(--coral); }
 .promo-card h4 { font-size: 1.08rem; font-weight: 800; margin-bottom: 6px; }
 .promo-card p { font-size: 0.88rem; color: var(--text-2); line-height: 1.55; }
+.promo-mini-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 4px 0 6px;
+}
+.promo-mini-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.promo-mini-list i { color: var(--teal); font-size: 0.8rem; flex-shrink: 0; }
+.promo-card--coral .promo-mini-list i { color: var(--coral); }
+.promo-card .btn-secondary { margin-top: auto; align-self: flex-start; }
+
+.promo-strip-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: 0 10px 22px rgba(11, 42, 82, 0.12), 5px 5px 0 var(--border);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+[data-theme="dark"] .promo-strip-card {
+  background: #102D54;
+  border-color: rgba(255, 253, 245, 0.32);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5), 5px 5px 0 #040F1E;
+}
+.promo-strip-info { display: flex; flex-direction: column; gap: 4px; max-width: 48ch; }
+.promo-strip-info h4 { font-size: 1rem; font-weight: 800; }
+.promo-strip-info p { font-size: 0.84rem; color: var(--text-2); }
 
 /* G. Final CTA Band */
 .final-cta-wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
@@ -1133,8 +1170,8 @@ code, .font-mono { font-family: var(--font-mono); }
 .speaking-phonetic { font-family: var(--font-mono); font-size: 0.92rem; color: var(--text-2); }
 .speaking-mic-area { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .speaking-mic-btn-wrapper { position: relative; width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; }
-.speaking-pulse-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--coral); opacity: 0; pointer-events: none; }
-.speaking-pulse-ring.active { opacity: 1; }
+.speaking-pulse-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--coral); opacity: 0; pointer-events: none; transition: opacity 0.2s var(--ease); }
+.speaking-pulse-ring.active, .speaking-pulse-ring.recording { opacity: 1; transform: scale(1.12); }
 .speaking-record-btn { width: 60px; height: 60px; border-radius: 50%; background: var(--blue); color: #FFFDF5; border: 2px solid var(--border); font-size: 1.35rem; cursor: pointer; box-shadow: var(--shadow-sm); }
 [data-theme="dark"] .speaking-record-btn { background: var(--yellow); color: #0B2A52; }
 .speaking-record-btn.recording { background: var(--coral); color: #0B2A52; }
