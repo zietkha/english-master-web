@@ -303,6 +303,10 @@ function applyFounderConfig(data) {
 }
 
 function navigateTo(viewName, updateHash = true) {
+  if (viewName === 'login') {
+    window.location.href = 'login.html';
+    return;
+  }
 
   state.currentView = viewName;
 
@@ -357,7 +361,22 @@ function applyMaintenanceModeFromFirestore(isOn) {
 
 function initAuthSession() {
   const cached = localStorage.getItem('english_master_current_user');
-  if (!cached && window.location.pathname.indexOf('login.html') === -1) {
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached);
+      // Reject any legacy fake/unverified local user IDs (e.g. u_gg_..., u_17...)
+      if (!parsed || !parsed.id || String(parsed.id).startsWith('u_')) {
+        localStorage.removeItem('english_master_current_user');
+        if (window.location.pathname.indexOf('login.html') === -1) {
+          window.location.href = 'login.html';
+          return;
+        }
+      }
+    } catch (e) {
+      localStorage.removeItem('english_master_current_user');
+    }
+  }
+  if (!localStorage.getItem('english_master_current_user') && window.location.pathname.indexOf('login.html') === -1) {
     window.location.href = 'login.html';
     return;
   }
@@ -500,14 +519,19 @@ async function handleGoogleSignIn() {
   if (state.auth) {
     try {
       const provider = new firebase.auth.GoogleAuthProvider();
-      await state.auth.signInWithPopup(provider);
-      showToast('🔑 Đăng nhập với Google thành công!');
+      provider.addScope('email');
+      provider.addScope('profile');
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const result = await state.auth.signInWithPopup(provider);
+      if (!result || !result.user) throw new Error('Chưa chọn tài khoản Google.');
+      await result.user.getIdToken(true);
+      showToast(`🔑 Đã xác thực Google: ${result.user.email}`);
       closeModal('loginModal');
       navigateTo('learn');
       setTimeout(openWelcomeHubModal, 400);
     } catch (err) {
       console.warn('Google sign-in error:', err);
-      showToast('❌ Đăng nhập Google thất bại: ' + (err.message || 'Thử lại sau'), 'danger');
+      showToast('❌ Đăng nhập Google thất bại: ' + (err.message || err.code || 'Thử lại sau'), 'danger');
     }
   } else {
     showToast('❌ Dịch vụ xác thực Google chưa sẵn sàng.', 'danger');
@@ -706,16 +730,13 @@ function initFirebaseAndStorage() {
         saveCurrentUserToStorage();
         updateAuthUi();
       } else {
-        const cached = localStorage.getItem('english_master_current_user');
-        if (!cached && window.location.pathname.indexOf('login.html') === -1) {
-          state.currentUser = null;
-          updateAuthUi();
+        // Strict Firebase Auth verification: if Firebase reports no signed-in user, clear any stale local cache
+        state.currentUser = null;
+        localStorage.removeItem('english_master_current_user');
+        updateAuthUi();
+        if (window.location.pathname.indexOf('login.html') === -1) {
           window.location.href = 'login.html';
           return;
-        }
-        if (cached) {
-          state.currentUser = JSON.parse(cached);
-          updateAuthUi();
         }
       }
     });
