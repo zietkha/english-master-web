@@ -371,6 +371,8 @@ function initAuthSession() {
           window.location.href = 'login.html';
           return;
         }
+      } else {
+        state.currentUser = parsed;
       }
     } catch (e) {
       localStorage.removeItem('english_master_current_user');
@@ -730,14 +732,16 @@ function initFirebaseAndStorage() {
         saveCurrentUserToStorage();
         updateAuthUi();
       } else {
-        // Strict Firebase Auth verification: if Firebase reports no signed-in user, clear any stale local cache
-        state.currentUser = null;
-        localStorage.removeItem('english_master_current_user');
-        updateAuthUi();
-        if (window.location.pathname.indexOf('login.html') === -1) {
-          window.location.href = 'login.html';
-          return;
-        }
+        // Wait briefly for Firebase Auth persistence hydration before concluding signed-out
+        setTimeout(() => {
+          if (state.auth && state.auth.currentUser) return;
+          state.currentUser = null;
+          localStorage.removeItem('english_master_current_user');
+          updateAuthUi();
+          if (window.location.pathname.indexOf('login.html') === -1) {
+            window.location.href = 'login.html';
+          }
+        }, 1200);
       }
     });
   }

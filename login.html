@@ -278,7 +278,15 @@
         console.warn('Firestore user profile sync error:', err);
       }
     }
-    setSecureSession({ ...user, role, streak }, isNew ? 'signup' : 'login');
+    setSecureSession({
+      uid: user.uid,
+      displayName: user.displayName,
+      email: user.email,
+      role,
+      streak,
+      xp: isNew ? 100 : undefined,
+      authProvider: 'google'
+    }, isNew ? 'signup' : 'login');
     const displayName = user.displayName || user.email.split('@')[0];
     toast(isNew ? `Đã đăng ký Google: ${user.email}` : `Đã xác thực Google: ${user.email}`, 'ok');
     showWelcomeModal(
@@ -312,6 +320,7 @@
       btn.disabled = true;
     }
     try {
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.addScope('email');
       provider.addScope('profile');
@@ -491,7 +500,15 @@
             try { await db.collection('login_logs').add({ uid: userCred.user.uid, name, email, type: 'login_email', timestamp: Date.now() }); } catch(e) {}
           } catch(e) {}
         }
-        setSecureSession({ ...userCred.user, displayName: name, role, streak, forcePasswordChange });
+        setSecureSession({
+          uid: userCred.user.uid,
+          displayName: name,
+          email: userCred.user.email || email,
+          role,
+          streak,
+          forcePasswordChange,
+          authProvider: 'email_password'
+        });
         toast('Đăng nhập thành công!', 'ok');
         showWelcomeModal('login', name, streak, () => { window.location.href = 'index.html?welcome=1'; }, email);
         return;
@@ -535,7 +552,14 @@
         const cred = await auth.createUserWithEmailAndPassword(email, pass);
         await cred.user.updateProfile({ displayName: name });
         await saveNewUser(cred.user.uid);
-        setSecureSession({ ...cred.user, displayName: name, role: 'learner', xp: 50 }, 'signup');
+        setSecureSession({
+          uid: cred.user.uid,
+          displayName: name,
+          email: cred.user.email || email,
+          role: 'learner',
+          xp: 50,
+          authProvider: 'email_password'
+        }, 'signup');
         toast('Tạo tài khoản thành công! (+50 XP)', 'ok');
         showWelcomeModal('signup', name, 1, () => { window.location.href = 'index.html?welcome=1'; }, email);
         return;
