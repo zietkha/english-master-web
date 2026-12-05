@@ -528,7 +528,13 @@ async function loadMetricsAndUsers() {
     initialList.unshift(rootAdmin);
   }
   adminState.allUsers = initialList;
-  renderAdminUserTable();
+  try {
+    renderAdminUserTable();
+  } catch (err) {
+    console.error('renderAdminUserTable initial error:', err);
+  }
+
+  initAdminLiveLoginLogs();
 
   // 2. Đồng bộ Firestore nếu có kết nối
   if (db) {
@@ -592,7 +598,11 @@ async function loadMetricsAndUsers() {
     }
   }
 
-  initAdminLiveLoginLogs();
+  try {
+    initAdminLiveLoginLogs();
+  } catch (err) {
+    console.warn('initAdminLiveLoginLogs error:', err);
+  }
 }
 
 let logsUnsubscribe = null;
@@ -732,6 +742,14 @@ function renderAdminUserTable() {
   }
 
   tbody.innerHTML = filtered.map(u => {
+    const safeUid = String(u.uid || u.id || 'unknown');
+    const safeName = String(u.name || 'Học viên');
+    const safeEmail = String(u.email || 'N/A');
+    const safeProvider = String(u.authProvider || 'Email & Mật khẩu');
+    const safeRegExact = String(u.registeredAtExact || 'Chưa ghi nhận');
+    const safeCreatedAgo = String(u.createdAtAgo || 'Mới tạo');
+    const safeLastLogin = String(u.lastLoginAtExact || 'Chưa ghi nhận');
+
     let statusBadge = `<span class="mode-badge" style="background:#dcfce7; color:#15803d; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Hoạt động</span>`;
     if (u.status === 'suspended') {
       statusBadge = `<span class="mode-badge" style="background:#fee2e2; color:#dc2626; font-weight:700;"><i class="fa-solid fa-lock"></i> Đã khóa</span>`;
@@ -739,18 +757,18 @@ function renderAdminUserTable() {
       statusBadge = `<span class="mode-badge" style="background:#fef3c7; color:#d97706; font-weight:700;"><i class="fa-solid fa-key"></i> Chờ đổi MK</span>`;
     }
 
-    const isSelf = adminState.authenticatedUser && adminState.authenticatedUser.email === u.email;
+    const isSelf = adminState.authenticatedUser && adminState.authenticatedUser.email === safeEmail;
 
     return `
       <tr>
         <td>
           <div style="font-weight: 700; color: var(--text-1); font-size: 0.88rem; display: flex; align-items: center; gap: 6px;">
-            <i class="fa-solid fa-circle-user" style="color: var(--blue);"></i> ${escapeHtml(u.name)}
+            <i class="fa-solid fa-circle-user" style="color: var(--blue);"></i> ${escapeHtml(safeName)}
           </div>
           <div style="font-size: 0.78rem; color: var(--primary); font-family: monospace; margin-top: 2px;">
-            <i class="fa-solid fa-envelope" style="font-size: 0.7rem; color: var(--text-muted);"></i> ${escapeHtml(u.email)}
+            <i class="fa-solid fa-envelope" style="font-size: 0.7rem; color: var(--text-muted);"></i> ${escapeHtml(safeEmail)}
           </div>
-          <div style="font-size: 0.68rem; color: var(--text-muted); font-family: monospace;">UID: ${escapeHtml(u.uid.substring(0, 12))}...</div>
+          <div style="font-size: 0.68rem; color: var(--text-muted); font-family: monospace;">UID: ${escapeHtml(safeUid.substring(0, 12))}...</div>
         </td>
         <td>
           <span class="mode-badge ${u.role === 'admin' ? 'ielts' : 'tieuhoc'}" style="font-size: 0.72rem; margin-bottom: 4px; display: inline-block;">
@@ -758,18 +776,18 @@ function renderAdminUserTable() {
           </span>
           <div>${statusBadge}</div>
           <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 3px;">
-            <i class="fa-solid ${u.authProvider.includes('Google') ? 'fa-brands fa-google' : 'fa-key'}"></i> ${u.authProvider}
+            <i class="${safeProvider.includes('Google') ? 'fa-brands fa-google' : 'fa-solid fa-key'}"></i> ${escapeHtml(safeProvider)}
           </div>
         </td>
         <td>
           <div style="font-size: 0.8rem; color: var(--text-1); font-weight: 700;">
-            <i class="fa-solid fa-calendar-plus" style="color: var(--success); font-size: 0.78rem;"></i> ĐK: ${u.registeredAtExact}
+            <i class="fa-solid fa-calendar-plus" style="color: var(--success); font-size: 0.78rem;"></i> ĐK: ${escapeHtml(safeRegExact)}
           </div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px;">
-            &rarr; (${u.createdAtAgo})
+            &rarr; (${escapeHtml(safeCreatedAgo)})
           </div>
           <div style="font-size: 0.78rem; color: var(--text-2);">
-            <i class="fa-solid fa-clock" style="color: var(--blue); font-size: 0.75rem;"></i> Vào gần nhất: <span style="font-weight:600;">${u.lastLoginAtExact}</span>
+            <i class="fa-solid fa-clock" style="color: var(--blue); font-size: 0.75rem;"></i> Vào gần nhất: <span style="font-weight:600;">${escapeHtml(safeLastLogin)}</span>
           </div>
         </td>
         <td>
@@ -787,14 +805,14 @@ function renderAdminUserTable() {
         </td>
         <td style="text-align: right;">
           <div class="row" style="gap: 5px; justify-content: flex-end; flex-wrap: wrap;">
-            <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" title="Gửi email link đặt lại mật khẩu" onclick="handleAdminSendResetEmail('${escapeJs(u.email)}')">
+            <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" title="Gửi email link đặt lại mật khẩu" onclick="handleAdminSendResetEmail('${escapeJs(safeEmail)}')">
               <i class="fa-solid fa-envelope"></i> Reset
             </button>
-            <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" title="Cấp mật khẩu tạm thời" onclick="handleAdminIssueTempPassword('${escapeJs(u.uid)}', '${escapeJs(u.email)}')">
+            <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" title="Cấp mật khẩu tạm thời" onclick="handleAdminIssueTempPassword('${escapeJs(safeUid)}', '${escapeJs(safeEmail)}')">
               <i class="fa-solid fa-key"></i> MK tạm
             </button>
             ${!isSelf ? `
-              <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; color: ${u.status === 'suspended' ? 'var(--success)' : 'var(--danger)'};" title="${u.status === 'suspended' ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}" onclick="handleAdminToggleUserStatus('${escapeJs(u.uid)}', '${u.status || 'active'}')">
+              <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; color: ${u.status === 'suspended' ? 'var(--success)' : 'var(--danger)'};" title="${u.status === 'suspended' ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}" onclick="handleAdminToggleUserStatus('${escapeJs(safeUid)}', '${u.status || 'active'}')">
                 <i class="fa-solid ${u.status === 'suspended' ? 'fa-lock-open' : 'fa-lock'}"></i> ${u.status === 'suspended' ? 'Mở' : 'Khóa'}
               </button>
             ` : ''}
