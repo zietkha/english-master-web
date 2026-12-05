@@ -549,6 +549,7 @@ async function loadMetricsAndUsers() {
           firestoreMap.set(doc.id, {
             id: doc.id,
             uid: doc.id,
+            username: d.username || '',
             email: d.email || 'N/A',
             name: d.name || 'Học viên',
             role: d.role || 'learner',
@@ -810,6 +811,7 @@ function renderAdminUserTable() {
         <td>
           <div style="font-weight: 700; color: var(--text-1); font-size: 0.88rem; display: flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-circle-user" style="color: var(--blue);"></i> ${escapeHtml(safeName)}
+            ${u.username ? `<span style="font-size:0.72rem;color:var(--text-3);font-family:monospace;">@${escapeHtml(u.username)}</span>` : ''}
           </div>
           <div style="font-size: 0.78rem; color: var(--primary); font-family: monospace; margin-top: 2px;">
             <i class="fa-solid fa-envelope" style="font-size: 0.7rem; color: var(--text-muted);"></i> ${escapeHtml(safeEmail)}

@@ -54,8 +54,8 @@
 
         <div class="panel auth-panel active" id="panel-login">
           <div class="form-group">
-            <label class="form-label" for="loginEmail">Email học viên</label>
-            <input type="email" id="loginEmail" class="form-input" autocomplete="email" placeholder="hocvien@gmail.com" required>
+            <label class="form-label" for="loginEmail">Tên đăng nhập hoặc Gmail</label>
+            <input type="text" id="loginEmail" class="form-input" autocomplete="username" placeholder="minhanh2026 hoặc hocvien@gmail.com" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="loginPass">Mật khẩu</label>
@@ -75,20 +75,25 @@
 
         <div class="panel auth-panel" id="panel-signup">
           <div class="form-group">
-            <label class="form-label" for="suName">Họ và tên</label>
-            <input type="text" id="suName" class="form-input" autocomplete="name" placeholder="Nguyễn Văn A" required>
+            <label class="form-label" for="suName">Họ tên hiển thị trong bài học</label>
+            <input type="text" id="suName" class="form-input" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh" required>
           </div>
           <div class="form-group">
-            <label class="form-label" for="suEmail">Email</label>
-            <input type="email" id="suEmail" class="form-input" autocomplete="email" placeholder="hocvien@gmail.com" required>
+            <label class="form-label" for="suUsername">Tên đăng nhập</label>
+            <input type="text" id="suUsername" class="form-input" autocomplete="username" placeholder="minhanh2026 (viết liền, không dấu)" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="suPass">Mật khẩu</label>
-            <input type="password" id="suPass" class="form-input" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required>
+            <input type="password" id="suPass" class="form-input" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required oninput="checkSignupPasswordMatch()">
           </div>
           <div class="form-group">
             <label class="form-label" for="suPass2">Xác nhận mật khẩu</label>
-            <input type="password" id="suPass2" class="form-input" autocomplete="new-password" placeholder="••••••••" required>
+            <input type="password" id="suPass2" class="form-input" autocomplete="new-password" placeholder="Nhập lại mật khẩu giống ở trên" required oninput="checkSignupPasswordMatch()">
+            <div id="suPassMatchHint" class="security-sub" style="margin-top:4px; min-height:16px;"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="suEmail">Gmail khôi phục</label>
+            <input type="email" id="suEmail" class="form-input" autocomplete="email" placeholder="hocvien@gmail.com (dùng khi quên mật khẩu)" required>
             <div class="field-error" id="signupErr"></div>
           </div>
           <button class="btn-primary btn-block" id="signupBtn"><span id="signupBtnText">Tạo tài khoản</span></button>
@@ -472,17 +477,51 @@
     btn.focus();
   }
 
+  function checkSignupPasswordMatch() {
+    const p1 = document.getElementById('suPass')?.value || '';
+    const p2 = document.getElementById('suPass2')?.value || '';
+    const hint = document.getElementById('suPassMatchHint');
+    if (!hint) return;
+    if (!p2) {
+      hint.textContent = '';
+      return;
+    }
+    if (p1 === p2) {
+      hint.style.color = 'var(--teal)';
+      hint.textContent = '✓ Mật khẩu xác nhận khớp';
+    } else {
+      hint.style.color = 'var(--danger)';
+      hint.textContent = '✕ Mật khẩu xác nhận chưa khớp';
+    }
+  }
+
   document.getElementById('loginBtn').addEventListener('click', async () => {
-    const email = document.getElementById('loginEmail').value.trim();
+    const loginIdentifier = document.getElementById('loginEmail').value.trim();
     const pass = document.getElementById('loginPass').value;
     const errEl = document.getElementById('loginErr');
     errEl.textContent = '';
-    if (!email || !pass) { errEl.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.'; return; }
+    if (!loginIdentifier || !pass) { errEl.textContent = 'Vui lòng nhập tên đăng nhập (hoặc Gmail) và mật khẩu.'; return; }
     const btn = document.getElementById('loginBtn');
     btn.disabled = true;
     document.getElementById('loginBtnText').textContent = 'Đang xác thực...';
     if (auth) {
       try {
+        let email = loginIdentifier;
+        if (!loginIdentifier.includes('@')) {
+          if (!db) {
+            errEl.textContent = 'Không thể tra cứu tên đăng nhập khi mất kết nối dữ liệu.';
+            btn.disabled = false; document.getElementById('loginBtnText').textContent = 'Đăng nhập';
+            return;
+          }
+          const unameLower = loginIdentifier.toLowerCase();
+          const snap = await db.collection('users').where('username', '==', unameLower).limit(1).get();
+          if (snap.empty || !snap.docs[0].data().email) {
+            errEl.textContent = 'Không tìm thấy tên đăng nhập này. Hãy kiểm tra lại hoặc nhập Gmail.';
+            btn.disabled = false; document.getElementById('loginBtnText').textContent = 'Đăng nhập';
+            return;
+          }
+          email = snap.docs[0].data().email;
+        }
         const userCred = await auth.signInWithEmailAndPassword(email, pass);
         let role = 'learner', name = userCred.user.displayName || email.split('@')[0], streak = 1, forcePasswordChange = false;
         if (db) {
@@ -530,22 +569,47 @@
 
   document.getElementById('signupBtn').addEventListener('click', async () => {
     const name = document.getElementById('suName').value.trim();
+    const rawUsername = (document.getElementById('suUsername')?.value || '').trim();
+    const username = rawUsername.toLowerCase();
     const email = document.getElementById('suEmail').value.trim();
     const pass = document.getElementById('suPass').value;
     const pass2 = document.getElementById('suPass2').value;
     const errEl = document.getElementById('signupErr');
     errEl.textContent = '';
-    if (!name || !email || !pass) { errEl.textContent = 'Vui lòng điền đầy đủ thông tin.'; return; }
+    if (!name || !username || !email || !pass || !pass2) {
+      errEl.textContent = 'Vui lòng điền đầy đủ cả 5 mục thông tin đăng ký.';
+      return;
+    }
+    if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
+      errEl.textContent = 'Tên đăng nhập dài 3–24 ký tự, chỉ gồm chữ thường, số hoặc . _ - (không dấu cách).';
+      return;
+    }
+    if (!email.includes('@')) {
+      errEl.textContent = 'Vui lòng nhập Gmail khôi phục hợp lệ.';
+      return;
+    }
     if (pass.length < 6) { errEl.textContent = 'Mật khẩu tối thiểu 6 ký tự.'; return; }
     if (pass !== pass2) { errEl.textContent = 'Mật khẩu xác nhận không khớp.'; return; }
     const btn = document.getElementById('signupBtn');
-    btn.disabled = true; document.getElementById('signupBtnText').textContent = 'Đang tạo tài khoản...';
+    btn.disabled = true; document.getElementById('signupBtnText').textContent = 'Đang kiểm tra & tạo tài khoản...';
+
+    if (db) {
+      try {
+        const dupSnap = await db.collection('users').where('username', '==', username).limit(1).get();
+        if (!dupSnap.empty) {
+          errEl.textContent = `Tên đăng nhập "${username}" đã có người dùng. Hãy chọn tên khác.`;
+          btn.disabled = false; document.getElementById('signupBtnText').textContent = 'Tạo tài khoản';
+          return;
+        }
+      } catch (e) {}
+    }
+
     const saveNewUser = async (uid) => {
       const now = Date.now(), formattedDate = new Date(now).toLocaleString('vi-VN');
       if (db) {
         try {
-          await db.collection('users').doc(uid).set({ name, email, role: 'learner', status: 'active', xp: 50, streak: 1, createdAt: now, registeredAtFormatted: formattedDate, lastLoginAt: now, loginCount: 1, authProvider: 'email_password', passwordSecurity: 'Google-Encrypted-Scrypt' });
-          await db.collection('login_logs').add({ uid, name, email, type: 'signup_email', timestamp: now, registeredAtFormatted: formattedDate });
+          await db.collection('users').doc(uid).set({ name, username, email, recoveryEmail: email, role: 'learner', status: 'active', xp: 50, streak: 1, createdAt: now, registeredAtFormatted: formattedDate, lastLoginAt: now, loginCount: 1, authProvider: 'email_password', passwordSecurity: 'Google-Encrypted-Scrypt' });
+          await db.collection('login_logs').add({ uid, name, username, email, type: 'signup_email', timestamp: now, registeredAtFormatted: formattedDate });
         } catch(e) {}
       }
     };
