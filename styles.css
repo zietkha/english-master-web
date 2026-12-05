@@ -1223,7 +1223,12 @@ code, .font-mono { font-family: var(--font-mono); }
 .welcome-hub-checkbox-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
 
 .onboarding-card { text-align: center; }
-.onboarding-icon { width: 50px; height: 50px; margin: 0 auto 14px; border-radius: var(--r-full); background: var(--yellow); color: #0B2A52; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+.onboarding-icon { width: 54px; height: 54px; margin: 0 auto 14px; border-radius: var(--r-full); background: var(--yellow); color: #0B2A52; border: 2px solid var(--border); box-shadow: 0 0 0 6px rgba(255, 199, 44, 0.22); display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+.welcome-auth-body { padding: 28px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.welcome-auth-body h3 { font-size: 1.28rem; font-weight: 900; line-height: 1.3; margin: 0; }
+.welcome-auth-body .card-subtitle { margin: 0; font-size: 0.96rem; line-height: 1.5; }
+.welcome-account-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: var(--r-full); background: var(--surface-2); border: 2px solid var(--border); font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--text-1); margin: 4px 0 8px; }
+.welcome-account-pill i { color: var(--teal); }
 .onboarding-steps-dots { display: flex; justify-content: center; gap: 6px; margin: 16px 0; }
 .step-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); }
 .step-dot.active { width: 26px; border-radius: var(--r-full); background: var(--yellow); }

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261205-v13">
+  <link rel="stylesheet" href="styles.css?v=20261205-v14">
 </head>
 <body>
 
@@ -108,12 +108,12 @@
 
   <div id="welcomeModal" class="modal-overlay">
     <div id="welcomeBox" class="modal-dialog modal-dialog--sm">
-      <div class="modal-body onboarding-card">
+      <div class="modal-body onboarding-card welcome-auth-body">
         <div id="welcomeEmoji" class="onboarding-icon"><i class="fa-solid fa-check"></i></div>
-        <h3 id="welcomeTitle">Đăng nhập thành công</h3>
-        <p id="welcomeDesc" class="card-subtitle form-group">Đang chuyển vào trang học bài...</p>
-        <div id="welcomeBadge" class="mode-badge form-group">+50 XP khởi đầu</div>
-        <button id="welcomeActionBtn" class="btn-primary btn-block">Vào trang học bài</button>
+        <h3 id="welcomeTitle">Đăng nhập thành công!</h3>
+        <p id="welcomeDesc" class="card-subtitle">Xin chào bạn!</p>
+        <div id="welcomeBadge" class="welcome-account-pill"><i class="fa-solid fa-sparkles"></i> <span>Sẵn sàng học bài</span></div>
+        <button id="welcomeActionBtn" class="btn-primary btn-block">Vào học ngay</button>
       </div>
     </div>
   </div>
@@ -432,32 +432,20 @@
     const desc = document.getElementById('welcomeDesc');
     const badge = document.getElementById('welcomeBadge');
     const btn = document.getElementById('welcomeActionBtn');
+    const displayName = name || (verifiedEmail ? verifiedEmail.split('@')[0] : 'bạn');
+
     if (type === 'signup' || type === 'signup_google') {
       emoji.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
-      title.textContent = type === 'signup_google' ? 'Đăng ký Google thành công!' : 'Tạo tài khoản thành công!';
-      desc.textContent = verifiedEmail
-        ? `Xin chào ${name || 'bạn'} (${verifiedEmail}) — Tài khoản Google của bạn đã được xác thực và khởi tạo trên hệ thống.`
-        : `Xin chào ${name || 'bạn'}, tài khoản của bạn đã được xác thực và tạo thành công.`;
-      badge.textContent = type === 'signup_google' ? '+100 XP khởi đầu · Đã xác thực Google' : '+50 XP khởi đầu';
-      btn.textContent = 'Xác nhận & Bắt đầu học';
-    } else if (type === 'existing_google') {
-      emoji.innerHTML = '<i class="fa-solid fa-user-check"></i>';
-      title.textContent = 'Tài khoản Google đã tồn tại';
-      desc.textContent = `Email ${verifiedEmail} đã được đăng ký trước đó. Hệ thống đã xác thực thành công cho ${name || 'bạn'}.`;
-      badge.textContent = `Đã xác thực Google · Chuỗi ${streak || 1} ngày`;
-      btn.textContent = 'Tiếp tục vào Trang chủ';
-    } else if (type === 'login_google') {
-      emoji.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
-      title.textContent = `Xác thực Google thành công!`;
-      desc.textContent = `Xin chào ${name || 'Học viên'} (${verifiedEmail}) — Bạn đã xác thực an toàn qua máy chủ Google.`;
-      badge.textContent = `Đã xác thực OAuth 2.0 · Chuỗi ${streak || 1} ngày`;
-      btn.textContent = 'Vào Trang chủ học tập';
+      title.textContent = 'Chúc mừng tạo tài khoản mới thành công!';
+      desc.textContent = `Chào mừng ${displayName} đến với English Kha Master!`;
+      badge.innerHTML = `<i class="fa-solid fa-gift"></i> <span>${type === 'signup_google' ? '+100 XP khởi đầu' : '+50 XP khởi đầu'}${verifiedEmail ? ' · ' + verifiedEmail : ''}</span>`;
+      btn.textContent = 'Bắt đầu học ngay';
     } else {
-      emoji.innerHTML = '<i class="fa-solid fa-book-open"></i>';
-      title.textContent = `Đăng nhập thành công!`;
-      desc.textContent = `Xin chào ${name || 'Học viên'}${verifiedEmail ? ' (' + verifiedEmail + ')' : ''}, phiên học của bạn đã sẵn sàng.`;
-      badge.textContent = `Chuỗi học ${streak || 1} ngày`;
-      btn.textContent = 'Vào Trang chủ học tập';
+      emoji.innerHTML = '<i class="fa-solid fa-hand-sparkles"></i>';
+      title.textContent = 'Đăng nhập thành công!';
+      desc.textContent = `Xin chào, ${displayName}!`;
+      badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${verifiedEmail ? verifiedEmail + ' · ' : ''}Chuỗi ${streak || 1} ngày</span>`;
+      btn.textContent = 'Vào học ngay';
     }
     modal.classList.add('active');
     modal.style.display = 'flex';
