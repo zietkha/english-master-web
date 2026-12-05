@@ -177,6 +177,12 @@
             <option value="suspended">Bị tạm khóa</option>
           </select>
           <button class="btn-secondary btn-sm" onclick="loadMetricsAndUsers()">Làm mới</button>
+          <button class="btn-secondary btn-sm" onclick="handleAdminKickAllSessions()" title="Đăng xuất toàn bộ phiên học viên cũ để yêu cầu đăng nhập lại">
+            <i class="fa-solid fa-right-from-bracket"></i> Kick phiên cũ
+          </button>
+          <button class="btn-secondary btn-sm" style="color:var(--danger);" onclick="handleAdminDeleteAllOldUsers()" title="Xóa toàn bộ tài khoản học viên cũ (giữ lại Admin)">
+            <i class="fa-solid fa-trash-can"></i> Xóa học viên cũ
+          </button>
         </div>
       </div>
 
@@ -639,6 +645,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="curriculum.js?v=20261203-v9"></script>
-  <script src="admin.js?v=20261205-v15"></script>
+  <script src="admin.js?v=20261205-v16"></script>
 </body>
 </html>

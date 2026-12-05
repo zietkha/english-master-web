@@ -147,6 +147,30 @@ exports.handler = async (event, context) => {
       };
     }
 
+    if (action === 'delete-user') {
+      if (!targetUid) {
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Missing targetUid' }) };
+      }
+      if (email === 'khasnlh@gmail.com') {
+        return { statusCode: 403, headers, body: JSON.stringify({ error: 'Không thể xóa tài khoản Quản trị viên gốc.' }) };
+      }
+      try {
+        await adminSdkInstance.auth().deleteUser(targetUid).catch(() => {});
+        await adminSdkInstance.firestore().collection('users').doc(targetUid).delete();
+      } catch (adminSdkErr) {
+        return {
+          statusCode: 500,
+          headers,
+          body: JSON.stringify({ error: 'Không thể xóa tài khoản: ' + adminSdkErr.message })
+        };
+      }
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({ success: true, message: 'Đã xóa tài khoản khỏi hệ thống.' })
+      };
+    }
+
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid action' }) };
   } catch (error) {
     return {

@@ -359,18 +359,43 @@ function applyMaintenanceModeFromFirestore(isOn) {
    2. User Auth & Session Engine
    ========================================================================== */
 
+const REQUIRED_SESSION_EPOCH = '20261205-v2';
+
+function forceKickToFreshLogin(reasonMsg = '') {
+  try {
+    localStorage.removeItem('english_master_current_user');
+    localStorage.removeItem('english_master_session_epoch');
+    localStorage.removeItem('english_master_session_login_at');
+    localStorage.removeItem('english_master_registered_users_list');
+    localStorage.removeItem('english_master_live_logs');
+  } catch (e) {}
+  state.currentUser = null;
+  if (state.auth && state.auth.currentUser) {
+    state.auth.signOut().catch(() => {});
+  }
+  if (reasonMsg) {
+    try { alert(reasonMsg); } catch (e) {}
+  }
+  if (window.location.pathname.indexOf('login.html') === -1) {
+    window.location.href = 'login.html';
+  }
+}
+
 function initAuthSession() {
+  const sessionEpoch = localStorage.getItem('english_master_session_epoch');
+  if (sessionEpoch !== REQUIRED_SESSION_EPOCH) {
+    forceKickToFreshLogin();
+    return;
+  }
+
   const cached = localStorage.getItem('english_master_current_user');
   if (cached) {
     try {
       const parsed = JSON.parse(cached);
       // Reject any legacy fake/unverified local user IDs (e.g. u_gg_..., u_17...)
       if (!parsed || !parsed.id || String(parsed.id).startsWith('u_')) {
-        localStorage.removeItem('english_master_current_user');
-        if (window.location.pathname.indexOf('login.html') === -1) {
-          window.location.href = 'login.html';
-          return;
-        }
+        forceKickToFreshLogin();
+        return;
       } else {
         state.currentUser = parsed;
       }
@@ -797,6 +822,14 @@ function initFirebaseAndStorage() {
             state.systemGeminiApiKey = data.geminiApiKey;
             localStorage.setItem('english_master_system_gemini_key', data.geminiApiKey);
           }
+          if (data.minSessionEpoch) {
+            const loginAt = parseInt(localStorage.getItem('english_master_session_login_at') || '0', 10);
+            const isAdminUser = state.currentUser && state.currentUser.email === 'khasnlh@gmail.com';
+            if (!isAdminUser && loginAt < Number(data.minSessionEpoch)) {
+              forceKickToFreshLogin('Phiên đăng nhập cũ đã hết hiệu lực. Vui lòng đăng nhập lại!');
+              return;
+            }
+          }
         }
       }, err => console.warn('Firestore system/config snapshot error:', err));
     } catch (e) { }
@@ -820,6 +853,11 @@ function initFirebaseAndStorage() {
         } else if (event.data?.type === 'SYSTEM_GEMINI_KEY_UPDATED') {
           state.systemGeminiApiKey = event.data.key;
           localStorage.setItem('english_master_system_gemini_key', event.data.key);
+        } else if (event.data?.type === 'FORCE_KICK_SESSIONS') {
+          const isAdminUser = state.currentUser && state.currentUser.email === 'khasnlh@gmail.com';
+          if (!isAdminUser) {
+            forceKickToFreshLogin('Phiên đăng nhập cũ đã bị đóng bởi Quản trị viên. Vui lòng đăng nhập lại!');
+          }
         }
       };
     }

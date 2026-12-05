@@ -126,6 +126,22 @@ export default async function handler(req, res) {
       });
     }
 
+    if (action === 'delete-user') {
+      if (!targetUid) {
+        return res.status(400).json({ error: 'Missing targetUid' });
+      }
+      if (email === 'khasnlh@gmail.com') {
+        return res.status(403).json({ error: 'Không thể xóa tài khoản Quản trị viên gốc.' });
+      }
+      try {
+        await adminSdkInstance.auth().deleteUser(targetUid).catch(() => {});
+        await adminSdkInstance.firestore().collection('users').doc(targetUid).delete();
+      } catch (adminSdkErr) {
+        return res.status(500).json({ error: 'Không thể xóa tài khoản: ' + adminSdkErr.message });
+      }
+      return res.status(200).json({ success: true, message: 'Đã xóa tài khoản khỏi hệ thống.' });
+    }
+
     return res.status(400).json({ error: 'Invalid management action' });
   } catch (error) {
     console.error('Admin management error:', error);

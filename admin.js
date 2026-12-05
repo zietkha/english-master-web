@@ -540,7 +540,7 @@ async function loadMetricsAndUsers() {
   if (db) {
     try {
       if (usersUnsubscribe) usersUnsubscribe();
-      usersUnsubscribe = db.collection(ADMIN_CONFIG.COLLECTIONS.USERS).onSnapshot(snap => {
+      usersUnsubscribe = db.collection(ADMIN_CONFIG.COLLECTIONS.USERS).onSnapshot(async snap => {
         const firestoreMap = new Map();
         snap.forEach(doc => {
           const d = doc.data();
@@ -581,6 +581,52 @@ async function loadMetricsAndUsers() {
             mergedList.push(loc);
             seenEmails.add(loc.email.toLowerCase());
           }
+        }
+
+        // Hydrate any legacy accounts found in login_logs or feedback if missing from users collection
+        try {
+          const [logSnap, fbSnap] = await Promise.all([
+            db.collection('login_logs').orderBy('timestamp', 'desc').limit(100).get().catch(() => null),
+            db.collection('feedback').limit(100).get().catch(() => null)
+          ]);
+          const hydrateLegacy = (uid, name, email, ts, providerLabel) => {
+            if (!email || email === 'N/A' || !email.includes('@')) return;
+            const lower = email.toLowerCase();
+            if (seenEmails.has(lower)) return;
+            seenEmails.add(lower);
+            mergedList.push({
+              id: uid || ('legacy_' + lower),
+              uid: uid || ('legacy_' + lower),
+              email,
+              name: name || email.split('@')[0],
+              role: isAdminEmail(email) ? 'admin' : 'learner',
+              status: 'active',
+              xp: 0,
+              streak: 1,
+              loginCount: 1,
+              authProvider: providerLabel || 'Tài khoản cũ',
+              passwordSecurity: 'Google-Encrypted-Scrypt',
+              forcePasswordChange: false,
+              registeredAtExact: ts ? new Date(ts).toLocaleString('vi-VN') : 'Lịch sử cũ',
+              createdAtAgo: ts ? formatTimeAgo(ts) : 'Từ lịch sử cũ',
+              lastLoginAtExact: ts ? new Date(ts).toLocaleString('vi-VN') : 'Lịch sử cũ',
+              lastLoginAtAgo: ts ? formatTimeAgo(ts) : 'Từ lịch sử cũ'
+            });
+          };
+          if (logSnap && !logSnap.empty) {
+            logSnap.forEach(d => {
+              const ld = d.data();
+              hydrateLegacy(ld.uid, ld.name, ld.email, ld.timestamp, (ld.type && ld.type.includes('google')) ? 'Google OAuth (Cũ)' : 'Email (Cũ)');
+            });
+          }
+          if (fbSnap && !fbSnap.empty) {
+            fbSnap.forEach(d => {
+              const fd = d.data();
+              hydrateLegacy(fd.userId, fd.userName, fd.userEmail || fd.contact, fd.createdAt, 'Từ phản hồi cũ');
+            });
+          }
+        } catch (legErr) {
+          console.warn('Legacy account hydration note:', legErr);
         }
 
         if (!mergedList.some(u => u.email === rootAdmin.email)) {
@@ -815,6 +861,9 @@ function renderAdminUserTable() {
               <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; color: ${u.status === 'suspended' ? 'var(--success)' : 'var(--danger)'};" title="${u.status === 'suspended' ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}" onclick="handleAdminToggleUserStatus('${escapeJs(safeUid)}', '${u.status || 'active'}')">
                 <i class="fa-solid ${u.status === 'suspended' ? 'fa-lock-open' : 'fa-lock'}"></i> ${u.status === 'suspended' ? 'Mở' : 'Khóa'}
               </button>
+              <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; color: var(--danger);" title="Xóa tài khoản này khỏi hệ thống" onclick="handleAdminDeleteUser('${escapeJs(safeUid)}', '${escapeJs(safeEmail)}')">
+                <i class="fa-solid fa-trash"></i> Xóa
+              </button>
             ` : ''}
           </div>
         </td>
@@ -939,6 +988,109 @@ function handleCopyTempPassword() {
   }).catch(() => {
     showToast('⚠️ Hãy bôi đen và sao chép thủ công nhé.');
   });
+}
+
+async function handleAdminKickAllSessions() {
+  if (!confirm('Đăng xuất (kick) toàn bộ phiên học viên đang mở web hoặc đã lưu trước đây để yêu cầu đăng nhập lại từ đầu?')) return;
+  const epochTs = Date.now();
+  try {
+    if (db) {
+      await Promise.all([
+        db.collection('system').doc('config').set({ minSessionEpoch: epochTs }, { merge: true }),
+        db.collection('settings').doc('config').set({ minSessionEpoch: epochTs }, { merge: true })
+      ]);
+    }
+    if ('BroadcastChannel' in window) {
+      new BroadcastChannel('english_master_realtime_sync').postMessage({ type: 'FORCE_KICK_SESSIONS', minSessionEpoch: epochTs });
+    }
+    showToast('⚡ Đã gửi lệnh kick toàn bộ phiên cũ! Tất cả học viên sẽ phải đăng nhập lại.');
+  } catch (err) {
+    showToast('❌ Lỗi khi kick phiên cũ: ' + (err.message || err), 'danger');
+  }
+}
+
+async function handleAdminDeleteUser(uid, email) {
+  if (!uid) return;
+  if (isAdminEmail(email)) {
+    showToast('⚠️ Không thể xóa tài khoản Quản trị viên gốc!', 'danger');
+    return;
+  }
+  if (!confirm(`Xóa vĩnh viễn tài khoản "${email || uid}" khỏi hệ thống quản lý?`)) return;
+
+  try {
+    let idToken = null;
+    try {
+      if (auth && auth.currentUser) idToken = await auth.currentUser.getIdToken(true);
+    } catch (e) {}
+
+    if (idToken && !String(uid).startsWith('legacy_') && !String(uid).startsWith('u_')) {
+      try {
+        await fetch('/api/admin/manage-user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+          body: JSON.stringify({ action: 'delete-user', targetUid: uid, email })
+        });
+      } catch (e) {}
+    }
+
+    if (db && !String(uid).startsWith('legacy_')) {
+      await db.collection('users').doc(uid).delete().catch(() => {});
+    }
+
+    adminState.allUsers = adminState.allUsers.filter(u => u.uid !== uid && u.email !== email);
+    saveLocalRegisteredUsers(adminState.allUsers.filter(u => !isAdminEmail(u.email)));
+    renderAdminUserTable();
+    showToast(`🗑️ Đã xóa tài khoản ${email || uid}!`);
+  } catch (err) {
+    showToast('❌ Lỗi xóa tài khoản: ' + (err.message || err), 'danger');
+  }
+}
+
+async function handleAdminDeleteAllOldUsers() {
+  const targets = adminState.allUsers.filter(u => !isAdminEmail(u.email));
+  if (targets.length === 0) {
+    showToast('Hiện không có tài khoản học viên nào để xóa.');
+    return;
+  }
+  if (!confirm(`Bạn có chắc muốn XÓA TOÀN BỘ ${targets.length} tài khoản học viên cũ (chỉ giữ lại Admin) và ép mọi người đăng nhập lại phiên mới?`)) return;
+
+  let idToken = null;
+  try {
+    if (auth && auth.currentUser) idToken = await auth.currentUser.getIdToken(true);
+  } catch (e) {}
+
+  for (const u of targets) {
+    if (idToken && u.uid && !String(u.uid).startsWith('legacy_') && !String(u.uid).startsWith('u_')) {
+      try {
+        await fetch('/api/admin/manage-user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+          body: JSON.stringify({ action: 'delete-user', targetUid: u.uid, email: u.email })
+        });
+      } catch (e) {}
+    }
+    if (db && u.uid && !String(u.uid).startsWith('legacy_')) {
+      await db.collection('users').doc(u.uid).delete().catch(() => {});
+    }
+  }
+
+  localStorage.removeItem('english_master_registered_users_list');
+  localStorage.removeItem('english_master_live_logs');
+  if (db) {
+    const epochTs = Date.now();
+    await Promise.all([
+      db.collection('system').doc('config').set({ minSessionEpoch: epochTs }, { merge: true }),
+      db.collection('settings').doc('config').set({ minSessionEpoch: epochTs }, { merge: true })
+    ]).catch(() => {});
+  }
+  if ('BroadcastChannel' in window) {
+    try { new BroadcastChannel('english_master_realtime_sync').postMessage({ type: 'FORCE_KICK_SESSIONS' }); } catch (e) {}
+  }
+
+  adminState.allUsers = adminState.allUsers.filter(u => isAdminEmail(u.email));
+  renderAdminUserTable();
+  renderLiveLogsList([]);
+  showToast(`🧹 Đã xóa ${targets.length} tài khoản cũ và kick toàn bộ phiên để đăng nhập lại!`);
 }
 
 function closeTempPasswordModal() {

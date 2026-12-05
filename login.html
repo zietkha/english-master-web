@@ -430,6 +430,8 @@
       badges: ['first_lesson'], bookmarks: []
     };
     localStorage.setItem('english_master_current_user', JSON.stringify(safeProfile));
+    localStorage.setItem('english_master_session_epoch', '20261205-v2');
+    localStorage.setItem('english_master_session_login_at', String(Date.now()));
     localStorage.setItem('eng-app-username', safeProfile.name);
     recordUserLocally({ ...user, ...safeProfile }, activityType);
   }
