@@ -1732,7 +1732,7 @@ async function callGeminiDirect(customKey, contents, onProgress) {
 
   // 1. If we already found the working configuration for this key, call it directly!
   if (cachedGeminiEndpoint && cachedGeminiEndpoint.key === cleanKey) {
-    if (onProgress) onProgress(`Đang trò chuyện cùng ${cachedGeminiEndpoint.model}...`);
+    if (onProgress) onProgress('Đang kết nối với Trợ lý AI... bạn đợi xíu nhé, câu trả lời hay sắp ra rồi!');
     try {
       const res = await fetchWithTimeout(cachedGeminiEndpoint.url, {
         method: 'POST',
@@ -1773,9 +1773,15 @@ async function callGeminiDirect(customKey, contents, onProgress) {
 
     if (onProgress) {
       if (i === 0) {
-        onProgress(`Đang kết nối ${modelName} (nhanh & ổn định nhất)...`);
+        onProgress('Đang kết nối với Trợ lý AI... bạn đợi chút nha, trợ lý đang chuẩn bị câu trả lời thật dễ hiểu cho bạn!');
       } else {
-        onProgress(`Mô hình trước quá tải, tự động chuyển sang ${modelName}...`);
+        const friendlyWaitingMessages = [
+          'Đang kết nối với Trợ lý AI... bạn chăm chỉ quá, đợi AI suy nghĩ thêm vài giây nhé!',
+          'Trợ lý AI đang chọn cách giải thích hay và dễ nhớ nhất cho bạn, chờ xíu nha!',
+          'Sắp xong rồi! Trợ lý AI đang hoàn thiện câu trả lời chuẩn chỉnh cho bạn đây...',
+          'Đang tổng hợp kiến thức thật gọn gàng cho học viên siêu chăm chỉ, đợi thêm chút xíu nhé!'
+        ];
+        onProgress(friendlyWaitingMessages[(i - 1) % friendlyWaitingMessages.length]);
       }
     }
 
