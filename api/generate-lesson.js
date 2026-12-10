@@ -1,86 +1,103 @@
-// Vercel serverless function — runs on server, keeps API key secure.
-// Supports mode, grade (1-5), level (A1-C2), skill (reading, listening, writing, speaking)
-// FIX BUG-004: Rate limiting — max 30 lần/ngày/user, xác thực bằng Firebase ID token
+// Vercel Serverless Function — Generate Lesson (hardened Phase 5)
+import admin from 'firebase-admin';
 
 const AI_DAILY_LIMIT = 30;
+let adminInitialized = false;
 
-async function verifyTokenAndCheckRateLimit(req) {
-  const authHeader = req.headers.authorization || '';
-  const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-  if (!idToken) return { error: 'Không có token xác thực.', status: 401 };
-
-  if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
-    return { uid: 'anonymous', skipRateLimit: true };
-  }
-
-  let admin, decodedToken;
-  try {
-    admin = await import('firebase-admin');
-    if (!admin.default.apps.length) {
-      admin.default.initializeApp({
-        credential: admin.default.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))
+function getAdmin() {
+  if (!adminInitialized) {
+    if (!process.env.FIREBASE_SERVICE_ACCOUNT) return null;
+    if (!admin.apps.length) {
+      admin.initializeApp({
+        credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))
       });
     }
-    decodedToken = await admin.default.auth().verifyIdToken(idToken);
-  } catch (e) {
-    return { error: 'Token không hợp lệ: ' + e.message, status: 401 };
+    adminInitialized = true;
+  }
+  return admin;
+}
+
+function resolveCorsOrigin(reqOrigin) {
+  const allowed = (process.env.ALLOWED_ORIGIN || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  if (allowed.length === 0) return '';
+  if (reqOrigin && allowed.includes(reqOrigin)) return reqOrigin;
+  return allowed[0];
+}
+
+async function verifyAndRateLimit(req) {
+  const authHeader = req.headers.authorization || '';
+  const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!idToken) return { status: 401, error: 'Vui lòng đăng nhập để tạo bài học bằng AI.' };
+
+  const adminSdk = getAdmin();
+  if (!adminSdk) {
+    console.error('Missing FIREBASE_SERVICE_ACCOUNT env');
+    return { status: 500, error: 'Hệ thống xác thực máy chủ chưa được cấu hình.' };
   }
 
-  const uid = decodedToken.uid;
-  const today = new Date().toISOString().slice(0, 10);
+  let uid;
+  try {
+    const decoded = await adminSdk.auth().verifyIdToken(idToken);
+    uid = decoded.uid;
+  } catch (err) {
+    console.warn('verifyIdToken failed:', err.code || err.message);
+    return { status: 401, error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' };
+  }
+
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const limitRef = adminSdk.firestore().collection('rate_limits').doc(`${uid}_${today}`);
 
   try {
-    const userRef = admin.default.firestore().collection('users').doc(uid);
-    const doc = await userRef.get();
-    const data = doc.exists ? doc.data() : {};
-
-    const lastCallDate = data.aiLastCallDate || '';
-    const callsToday = lastCallDate === today ? (data.aiCallsToday || 0) : 0;
-
-    if (callsToday >= AI_DAILY_LIMIT) {
-      return { error: `Bạn đã dùng hết ${AI_DAILY_LIMIT} lượt AI hôm nay. Vui lòng thử lại vào ngày mai.`, status: 429 };
+    const allowed = await adminSdk.firestore().runTransaction(async (tx) => {
+      const snap = await tx.get(limitRef);
+      const count = snap.exists ? (snap.data().count || 0) : 0;
+      if (count >= AI_DAILY_LIMIT) return false;
+      tx.set(limitRef, { uid, date: today, count: count + 1, updatedAt: Date.now() }, { merge: true });
+      return true;
+    });
+    if (!allowed) {
+      return { status: 429, error: `Bạn đã dùng hết ${AI_DAILY_LIMIT} lượt AI hôm nay. Vui lòng thử lại vào ngày mai.` };
     }
-
-    await userRef.set({
-      aiCallsToday: callsToday + 1,
-      aiLastCallDate: today
-    }, { merge: true });
-  } catch (e) {
-    console.warn('Rate limit check error:', e.message);
+  } catch (err) {
+    console.error('Rate limit transaction error:', err);
+    return { status: 500, error: 'Không thể kiểm tra giới hạn sử dụng. Vui lòng thử lại.' };
   }
 
   return { uid };
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+  const corsOrigin = resolveCorsOrigin(req.headers.origin);
+  if (corsOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', corsOrigin);
+    res.setHeader('Vary', 'Origin');
   }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-  // BUG-004 FIX
-  const rateLimitResult = await verifyTokenAndCheckRateLimit(req);
-  if (rateLimitResult.error && !rateLimitResult.skipRateLimit) {
-    return res.status(rateLimitResult.status || 400).json({ error: rateLimitResult.error });
-  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Phương thức không được hỗ trợ.' });
+
+  const authCheck = await verifyAndRateLimit(req);
+  if (authCheck.error) return res.status(authCheck.status).json({ error: authCheck.error });
 
   const { material, mode = 'ielts', grade, level, skill = 'reading' } = req.body || {};
   if (!material || typeof material !== 'string') {
-    return res.status(400).json({ error: 'Thiếu nội dung tài liệu hoặc chủ đề (material).' });
+    return res.status(400).json({ error: 'Thiếu nội dung tài liệu hoặc chủ đề.' });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: 'Server chưa cấu hình GEMINI_API_KEY.' });
+    console.error('Missing GEMINI_API_KEY env');
+    return res.status(500).json({ error: 'Dịch vụ AI tạm thời chưa sẵn sàng.' });
   }
 
-  let levelDesc = '';
-  if (mode === 'tieuhoc') {
-    const g = grade ? `Lớp ${grade}` : 'Tiểu học (Lớp 1-5)';
-    levelDesc = `dành cho học sinh Tiểu học Việt Nam (${g}), kỹ năng ${skill.toUpperCase()}. Từ vựng quen thuộc, giải nghĩa tiếng Việt đơn giản, câu hỏi ngắn gọn thân thiện`;
-  } else {
-    const l = level ? `Band ${level}` : 'IELTS (B1-C1)';
-    levelDesc = `dành cho học viên luyện thi IELTS (${l}), kỹ năng ${skill.toUpperCase()}. Bài đọc/nghe chuẩn format học thuật, từ vựng theo chủ đề kèm loại từ và phiên âm IPA, câu hỏi đọc hiểu tư duy`;
-  }
+  const levelDesc = mode === 'tieuhoc'
+    ? `dành cho học sinh Tiểu học Việt Nam (${grade ? `Lớp ${grade}` : 'Lớp 1-5'}), kỹ năng ${String(skill).toUpperCase()}`
+    : `dành cho học viên luyện thi IELTS (${level ? `Band ${level}` : 'B1-C1'}), kỹ năng ${String(skill).toUpperCase()}`;
 
   const prompt = `Bạn là chuyên gia giảng dạy tiếng Anh của nền tảng English Kha Master.
 Dựa trên tài liệu/chủ đề sau, hãy biên soạn một bài học chuẩn theo yêu cầu: ${levelDesc}.
@@ -90,67 +107,57 @@ TÀI LIỆU / CHỦ ĐỀ:
 ${material.slice(0, 6000)}
 """
 
-Trả về DUY NHẤT một JSON object hợp lệ (không markdown backticks, không giải thích ngoài JSON) theo đúng cấu trúc sau:
+Trả về DUY NHẤT một JSON object hợp lệ (không markdown backticks, không giải thích ngoài JSON):
 {
   "title": "Tiêu đề bài học ngắn gọn súc tích",
-  "originalContent": "Đoạn văn đọc hiểu hoặc bài transcript nghe tiếng Anh hoàn chỉnh (khoảng 120-250 từ cho tiểu học, 250-450 từ cho IELTS)",
-  "summary": "Tóm tắt nội dung bài học bằng tiếng Việt (3-5 câu)",
-  "vocab": [
-    {
-      "word": "từ vựng tiếng Anh",
-      "pos": "n/v/adj/adv",
-      "phonetics": "/phiên âm IPA/",
-      "meaning": "nghĩa tiếng Việt chính xác",
-      "example": "ví dụ câu ngắn gọn có chứa từ vựng"
-    }
-  ],
-  "quiz": [
-    {
-      "question": "Câu hỏi trắc nghiệm kiểm tra độ hiểu bài",
-      "options": ["Lựa chọn A", "Lựa chọn B", "Lựa chọn C", "Lựa chọn D"],
-      "answer": 0,
-      "explanation": "Giải thích ngắn gọn tại sao chọn đáp án này bằng tiếng Việt"
-    }
-  ]
+  "originalContent": "Đoạn văn tiếng Anh hoàn chỉnh",
+  "summary": "Tóm tắt nội dung bằng tiếng Việt (3-5 câu)",
+  "vocab": [{ "word": "...", "pos": "n/v/adj/adv", "phonetics": "/.../", "meaning": "...", "example": "..." }],
+  "quiz": [{ "question": "...", "options": ["A", "B", "C", "D"], "answer": 0, "explanation": "..." }]
 }
-(Yêu cầu: chính xác 5 mục vocab chất lượng và 4-5 câu hỏi quiz; "answer" là số nguyên từ 0 đến 3 tương ứng vị trí trong options)`;
+(Yêu cầu: 5 mục vocab chất lượng và 4-5 câu quiz; answer từ 0 đến 3)`;
 
   try {
-    const model = 'gemini-2.0-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-2.0-flash-lite'];
+    let geminiData = null;
 
-    const geminiRes = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.5
+    for (const model of modelsToTry) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const geminiRes = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.5 }
+          })
+        });
+        if (geminiRes.ok) {
+          geminiData = await geminiRes.json();
+          break;
         }
-      })
-    });
-
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      return res.status(502).json({ error: 'Gemini API lỗi: ' + errText.slice(0, 300) });
+      } catch (err) {
+        console.warn(`Gemini model ${model} failed:`, err.message);
+      }
     }
 
-    const geminiData = await geminiRes.json();
+    if (!geminiData) {
+      return res.status(502).json({ error: 'Dịch vụ AI đang bận. Vui lòng thử lại sau.' });
+    }
+
     const text = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      return res.status(502).json({ error: 'Gemini không trả về nội dung hợp lệ.' });
-    }
+    if (!text) return res.status(502).json({ error: 'Không nhận được nội dung bài học hợp lệ.' });
 
     let parsed;
     try {
       parsed = JSON.parse(text);
     } catch (e) {
-      return res.status(502).json({ error: 'Không parse được JSON từ Gemini.' });
+      console.error('JSON parse error from Gemini:', e);
+      return res.status(502).json({ error: 'Không thể xử lý dữ liệu bài học từ AI.' });
     }
-
     return res.status(200).json(parsed);
   } catch (err) {
-    return res.status(500).json({ error: 'Lỗi server: ' + err.message });
+    console.error('Generate lesson server error:', err);
+    return res.status(500).json({ error: 'Có lỗi xảy ra khi tạo bài học.' });
   }
 }

@@ -2,7 +2,7 @@
 function syncLessonsFromFirestore() {
   if (!state.db) return;
   try {
-    state.db.collection('lessons_ielts').onSnapshot(snap => {
+    state.db.collection('lessons_ielts').limit(50).onSnapshot(snap => {
       if (!snap.empty) {
         const firestoreIelts = [];
         snap.forEach(doc => firestoreIelts.push({ id: doc.id, ...doc.data() }));
@@ -26,7 +26,7 @@ function syncLessonsFromFirestore() {
       updateRealPlatformStats();
     });
 
-    state.db.collection('lessons_tieuhoc').onSnapshot(snap => {
+    state.db.collection('lessons_tieuhoc').limit(50).onSnapshot(snap => {
       if (!snap.empty) {
         const firestoreTieuhoc = [];
         snap.forEach(doc => firestoreTieuhoc.push({ id: doc.id, ...doc.data() }));
@@ -812,7 +812,7 @@ function initFirebaseAndStorage() {
   if (state.db) {
     ['ielts', 'tieuhoc'].forEach(m => {
       const colRef = state.db.collection('lessons_' + m);
-      colRef.orderBy('createdAt', 'desc').onSnapshot(snap => {
+      colRef.orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
         if (!snap.empty) {
           state.lessons[m] = snap.docs.map(d => ({
             id: d.id,
@@ -1739,7 +1739,8 @@ function handleSaveGeminiKey() {
 }
 
 // Built-in Default Key (Base64 encoded to protect against GitHub Push Protection)
-const BUILTIN_GEMINI_KEY = atob('QVEuQWI4Uk42TGg1dXhKNFdTamRLV2VJZW5wZFRpSXVDR3BCQVVKU2txOURaRWZNOTVWRWc=');
+// Phase 5: Không nhúng cứng Gemini API Key ở client; ưu tiên endpoint server /api/ai-chat & /api/generate-lesson
+const BUILTIN_GEMINI_KEY = '';
 
 // Cached working endpoint to eliminate latency on subsequent calls
 let cachedGeminiEndpoint = null;

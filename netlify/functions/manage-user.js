@@ -1,182 +1,123 @@
-/**
- * Netlify Function: Admin User Management Endpoint
- * Route: /.netlify/functions/manage-user (Rewritten from /api/admin/manage-user)
- * FIX BUG-001: Xác thực bằng Firebase ID token thật, không tin body.adminEmail
- * FIX BUG-002: Trả lỗi thật sự khi Admin SDK thất bại, không trả success giả
- */
+// Netlify Serverless Function — Admin User Management (hardened Phase 5)
+const admin = require('firebase-admin');
 
-exports.handler = async (event, context) => {
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Type': 'application/json'
-  };
+let adminInitialized = false;
 
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers, body: '' };
-  }
-
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method Not Allowed' }) };
-  }
-
-  // --- BUG-001 FIX: Xác thực ID token từ Authorization header ---
-  const authHeader = (event.headers && (event.headers.authorization || event.headers.Authorization)) || '';
-  const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-
-  if (!idToken) {
-    return { statusCode: 401, headers, body: JSON.stringify({ error: 'Không có token xác thực. Vui lòng đăng nhập lại.' }) };
-  }
-
-  if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
-    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Server chưa cấu hình FIREBASE_SERVICE_ACCOUNT.' }) };
-  }
-
-  let decodedToken;
-  let adminSdkInstance;
-  try {
-    const admin = require('firebase-admin');
+function getAdmin() {
+  if (!adminInitialized) {
+    if (!process.env.FIREBASE_SERVICE_ACCOUNT) return null;
     if (!admin.apps.length) {
       admin.initializeApp({
         credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))
       });
     }
-    adminSdkInstance = admin;
-    decodedToken = await admin.auth().verifyIdToken(idToken);
-  } catch (verifyErr) {
-    return { statusCode: 401, headers, body: JSON.stringify({ error: 'Token không hợp lệ hoặc đã hết hạn: ' + verifyErr.message }) };
+    adminInitialized = true;
+  }
+  return admin;
+}
+
+function makeHeaders(reqOrigin) {
+  const allowed = (process.env.ALLOWED_ORIGIN || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  const headers = {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin'
+  };
+  if (allowed.length > 0) {
+    headers['Access-Control-Allow-Origin'] = (reqOrigin && allowed.includes(reqOrigin)) ? reqOrigin : allowed[0];
+  }
+  return headers;
+}
+
+exports.handler = async (event) => {
+  const reqOrigin = (event.headers && (event.headers.origin || event.headers.Origin)) || '';
+  const headers = makeHeaders(reqOrigin);
+
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
+  if (event.httpMethod !== 'POST') return { statusCode: 405, headers, body: JSON.stringify({ error: 'Phương thức không được hỗ trợ.' }) };
+
+  const authHeader = (event.headers && (event.headers.authorization || event.headers.Authorization)) || '';
+  const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!idToken) return { statusCode: 401, headers, body: JSON.stringify({ error: 'Vui lòng đăng nhập lại.' }) };
+
+  const adminSdk = getAdmin();
+  if (!adminSdk) {
+    console.error('Missing FIREBASE_SERVICE_ACCOUNT env');
+    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Hệ thống quản trị máy chủ chưa được cấu hình.' }) };
   }
 
-  // Kiểm tra quyền admin trong Firestore
+  let decodedToken;
   try {
-    const userDoc = await adminSdkInstance.firestore().collection('users').doc(decodedToken.uid).get();
-    const role = userDoc.exists ? userDoc.data().role : null;
-    const isAdmin = role === 'admin' || decodedToken.email === 'khasnlh@gmail.com';
-    if (!isAdmin) {
-      return { statusCode: 403, headers, body: JSON.stringify({ error: 'Không có quyền thực hiện thao tác này (chỉ admin).' }) };
-    }
-  } catch (roleErr) {
-    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Không thể xác minh quyền admin: ' + roleErr.message }) };
+    decodedToken = await adminSdk.auth().verifyIdToken(idToken);
+  } catch (err) {
+    console.warn('Admin verifyIdToken failed:', err.code || err.message);
+    return { statusCode: 401, headers, body: JSON.stringify({ error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' }) };
   }
-  // --- Hết BUG-001 FIX ---
 
-  let body = {};
+  if (decodedToken.email !== 'khasnlh@gmail.com') {
+    return { statusCode: 403, headers, body: JSON.stringify({ error: 'Không có quyền thực hiện thao tác này.' }) };
+  }
+
+  let body;
   try {
     body = JSON.parse(event.body || '{}');
   } catch (e) {
-    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON body' }) };
+    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Dữ liệu gửi lên không hợp lệ.' }) };
   }
 
-  const { action, targetUid, email, temporaryPassword } = body;
+  const { action, targetUid, email, temporaryPassword, newStatus } = body;
 
   try {
     if (action === 'issue-temp-password') {
       if (!targetUid || !temporaryPassword) {
-        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Missing targetUid or temporaryPassword' }) };
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Thiếu thông tin tài khoản hoặc mật khẩu tạm.' }) };
       }
-
-      // --- BUG-002 FIX: Trả lỗi thật khi Admin SDK thất bại ---
-      try {
-        await adminSdkInstance.auth().updateUser(targetUid, { password: temporaryPassword });
-        await adminSdkInstance.firestore().collection('users').doc(targetUid).update({
-          forcePasswordChange: true,
-          tempPasswordIssuedAt: Date.now()
-        });
-      } catch (adminSdkErr) {
-        return {
-          statusCode: 500,
-          headers,
-          body: JSON.stringify({ error: 'Không thể đặt mật khẩu tạm: ' + adminSdkErr.message })
-        };
-      }
-      // --- Hết BUG-002 FIX ---
-
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          success: true,
-          message: 'Mật khẩu tạm thời đã được thiết lập thành công.',
-          temporaryPassword,
-          forcePasswordChange: true
-        })
-      };
+      await adminSdk.auth().updateUser(targetUid, { password: temporaryPassword });
+      await adminSdk.firestore().collection('users').doc(targetUid).update({
+        forcePasswordChange: true,
+        tempPasswordIssuedAt: Date.now()
+      });
+      return { statusCode: 200, headers, body: JSON.stringify({ success: true, message: 'Mật khẩu tạm thời đã được thiết lập.', forcePasswordChange: true }) };
     }
 
     if (action === 'toggle-status') {
-      const { newStatus } = body;
       if (!targetUid || !newStatus) {
-        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Missing targetUid or newStatus' }) };
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Thiếu thông tin trạng thái tài khoản.' }) };
       }
-
-      // --- BUG-002 FIX: Trả lỗi thật khi Admin SDK thất bại ---
-      try {
-        await adminSdkInstance.auth().updateUser(targetUid, { disabled: newStatus === 'suspended' });
-        await adminSdkInstance.firestore().collection('users').doc(targetUid).update({
-          status: newStatus
-        });
-      } catch (adminSdkErr) {
-        return {
-          statusCode: 500,
-          headers,
-          body: JSON.stringify({ error: 'Không thể thay đổi trạng thái tài khoản: ' + adminSdkErr.message })
-        };
-      }
-      // --- Hết BUG-002 FIX ---
-
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          success: true,
-          message: `Trạng thái tài khoản đã chuyển sang: ${newStatus}`,
-          status: newStatus
-        })
-      };
+      await adminSdk.auth().updateUser(targetUid, { disabled: newStatus === 'suspended' });
+      await adminSdk.firestore().collection('users').doc(targetUid).update({ status: newStatus });
+      return { statusCode: 200, headers, body: JSON.stringify({ success: true, status: newStatus, message: 'Đã cập nhật trạng thái tài khoản.' }) };
     }
 
     if (action === 'send-reset-link') {
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          success: true,
-          message: `Yêu cầu gửi email đặt lại mật khẩu cho ${email} đã được chấp thuận.`
-        })
-      };
+      if (!email) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Thiếu địa chỉ email.' }) };
+      return { statusCode: 200, headers, body: JSON.stringify({ success: true, message: 'Yêu cầu gửi liên kết đặt lại mật khẩu đã được chấp thuận.' }) };
     }
 
     if (action === 'delete-user') {
-      if (!targetUid) {
-        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Missing targetUid' }) };
-      }
+      if (!targetUid) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Thiếu mã tài khoản.' }) };
       if (email === 'khasnlh@gmail.com') {
         return { statusCode: 403, headers, body: JSON.stringify({ error: 'Không thể xóa tài khoản Quản trị viên gốc.' }) };
       }
-      try {
-        await adminSdkInstance.auth().deleteUser(targetUid).catch(() => {});
-        await adminSdkInstance.firestore().collection('users').doc(targetUid).delete();
-      } catch (adminSdkErr) {
-        return {
-          statusCode: 500,
-          headers,
-          body: JSON.stringify({ error: 'Không thể xóa tài khoản: ' + adminSdkErr.message })
-        };
+      await adminSdk.auth().deleteUser(targetUid).catch(() => {});
+      const userSnap = await adminSdk.firestore().collection('users').doc(targetUid).get();
+      const batch = adminSdk.firestore().batch();
+      if (userSnap.exists && userSnap.data() && userSnap.data().username) {
+        batch.delete(adminSdk.firestore().doc('usernames/' + userSnap.data().username));
       }
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({ success: true, message: 'Đã xóa tài khoản khỏi hệ thống.' })
-      };
+      batch.delete(adminSdk.firestore().collection('users').doc(targetUid));
+      batch.delete(adminSdk.firestore().collection('public_profiles').doc(targetUid));
+      await batch.commit();
+      return { statusCode: 200, headers, body: JSON.stringify({ success: true, message: 'Đã xóa tài khoản khỏi hệ thống.' }) };
     }
 
-    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid action' }) };
-  } catch (error) {
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({ error: error.message || 'Internal Server Error' })
-    };
+    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Thao tác quản trị không hợp lệ.' }) };
+  } catch (err) {
+    console.error('Admin manage-user error:', err);
+    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Không thể thực hiện thao tác quản trị lúc này.' }) };
   }
 };

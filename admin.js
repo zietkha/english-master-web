@@ -534,7 +534,7 @@ async function loadMetricsAndUsers() {
   if (db) {
     try {
       if (usersUnsubscribe) usersUnsubscribe();
-      usersUnsubscribe = db.collection(ADMIN_CONFIG.COLLECTIONS.USERS).onSnapshot(async snap => {
+      usersUnsubscribe = db.collection(ADMIN_CONFIG.COLLECTIONS.USERS).limit(100).onSnapshot(async snap => {
         const firestoreMap = new Map();
         snap.forEach(doc => {
           const d = doc.data();
@@ -1199,7 +1199,7 @@ function initAdminFeedbackRealtimeSync() {
   if (db) {
     try {
       if (feedbackUnsubscribe) feedbackUnsubscribe();
-      feedbackUnsubscribe = db.collection('feedback').orderBy('createdAt', 'desc').onSnapshot(snap => {
+      feedbackUnsubscribe = db.collection('feedback').orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
         const feedbacks = [];
         snap.forEach(doc => feedbacks.push({ id: doc.id, ...doc.data() }));
         adminState.allFeedbacks = feedbacks;
@@ -1220,7 +1220,7 @@ function initAdminFeedbackRealtimeSync() {
     // 2. Listen to Realtime Lesson Comments Collection
     try {
       if (commentsUnsubscribe) commentsUnsubscribe();
-      commentsUnsubscribe = db.collection('comments').orderBy('createdAt', 'desc').onSnapshot(snap => {
+      commentsUnsubscribe = db.collection('comments').orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
         const comments = [];
         snap.forEach(doc => comments.push({ id: doc.id, ...doc.data() }));
         adminState.allComments = comments;

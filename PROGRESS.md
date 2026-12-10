@@ -44,9 +44,17 @@
   - Light: `text-1/bg` 13.54:1, `text-1/surface` 14.51:1, `muted/bg` 5.50:1, `primary/surface` 11.32:1, `danger/surface` 4.90:1, `teal/surface` 4.83:1, `showcase/yellow` 8.06:1
   - Dark: `text-1/bg` 13.47:1, `text-1/surface` 12.08:1, `muted/bg` 7.43:1, `primary/surface` 7.35:1, `danger/surface` 5.30:1, `teal/surface` 6.74:1, `showcase/yellow` 7.55:1
 
-## Phase 5 — Tối ưu hiệu năng FE & BE
-- [ ] Inline SVG ở `login.html`, `defer` Firebase scripts, `founder.jpg` WebP check, dọn `localStorage` cũ, thêm `limit()` cho `onSnapshot`
-- [ ] Hardening `api/` & `netlify/functions/` (verify ID token, `rate_limits/{uid_yyyymmdd}`, `ALLOWED_ORIGIN`, cached `firebase-admin`, generic errors, check no client Gemini key)
+## Phase 5 — Tối ưu hiệu năng FE & BE — ✅ XONG
+- [x] Frontend: bỏ Font Awesome ở `login.html` (inline SVG), `defer` cho Firebase SDK trên cả `login.html` / `index.html` / `admin.html`, thêm `loading="lazy"` + `width`/`height` cho ảnh founder, thêm `.limit()` cho toàn bộ `onSnapshot` collection lớn (`app.js` & `admin.js`), **xóa bỏ `BUILTIN_GEMINI_KEY` cứng khỏi client `app.js`**
+- [ ] `[PENDING-MANUAL]` Chuyển `founder.jpg` (661 KB) → `founder.webp` ≤ 120 KB (thiếu `cwebp` và Pillow lỗi slot trên Python 3.15 alpha)
+- [x] Backend (cập nhật đồng bộ cả `api/` và `netlify/functions/`):
+  - Khởi tạo `firebase-admin` 1 lần ngoài handler (module-level cache)
+  - Bắt buộc verify Firebase ID token trong `ai-chat`, `generate-lesson`, `manage-user`
+  - Rate limit 30 lượt/ngày/uid qua transaction tại `rate_limits/{uid_yyyymmdd}` (chặn client bằng `firestore.rules`)
+  - CORS dùng `process.env.ALLOWED_ORIGIN` (bỏ `*`)
+  - Trả lỗi tiếng Việt chung, không lộ `verifyErr.message` hay stack trace
+  - `delete-user` xóa đồng bộ cả `users/{uid}`, `usernames/{u}`, `public_profiles/{uid}`
+- [ ] `[PENDING-MANUAL]` Thêm biến môi trường `ALLOWED_ORIGIN` trên Vercel/Netlify và chốt host thật để xóa thư mục trùng (`api/` hoặc `netlify/functions/`)
 
 ## Phase 6 — Kiểm thử & bàn giao
 - [ ] Kiểm thử các kịch bản trên `localhost:3000` & báo cáo PR branch
