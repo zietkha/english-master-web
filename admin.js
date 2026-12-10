@@ -451,20 +451,14 @@ adminState.userStatusFilter = 'all';
 let usersUnsubscribe = null;
 let realtimeSyncChannel = null;
 
-// Tải và lưu danh sách người dùng lưu trữ cục bộ
+// Đã chuyển hoàn toàn sang Firestore (Phase 2 #21): không lưu danh sách người dùng ở localStorage
 function getLocalRegisteredUsers() {
-  try {
-    const raw = localStorage.getItem('english_master_registered_users_list');
-    return raw ? JSON.parse(raw) : [];
-  } catch(e) {
-    return [];
-  }
+  try { localStorage.removeItem('english_master_registered_users_list'); } catch (e) {}
+  return [];
 }
 
-function saveLocalRegisteredUsers(users) {
-  try {
-    localStorage.setItem('english_master_registered_users_list', JSON.stringify(users));
-  } catch(e) {}
+function saveLocalRegisteredUsers() {
+  try { localStorage.removeItem('english_master_registered_users_list'); } catch (e) {}
 }
 
 // Khởi tạo kênh Real-time Broadcast giữa các tab (Login <-> Admin)
@@ -707,31 +701,25 @@ function initAdminLiveLoginLogs() {
   const container = document.getElementById('adminLiveLogsList');
   if (!container) return;
 
-  let localLogs = [];
-  try {
-    localLogs = JSON.parse(localStorage.getItem('english_master_live_logs') || '[]');
-  } catch(e) {}
-  renderLiveLogsList(localLogs);
+  try { localStorage.removeItem('english_master_live_logs'); } catch (e) {}
 
   if (db) {
     try {
       if (logsUnsubscribe) logsUnsubscribe();
       logsUnsubscribe = db.collection('login_logs').orderBy('timestamp', 'desc').limit(25).onSnapshot(snap => {
-        if (!snap.empty) {
-          const fsLogs = [];
-          snap.forEach(doc => fsLogs.push({ id: doc.id, ...doc.data() }));
-          const combined = [...fsLogs];
-          const seenTimestamps = new Set(fsLogs.map(l => l.timestamp));
-          for (const ll of localLogs) {
-            if (!seenTimestamps.has(ll.timestamp)) combined.push(ll);
-          }
-          combined.sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0));
-          renderLiveLogsList(combined.slice(0, 30));
-        }
+        const fsLogs = [];
+        snap.forEach(doc => fsLogs.push({ id: doc.id, ...doc.data() }));
+        fsLogs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        renderLiveLogsList(fsLogs.slice(0, 30));
       }, err => {
-        console.warn('Live logs listener warning, using local logs:', err);
+        console.warn('Live logs listener warning:', err);
+        renderLiveLogsList([]);
       });
-    } catch(e) {}
+    } catch (e) {
+      renderLiveLogsList([]);
+    }
+  } else {
+    renderLiveLogsList([]);
   }
 }
 

@@ -3159,8 +3159,8 @@ async function handleForcePasswordSubmit(e) {
   const btnText = document.getElementById('forcePassBtnText');
   if (errEl) errEl.textContent = '';
 
-  if (newPass.length < 6) {
-    if (errEl) errEl.textContent = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
+  if (newPass.length < 8 || !/[A-Za-z]/.test(newPass) || !/\d/.test(newPass)) {
+    if (errEl) errEl.textContent = 'Mật khẩu mới phải có tối thiểu 8 ký tự, gồm cả chữ và số.';
     return;
   }
   if (newPass !== confirmPass) {

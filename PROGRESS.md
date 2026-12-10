@@ -17,8 +17,14 @@
 - [x] 1.3 Tạo `scripts/migrate-usernames.mjs` (`[PENDING-MANUAL]` chạy cần `GOOGLE_APPLICATION_CREDENTIALS`)
 - [ ] 1.4 Deploy rules (`[PENDING-MANUAL]` do thiếu `firebase` CLI — dán `firestore.rules` vào Firebase Console → Firestore → Rules)
 
-## Phase 2 — Lỗi logic đăng nhập/đăng ký (🔴 #4 #5, 🟠 #8–#21)
-- [ ] #4 #5 #8 #9 #10 #11 #12 #13 #14 #15 #16 #17 #18 #19 #20 #21
+## Phase 2 — Lỗi logic đăng nhập/đăng ký (🔴 #4 #5, 🟠 #8–#21) — ✅ XONG
+- [x] #4 #5: Đọc đủ `xp/streak/badges/bookmarks/name/role` từ `users`, `setSecureSession` dùng `??`, `addXp` chỉ ghi Firestore sau khi `state.userSynced === true`, dời `lastLoginAt` xuống sau kiểm tra `suspended`
+- [x] #8: Bọc `<form novalidate>` + `type="submit"` cho cả Đăng nhập, Đăng ký và Quên mật khẩu (phím Enter hoạt động)
+- [x] #9 #10: Đăng ký kiểm tra `usernames/{u}` sớm → `createUserWithEmailAndPassword` → batch `users/usernames/public_profiles` → rollback `cred.user.delete()` nếu batch lỗi
+- [x] #11 #12 #13: Label/regex email chuẩn, Google không ghi đè tên user cũ, thông báo liên kết khi trùng email password
+- [x] #14 #15 #16 #17: Quên MK nhận username/email + disable nút + thông báo chung; gộp lỗi đăng nhập; map `AUTH_ERR` + `authMsg` không lộ `err.message` thô; mật khẩu ≥8 ký tự gồm chữ & số (cả signup và force-password-change)
+- [x] #18 #19 #20 #21: `getRedirectResult` báo lỗi đúng panel; thống nhất thưởng 100 XP cả 2 cách đăng ký; `onAuthStateChanged` tự về `index.html`; xóa `recordUserLocally` & bỏ lưu `english_master_registered_users_list` / `english_master_live_logs` ở `login.html` và `admin.js`
+- [ ] `[PENDING-MANUAL]` Firebase Console: bật **Email Enumeration Protection** và giữ **One account per email address** (#13)
 
 ## Phase 3 — UI/UX & Accessibility trang auth
 - [ ] Tabs ARIA + keyboard ←/→, semantic buttons/links, password toggle SVG, password strength meter, per-field errors + on-blur/live validation, required `*`, modal ESC/backdrop/focus, button loading `aria-busy`, `.auth-pending`, touch targets 44px & 16px inputs
