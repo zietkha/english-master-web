@@ -11,11 +11,11 @@
   - `cwebp`: ❌ chưa cài (`[PENDING-MANUAL]` nếu không chuyển WebP được ở Phase 5)
 - Host sản phẩm: chưa chốt Vercel hay Netlify → tạm thời đồng bộ sửa cả `api/` và `netlify/functions/`.
 
-## Phase 1 — Bảo mật Firestore (🔴 #1 #2 #3 #6 #7)
-- [ ] 1.1 Cập nhật `firestore.rules`
-- [ ] 1.2 Cập nhật `app.js`, `login.html`, `admin.js` khớp rules (`public_profiles`, `usernames`, batch XP/streak, bỏ user tự ghi `role`/`status`, `login_logs` chỉ ghi sau khi đăng nhập)
-- [ ] 1.3 Tạo `scripts/migrate-usernames.mjs` (`[PENDING-MANUAL]` chạy cần service account)
-- [ ] 1.4 Deploy rules (`[PENDING-MANUAL]` do thiếu `firebase` CLI)
+## Phase 1 — Bảo mật Firestore (🔴 #1 #2 #3 #6 #7) — ✅ XONG
+- [x] 1.1 Cập nhật `firestore.rules` (chặn dump `users`, khóa `role/status/email/username/createdAt`, giới hạn `xp <= 100`, `streak <= 1`, thêm `usernames`, `public_profiles`, khóa `login_logs` đọc chỉ Admin, khóa `rate_limits` phía client)
+- [x] 1.2 Cập nhật `app.js` & `login.html` (`public_profiles` cho BXH, `batch` ghi `users` + `public_profiles`, `usernames/{u}` lookup, bỏ user tự ghi `role/status`, xóa hàm `addXp` trùng lặp ở `app.js`)
+- [x] 1.3 Tạo `scripts/migrate-usernames.mjs` (`[PENDING-MANUAL]` chạy cần `GOOGLE_APPLICATION_CREDENTIALS`)
+- [ ] 1.4 Deploy rules (`[PENDING-MANUAL]` do thiếu `firebase` CLI — dán `firestore.rules` vào Firebase Console → Firestore → Rules)
 
 ## Phase 2 — Lỗi logic đăng nhập/đăng ký (🔴 #4 #5, 🟠 #8–#21)
 - [ ] #4 #5 #8 #9 #10 #11 #12 #13 #14 #15 #16 #17 #18 #19 #20 #21

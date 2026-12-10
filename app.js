@@ -629,19 +629,36 @@ function saveCurrentUserToStorage() {
   }
 }
 
+async function syncUserPublicProfileBatch(uid, userFields) {
+  if (!state.db || !uid || !state.currentUser) return;
+  const batch = state.db.batch();
+  const userRef = state.db.collection('users').doc(uid);
+  const pubRef = state.db.collection('public_profiles').doc(uid);
+  batch.update(userRef, userFields);
+  batch.set(pubRef, {
+    name: state.currentUser.name || 'Học viên',
+    xp: typeof state.currentUser.xp === 'number' ? state.currentUser.xp : 0,
+    streak: typeof state.currentUser.streak === 'number' ? state.currentUser.streak : 1,
+    updatedAt: Date.now()
+  }, { merge: true });
+  await batch.commit();
+}
+
 async function addXp(amount) {
   if (!state.currentUser) return;
-  state.currentUser.xp = (state.currentUser.xp || 0) + amount;
+  const safeDelta = Math.max(0, Math.min(100, Number(amount) || 0));
+  if (safeDelta <= 0) return;
+  state.currentUser.xp = (state.currentUser.xp ?? 0) + safeDelta;
   saveCurrentUserToStorage();
   updateAuthUi();
 
-  if (state.db && state.auth && state.auth.currentUser) {
+  if (state.userSynced === true && state.db && state.auth && state.auth.currentUser) {
     try {
-      await state.db.collection('users').doc(state.auth.currentUser.uid).update({
+      await syncUserPublicProfileBatch(state.auth.currentUser.uid, {
         xp: state.currentUser.xp
       });
     } catch (e) {
-      console.warn('Firestore XP update error:', e);
+      console.warn('Firestore XP batch update error:', e);
     }
   }
 }
@@ -702,13 +719,12 @@ function initFirebaseAndStorage() {
           try {
             const userDocRef = state.db.collection('users').doc(user.uid);
             const doc = await userDocRef.get();
-            // Record latest online/login activity
-            userDocRef.set({ lastLoginAt: Date.now(), status: 'active' }, { merge: true }).catch(() => { });
             if (doc.exists) {
               const d = doc.data();
               if (d.status === 'suspended') {
                 if (state.auth) await state.auth.signOut();
                 state.currentUser = null;
+                state.userSynced = false;
                 localStorage.removeItem('english_master_current_user');
                 alert('Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Vui lòng liên hệ Admin để được hỗ trợ.');
                 window.location.href = 'login.html';
@@ -720,12 +736,16 @@ function initFirebaseAndStorage() {
               badges = d.badges || badges;
               bookmarks = d.bookmarks || bookmarks;
               name = d.name || name;
+              // Ghi lastLoginAt SAU khi kiểm tra suspended, KHÔNG ghi role/status
+              userDocRef.update({ lastLoginAt: Date.now() }).catch(() => { });
               if (d.forcePasswordChange) {
                 const forceModal = document.getElementById('forcePasswordModal');
                 if (forceModal) forceModal.style.display = 'flex';
               }
             } else {
-              await userDocRef.set({
+              const now = Date.now();
+              const batch = state.db.batch();
+              batch.set(userDocRef, {
                 name,
                 email: user.email,
                 role: 'learner',
@@ -734,9 +754,18 @@ function initFirebaseAndStorage() {
                 status: 'active',
                 badges,
                 bookmarks,
-                createdAt: Date.now()
-              }, { merge: true });
+                createdAt: now,
+                lastLoginAt: now
+              });
+              batch.set(state.db.collection('public_profiles').doc(user.uid), {
+                name,
+                xp,
+                streak,
+                updatedAt: now
+              });
+              await batch.commit();
             }
+            state.userSynced = true;
           } catch (e) {
             console.warn('User doc Firestore sync:', e);
           }
@@ -1257,7 +1286,7 @@ function filterExploreTag(tag) {
 function syncLeaderboardFromFirestore() {
   if (!state.db) return;
   try {
-    state.db.collection('users').onSnapshot(snap => {
+    state.db.collection('public_profiles').orderBy('xp', 'desc').limit(50).onSnapshot(snap => {
       const realUsers = [];
       snap.forEach(doc => {
         const d = doc.data();
@@ -1265,15 +1294,14 @@ function syncLeaderboardFromFirestore() {
           id: doc.id,
           uid: doc.id,
           name: d.name || 'Học viên',
-          email: d.email || '',
-          role: d.role || 'learner',
-          xp: d.xp || 0,
-          streak: d.streak || 1,
-          badges: d.badges || ['first_lesson'],
-          stats: d.stats || {
-            totalOnlineSeconds: d.totalOnlineSeconds || 0,
-            attendanceDates: d.attendanceDates || [],
-            lessonsCompleted: d.lessonsCompleted || 0
+          role: 'learner',
+          xp: d.xp ?? 0,
+          streak: d.streak ?? 1,
+          badges: ['first_lesson'],
+          stats: {
+            totalOnlineSeconds: 0,
+            attendanceDates: [],
+            lessonsCompleted: 0
           }
         });
       });
@@ -1573,6 +1601,12 @@ function initActivityTracker() {
             state.currentUser.streak = (state.currentUser.streak || 0) + 1;
             const streakEl = document.getElementById('headerStreakVal');
             if (streakEl) streakEl.textContent = state.currentUser.streak;
+            if (state.userSynced === true && state.db && state.auth && state.auth.currentUser) {
+              syncUserPublicProfileBatch(state.auth.currentUser.uid, {
+                streak: state.currentUser.streak,
+                stats: state.currentUser.stats
+              }).catch(() => { });
+            }
             addXp(15);
             showToast('🎉 Chúc mừng! Bạn đã học tập 1 phút thực tế và điểm danh ngày thành công! (+15 XP, +1 ngày streak)', 'success');
             saveCurrentUserToStorage();
@@ -2077,8 +2111,8 @@ async function handleUpdateProfile(e) {
       if (newPass) {
         await state.auth.currentUser.updatePassword(newPass);
       }
-      if (state.db) {
-        await state.db.collection('users').doc(state.auth.currentUser.uid).update({
+      if (state.db && state.userSynced === true) {
+        await syncUserPublicProfileBatch(state.auth.currentUser.uid, {
           name: state.currentUser.name
         });
       }
@@ -2705,14 +2739,7 @@ function loadSampleLessons() {
    9. Modern UI/UX Upgrades (Confetti, Autocomplete, Quick Study & Onboarding)
    ========================================================================== */
 
-function addXp(amount) {
-  if (state.currentUser) {
-    state.currentUser.xp = (state.currentUser.xp || 0) + amount;
-    updateAuthUi();
-    saveCurrentUserToStorage();
-    saveUsersToStorage();
-  }
-}
+/* Duplicate addXp removed — unified in Section 2 with Firestore batch sync */
 
 function triggerConfetti() {
   const canvas = document.getElementById('confetti-canvas');

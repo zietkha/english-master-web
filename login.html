@@ -239,10 +239,16 @@
     let role = (user.email === 'khasnlh@gmail.com') ? 'admin' : 'learner';
     let isNew = false;
     let streak = 1;
+    let xp = 100;
+    let badges = ['first_lesson'];
+    let bookmarks = [];
+    let resolvedName = user.displayName || (user.email ? user.email.split('@')[0] : 'Học viên');
+    let previousProvider = '';
     if (db) {
       try {
         const now = Date.now();
         const userRef = db.collection('users').doc(user.uid);
+        const pubRef = db.collection('public_profiles').doc(user.uid);
         const userDoc = await userRef.get();
         isNew = !userDoc.exists;
         if (userDoc.exists && userDoc.data()) {
@@ -252,26 +258,47 @@
             throw new Error('Tài khoản Google này đã bị tạm khóa bởi Quản trị viên.');
           }
           if (ud.role) role = (user.email === 'khasnlh@gmail.com') ? 'admin' : ud.role;
-          streak = ud.streak || 1;
+          streak = ud.streak ?? 1;
+          xp = ud.xp ?? 0;
+          badges = ud.badges || ['first_lesson'];
+          bookmarks = ud.bookmarks || [];
+          resolvedName = ud.name || resolvedName;
+          previousProvider = ud.authProvider || '';
+          // Chỉ cập nhật thời gian đăng nhập; không ghi role/status/name/email
+          await userRef.update({
+            lastLoginAt: now,
+            loginCount: firebase.firestore.FieldValue.increment(1)
+          });
+        } else {
+          const batch = db.batch();
+          batch.set(userRef, {
+            name: resolvedName,
+            email: user.email,
+            role: 'learner',
+            status: 'active',
+            xp: 100,
+            streak: 1,
+            badges: ['first_lesson'],
+            bookmarks: [],
+            createdAt: now,
+            registeredAtFormatted: new Date(now).toLocaleString('vi-VN'),
+            lastLoginAt: now,
+            loginCount: 1,
+            authProvider: 'google',
+            passwordSecurity: 'Google-OAuth-2.0'
+          });
+          batch.set(pubRef, {
+            name: resolvedName,
+            xp: 100,
+            streak: 1,
+            updatedAt: now
+          });
+          await batch.commit();
         }
-        await userRef.set({
-          name: user.displayName || (user.email ? user.email.split('@')[0] : 'Học viên'),
-          email: user.email,
-          role: role,
-          status: 'active',
-          lastLoginAt: now,
-          loginCount: firebase.firestore.FieldValue.increment(1),
-          authProvider: 'google',
-          passwordSecurity: 'Google-OAuth-2.0',
-          ...(isNew ? {
-            xp: 100, streak: 1, badges: ['first_lesson'],
-            createdAt: now, registeredAtFormatted: new Date(now).toLocaleString('vi-VN')
-          } : {})
-        }, { merge: true });
         try {
           await db.collection('login_logs').add({
             uid: user.uid,
-            name: user.displayName || (user.email ? user.email.split('@')[0] : 'Học viên'),
+            name: resolvedName,
             email: user.email,
             type: isNew ? 'signup_google' : 'login_google',
             timestamp: now,
@@ -514,13 +541,13 @@
             return;
           }
           const unameLower = loginIdentifier.toLowerCase();
-          const snap = await db.collection('users').where('username', '==', unameLower).limit(1).get();
-          if (snap.empty || !snap.docs[0].data().email) {
-            errEl.textContent = 'Không tìm thấy tên đăng nhập này. Hãy kiểm tra lại hoặc nhập Gmail.';
+          const unameDoc = await db.doc('usernames/' + unameLower).get();
+          if (!unameDoc.exists || !unameDoc.data().email) {
+            errEl.textContent = 'Sai tên đăng nhập/email hoặc mật khẩu.';
             btn.disabled = false; document.getElementById('loginBtnText').textContent = 'Đăng nhập';
             return;
           }
-          email = snap.docs[0].data().email;
+          email = unameDoc.data().email;
         }
         const userCred = await auth.signInWithEmailAndPassword(email, pass);
         let role = 'learner', name = userCred.user.displayName || email.split('@')[0], streak = 1, forcePasswordChange = false;
@@ -595,22 +622,59 @@
 
     if (db) {
       try {
-        const dupSnap = await db.collection('users').where('username', '==', username).limit(1).get();
-        if (!dupSnap.empty) {
+        const dupDoc = await db.doc('usernames/' + username).get();
+        if (dupDoc.exists) {
           errEl.textContent = `Tên đăng nhập "${username}" đã có người dùng. Hãy chọn tên khác.`;
           btn.disabled = false; document.getElementById('signupBtnText').textContent = 'Tạo tài khoản';
           return;
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn('Username pre-check error:', e);
+      }
     }
 
     const saveNewUser = async (uid) => {
       const now = Date.now(), formattedDate = new Date(now).toLocaleString('vi-VN');
-      if (db) {
-        try {
-          await db.collection('users').doc(uid).set({ name, username, email, recoveryEmail: email, role: 'learner', status: 'active', xp: 50, streak: 1, createdAt: now, registeredAtFormatted: formattedDate, lastLoginAt: now, loginCount: 1, authProvider: 'email_password', passwordSecurity: 'Google-Encrypted-Scrypt' });
-          await db.collection('login_logs').add({ uid, name, username, email, type: 'signup_email', timestamp: now, registeredAtFormatted: formattedDate });
-        } catch(e) {}
+      if (!db) throw new Error('Không thể kết nối cơ sở dữ liệu.');
+      const batch = db.batch();
+      batch.set(db.collection('users').doc(uid), {
+        name,
+        username,
+        email,
+        recoveryEmail: email,
+        role: 'learner',
+        status: 'active',
+        xp: 100,
+        streak: 1,
+        badges: ['first_lesson'],
+        bookmarks: [],
+        createdAt: now,
+        registeredAtFormatted: formattedDate,
+        lastLoginAt: now,
+        loginCount: 1,
+        authProvider: 'email_password',
+        passwordSecurity: 'Google-Encrypted-Scrypt'
+      });
+      batch.set(db.doc('usernames/' + username), { uid, email });
+      batch.set(db.collection('public_profiles').doc(uid), {
+        name,
+        xp: 100,
+        streak: 1,
+        updatedAt: now
+      });
+      await batch.commit();
+      try {
+        await db.collection('login_logs').add({
+          uid,
+          name,
+          username,
+          email,
+          type: 'signup_email',
+          timestamp: now,
+          registeredAtFormatted: formattedDate
+        });
+      } catch (e) {
+        console.warn('login_logs write warning:', e);
       }
     };
     if (auth) {
