@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261210-p4">
+  <link rel="stylesheet" href="styles.css?v=20261210-unslop">
 </head>
 <body>
 
@@ -20,12 +20,31 @@
         <span class="logo-title">English Kha Master</span>
       </a>
 
-      <div>
-        <span class="mode-badge">Dự án tự học tiếng Anh</span>
-        <h1>Ôn IELTS &amp; Tiểu học, mỗi ngày một ít</h1>
-        <p class="card-subtitle">
-          Đăng nhập để đồng bộ tiến độ đọc hiểu, flashcard lặp lại ngắt quãng và điểm XP giữa các thiết bị.
-        </p>
+      <div class="auth-showcase-main">
+        <div>
+          <h1>Đọc hiểu IELTS &amp; Tiểu học, ôn từ vựng <span class="ekm-highlight">mỗi ngày</span></h1>
+          <p>
+            Dán bài đọc để tách từ vựng kèm phiên âm, ôn lại bằng thẻ lặp lại ngắt quãng và giữ nhịp học đều trên mọi thiết bị.
+          </p>
+        </div>
+
+        <div class="auth-sample-card" aria-label="Ví dụ thẻ học từ vựng trên English Kha Master">
+          <div class="auth-sample-meta">
+            <span>IELTS Reading · Band C1</span>
+            <span>Thẻ ôn tập hôm nay</span>
+          </div>
+          <div>
+            <span class="auth-sample-word">resilient</span>
+            <span class="auth-sample-ipa">/rɪˈzɪl.jənt/</span>
+          </div>
+          <div class="auth-sample-meaning">Kiên cường, có khả năng phục hồi nhanh sau khó khăn</div>
+          <div class="auth-sample-example">Coastal cities are investing in resilient infrastructure to handle rising sea levels.</div>
+          <div class="auth-sample-srs">
+            <span class="auth-srs-step">Cần ôn lại</span>
+            <span class="auth-srs-step is-active">Đang nhớ</span>
+            <span class="auth-srs-step">Đã thuộc</span>
+          </div>
+        </div>
       </div>
 
       <div class="security-sub">
@@ -140,8 +159,8 @@
         <div id="welcomeEmoji" class="onboarding-icon" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <h3 id="welcomeTitle">Đăng nhập thành công!</h3>
-        <p id="welcomeDesc" class="card-subtitle">Xin chào bạn!</p>
+        <h3 id="welcomeTitle">Đăng nhập thành công</h3>
+        <p id="welcomeDesc" class="card-subtitle">Xin chào bạn</p>
         <div id="welcomeBadge" class="welcome-account-pill"><span>Sẵn sàng học bài</span></div>
         <button id="welcomeActionBtn" type="button" class="btn-primary btn-block">Vào học ngay</button>
       </div>
@@ -439,13 +458,13 @@
       const displayName = name || (verifiedEmail ? verifiedEmail.split('@')[0] : 'bạn');
 
       if (type === 'signup' || type === 'signup_google') {
-        title.textContent = 'Chúc mừng tạo tài khoản mới thành công!';
-        desc.textContent = `Chào mừng ${displayName} đến với English Kha Master!`;
+        title.textContent = 'Tạo tài khoản mới thành công';
+        desc.textContent = `Chào mừng ${displayName} đến với English Kha Master`;
         badge.textContent = `+100 XP khởi đầu${verifiedEmail ? ' · ' + verifiedEmail : ''}`;
         btn.textContent = 'Bắt đầu học ngay';
       } else {
-        title.textContent = 'Đăng nhập thành công!';
-        desc.textContent = `Xin chào, ${displayName}!`;
+        title.textContent = 'Đăng nhập thành công';
+        desc.textContent = `Xin chào, ${displayName}`;
         badge.textContent = `${verifiedEmail ? verifiedEmail + ' · ' : ''}Chuỗi ${streak ?? 1} ngày`;
         btn.textContent = 'Vào học ngay';
       }
