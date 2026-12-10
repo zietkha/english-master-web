@@ -36,8 +36,13 @@
 - [x] Chống nháy trang `index.html`: `<html class="auth-pending">` + `.auth-pending body{visibility:hidden}` + bỏ delay 1200ms (kèm safety timeout 3s)
 - [x] `login.html`: bỏ Font Awesome (dùng inline SVG), thêm `defer` cho Firebase SDK, bọc `DOMContentLoaded`
 
-## Phase 4 — Design system dịu mắt & Font
-- [ ] Cập nhật token màu `:root` & `[data-theme="dark"]`, `.auth-showcase`, contrast ratio audit, shadow/radius mềm, tối ưu Google Fonts
+## Phase 4 — Design system dịu mắt & Font — ✅ XONG
+- [x] Đổi token màu `:root` (Light giấy ấm `#F7F5F0/#FFFDF8/#F0EDE6/#1F2933/#1E3A5F/#F2B544/#2F7D6D/#C2453D`) và `[data-theme="dark"]` (Dark xám than `#16181D/#1F2229/#272B33/#E4E0D6/#8FB3E0/#E8B04B/#5FB8A5/#E5736B`), giữ nguyên toàn bộ tên biến cũ
+- [x] `.auth-showcase` chuyển sang dùng `var(--yellow)` & `#1F2933`; shadow mềm (`0 1px 2px rgb(0 0 0/.06), 0 4px 12px rgb(0 0 0/.06)`); radius thống nhất `12px` card / `10px` input; `.passage-box` thêm `max-width: 68ch`
+- [x] Tối ưu Google Fonts: chỉ tải `Be Vietnam Pro:wght@400;600;700` (bỏ `@import` trùng trong `styles.css`, bỏ `JetBrains Mono` ở `login.html`)
+- [x] Kiểm tra tương phản WCAG AA (16/16 cặp **PASS ≥ 4.5:1**):
+  - Light: `text-1/bg` 13.54:1, `text-1/surface` 14.51:1, `muted/bg` 5.50:1, `primary/surface` 11.32:1, `danger/surface` 4.90:1, `teal/surface` 4.83:1, `showcase/yellow` 8.06:1
+  - Dark: `text-1/bg` 13.47:1, `text-1/surface` 12.08:1, `muted/bg` 7.43:1, `primary/surface` 7.35:1, `danger/surface` 5.30:1, `teal/surface` 6.74:1, `showcase/yellow` 7.55:1
 
 ## Phase 5 — Tối ưu hiệu năng FE & BE
 - [ ] Inline SVG ở `login.html`, `defer` Firebase scripts, `founder.jpg` WebP check, dọn `localStorage` cũ, thêm `limit()` cho `onSnapshot`

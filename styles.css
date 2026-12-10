@@ -1,48 +1,49 @@
 /* ==========================================================================
-   English Kha Master — Playful Sticker Design System (v5.0)
-   Typography: Be Vietnam Pro (400/600/800/900) + JetBrains Mono
+   English Kha Master — Calm Warm Paper & Charcoal Design System (v6.0)
+   Typography: Be Vietnam Pro (400/600/700) + JetBrains Mono
    ========================================================================== */
-
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
 
 :root {
   --font-body:    'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --font-display: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --font-mono:    'JetBrains Mono', ui-monospace, monospace;
 
-  /* Light Palette — Warm Cream + Navy + Yellow + Coral + Teal */
-  --bg:           #FFF8E7;
-  --surface:      #FFFFFF;
-  --surface-2:    #FFEFC2;
-  --surface-3:    #FFE19A;
+  /* Light Palette — Warm Paper (WCAG AA, soothing) */
+  --bg:           #F7F5F0;
+  --surface:      #FFFDF8;
+  --surface-2:    #F0EDE6;
+  --surface-3:    #E8E3D9;
 
-  --border:       #0B2A52;
-  --border-hover: #0B2A52;
+  --border:       #E3DED4;
+  --border-hover: #C8C1B4;
 
-  --text-1:       #0B2A52;
-  --text-2:       #2F4B73;
-  --text-3:       #5E7391;
+  --text:         #1F2933;
+  --text-1:       #1F2933;
+  --text-2:       #47525E;
+  --text-3:       #5B6470;
 
-  --blue:         #0B3A6E;
-  --blue-hover:   #0B2A52;
-  --blue-light:   rgba(11, 58, 110, 0.08);
-  --blue-mid:     rgba(11, 58, 110, 0.16);
-  --blue-border:  rgba(11, 58, 110, 0.30);
+  --blue:         #1E3A5F;
+  --blue-hover:   #2B4C78;
+  --blue-light:   rgba(30, 58, 95, 0.08);
+  --blue-mid:     rgba(30, 58, 95, 0.14);
+  --blue-border:  rgba(30, 58, 95, 0.28);
 
-  --yellow:       #FFC72C;
-  --coral:        #FF6B57;
-  --teal:         #19A58B;
+  --yellow:       #F2B544;
+  --yellow-hover: #E5A52E;
+  --coral:        #E06D58;
+  --teal:         #2F7D6D;
+  --focus:        #3B82C4;
 
-  --accent-purple: #1D5FB4;
-  --accent-teal:   #FF6B57;
-  --success:       #19A58B;
-  --success-bg:    #E4F8F3;
-  --success-border:#0B2A52;
-  --danger:        #D7263D;
-  --danger-bg:     #FFE8EC;
-  --danger-border: #D7263D;
-  --warning:       #E8A100;
-  --warning-bg:    #FFF3CC;
+  --accent-purple: #2B5998;
+  --accent-teal:   #D96B52;
+  --success:       #2F7D6D;
+  --success-bg:    #E6F4F0;
+  --success-border:#2F7D6D;
+  --danger:        #C2453D;
+  --danger-bg:     #FBECEB;
+  --danger-border: #C2453D;
+  --warning:       #C58B1E;
+  --warning-bg:    #FBF3DF;
 
   /* Compat Aliases */
   --bg-color:          var(--bg);
@@ -56,74 +57,77 @@
   --primary-light:     var(--blue-light);
   --primary-border:    var(--blue-border);
   --accent-ielts:      var(--accent-purple);
-  --accent-ielts-bg:   #E8F1FF;
+  --accent-ielts-bg:   #E9F0F8;
   --accent-tieuhoc:    var(--accent-teal);
-  --accent-tieuhoc-bg: #FFEBE8;
+  --accent-tieuhoc-bg: #FAEDE9;
 
-  /* Radii & Sticker Shadows */
+  /* Unified Soft Radii & Shadows */
   --r-xs:   8px;
   --r-sm:   10px;
-  --r-md:   16px;
-  --r-lg:   24px;
-  --r-xl:   24px;
+  --r-md:   12px;
+  --r-lg:   12px;
+  --r-xl:   16px;
   --r-full: 9999px;
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
   --radius-lg: var(--r-lg);
   --radius-full: var(--r-full);
 
-  --shadow-xs: 2px 2px 0 var(--border);
-  --shadow-sm: 3px 3px 0 var(--border);
-  --shadow-md: 5px 5px 0 var(--border);
-  --shadow-lg: 7px 7px 0 var(--border);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / 0.06), 0 8px 20px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 4px 8px rgb(0 0 0 / 0.08), 0 14px 32px rgb(0 0 0 / 0.12);
 
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --transition: 0.2s var(--ease);
+  --transition: 180ms var(--ease);
 }
 
 [data-theme="dark"] {
-  --bg:           #071A33;
-  --surface:      #0D2A4F;
-  --surface-2:    #123562;
-  --surface-3:    #1A4478;
+  --bg:           #16181D;
+  --surface:      #1F2229;
+  --surface-2:    #272B33;
+  --surface-3:    #303540;
 
-  --border:       rgba(255, 253, 245, 0.22);
-  --border-hover: rgba(255, 253, 245, 0.45);
+  --border:       #343944;
+  --border-hover: #4A5161;
 
-  --text-1:       #FFFDF5;
-  --text-2:       #D5DEEC;
-  --text-3:       #98A9C4;
+  --text:         #E4E0D6;
+  --text-1:       #E4E0D6;
+  --text-2:       #C5C8CE;
+  --text-3:       #A3A8B0;
 
-  --blue:         #FFC72C;
-  --blue-hover:   #FFD65C;
-  --blue-light:   rgba(255, 199, 44, 0.08);
-  --blue-mid:     rgba(255, 199, 44, 0.16);
-  --blue-border:  rgba(255, 199, 44, 0.30);
+  --blue:         #8FB3E0;
+  --blue-hover:   #A9C6EA;
+  --blue-light:   rgba(143, 179, 224, 0.10);
+  --blue-mid:     rgba(143, 179, 224, 0.18);
+  --blue-border:  rgba(143, 179, 224, 0.32);
 
-  --yellow:       #FFC72C;
-  --coral:        #FF8A79;
-  --teal:         #34C4A8;
+  --yellow:       #E8B04B;
+  --yellow-hover: #F0C062;
+  --coral:        #E58875;
+  --teal:         #5FB8A5;
+  --focus:        #7DB0E8;
 
-  --accent-purple: #6FA8FF;
-  --accent-teal:   #FF8A79;
-  --success:       #34C4A8;
-  --success-bg:    rgba(52, 196, 168, 0.16);
-  --success-border:rgba(52, 196, 168, 0.45);
-  --danger:        #FF6B7A;
-  --danger-bg:     rgba(255, 107, 122, 0.16);
-  --danger-border: rgba(255, 107, 122, 0.45);
-  --warning:       #FFC72C;
-  --warning-bg:    rgba(255, 199, 44, 0.14);
+  --accent-purple: #8FB3E0;
+  --accent-teal:   #E58875;
+  --success:       #5FB8A5;
+  --success-bg:    rgba(95, 184, 165, 0.16);
+  --success-border:rgba(95, 184, 165, 0.45);
+  --danger:        #E5736B;
+  --danger-bg:     rgba(229, 115, 107, 0.16);
+  --danger-border: rgba(229, 115, 107, 0.45);
+  --warning:       #E8B04B;
+  --warning-bg:    rgba(232, 176, 75, 0.14);
 
-  --accent-ielts:      #6FA8FF;
-  --accent-ielts-bg:   rgba(111, 168, 255, 0.16);
-  --accent-tieuhoc:    #FF8A79;
-  --accent-tieuhoc-bg: rgba(255, 138, 121, 0.16);
+  --accent-ielts:      #8FB3E0;
+  --accent-ielts-bg:   rgba(143, 179, 224, 0.16);
+  --accent-tieuhoc:    #E58875;
+  --accent-tieuhoc-bg: rgba(229, 136, 117, 0.16);
 
-  --shadow-xs: 2px 2px 0 rgba(0, 0, 0, 0.45);
-  --shadow-sm: 3px 3px 0 rgba(0, 0, 0, 0.45);
-  --shadow-md: 5px 5px 0 rgba(0, 0, 0, 0.45);
-  --shadow-lg: 7px 7px 0 rgba(0, 0, 0, 0.55);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30), 0 4px 12px rgb(0 0 0 / 0.28);
+  --shadow-md: 0 2px 6px rgb(0 0 0 / 0.35), 0 10px 24px rgb(0 0 0 / 0.32);
+  --shadow-lg: 0 6px 12px rgb(0 0 0 / 0.40), 0 18px 36px rgb(0 0 0 / 0.40);
 
   --bg-color: var(--bg);
   --card-bg: var(--surface);
@@ -1099,7 +1103,7 @@ code, .font-mono { font-family: var(--font-mono); }
 .reader-heading { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--text-3); text-transform: uppercase; margin-bottom: 8px; }
 .reader-heading--spaced { margin-top: 20px; }
 .summary-box { padding: 14px 16px; background: var(--surface-2); border: 2px solid var(--border); border-radius: var(--r-sm); font-weight: 600; }
-.passage-box { padding: 16px; background: var(--bg); border: 2px solid var(--border); border-radius: var(--r-sm); max-height: 250px; overflow-y: auto; line-height: 1.75; }
+.passage-box { padding: 16px; background: var(--bg); border: 2px solid var(--border); border-radius: var(--r-sm); max-height: 250px; max-width: 68ch; overflow-y: auto; line-height: 1.75; }
 
 .vocab-section-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
@@ -1272,8 +1276,8 @@ code, .font-mono { font-family: var(--font-mono); }
 
 /* Auth & Admin */
 .auth-shell { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
-.auth-showcase { background: #FFC72C; color: #0B2A52; border-right: 2px solid #0B2A52; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
-.auth-showcase h1, .auth-showcase p { color: #0B2A52; }
+.auth-showcase { background: var(--yellow); color: #1F2933; border-right: 1px solid var(--border); padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
+.auth-showcase h1, .auth-showcase p, .auth-showcase .security-sub { color: #1F2933; }
 .auth-panel-side { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; }
 .auth-card { width: 100%; max-width: 430px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--r-lg); padding: 28px; box-shadow: var(--shadow-md); }
 .auth-tabs { display: flex; background: var(--surface-2); border: 2px solid var(--border); border-radius: var(--r-full); padding: 4px; margin-bottom: 20px; gap: 4px; }
