@@ -56,5 +56,17 @@
   - `delete-user` xóa đồng bộ cả `users/{uid}`, `usernames/{u}`, `public_profiles/{uid}`
 - [ ] `[PENDING-MANUAL]` Thêm biến môi trường `ALLOWED_ORIGIN` trên Vercel/Netlify và chốt host thật để xóa thư mục trùng (`api/` hoặc `netlify/functions/`)
 
-## Phase 6 — Kiểm thử & bàn giao
-- [ ] Kiểm thử các kịch bản trên `localhost:3000` & báo cáo PR branch
+## Phase 6 — Kiểm thử & bàn giao — ✅ HOÀN TẤT PHẦN TỰ ĐỘNG (`[PENDING-MANUAL]` cho test live trên Chrome & rules deploy)
+- [x] `node --check` toàn bộ 10 file JS (`app.js`, `admin.js`, `login.html` inline script, `scripts/migrate-usernames.mjs`, `api/*`, `netlify/functions/*`): **PASS**
+- [x] `http://localhost:3000/` (`index.html`, `login.html`, `admin.html`, `styles.css`, `app.js`, `admin.js`): **HTTP 200**
+- [x] Kiểm tra tương phản màu WCAG AA (16/16 cặp Light & Dark): **PASS ≥ 4.5:1**
+- [ ] `[PENDING-MANUAL]` Test trực tiếp trên Chrome (kịch bản 1–11 & Lighthouse): trình duyệt Chrome trên máy chưa bật `DevToolsActivePort` (`chrome://inspect/#remote-debugging`) nên browser subagent không kết nối được; các bài test quyền Firestore (#8, #9) cũng cần deploy `firestore.rules` lên Firebase Console trước.
+
+## Danh sách `[PENDING-MANUAL]` cần anh Kha thao tác
+1. **Deploy `firestore.rules` lên Firebase Console:** Cài `npm i -g firebase-tools` → `firebase login` → `firebase deploy --only firestore:rules` (hoặc dán nội dung file `firestore.rules` vào Firebase Console → Firestore Database → Rules → Publish).
+2. **Chạy migration dữ liệu cũ (`scripts/migrate-usernames.mjs`):** Xuất file Service Account JSON từ Firebase Console → chạy `$env:GOOGLE_APPLICATION_CREDENTIALS="C:\path\serviceAccount.json"; node scripts/migrate-usernames.mjs`.
+3. **Firebase Console → Authentication → Settings:** Giữ **One account per email address** và bật **Email Enumeration Protection**.
+4. **Biến môi trường trên Vercel/Netlify:** Thêm `ALLOWED_ORIGIN` (ví dụ `https://masterbrainenglish.netlify.app`), `GEMINI_API_KEY`, và `FIREBASE_SERVICE_ACCOUNT`.
+5. **Chốt host đang chạy thật (Vercel hay Netlify):** Báo lại để xóa bản serverless trùng (`api/` hoặc `netlify/functions/`).
+6. **Nén `founder.jpg` → `founder.webp` (≤ 120 KB):** Chạy `npx sharp-cli -i founder.jpg -o founder.webp resize 600` (hoặc cài `cwebp`), rồi đổi `src="founder.webp"` ở `index.html` & `admin.html`.
+7. **Duyệt & merge PR branch `fix/auth-hardening` → `main`** trên GitHub sau khi test trực tiếp trên `http://localhost:3000/login.html`.
