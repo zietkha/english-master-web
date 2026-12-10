@@ -26,8 +26,15 @@
 - [x] #18 #19 #20 #21: `getRedirectResult` báo lỗi đúng panel; thống nhất thưởng 100 XP cả 2 cách đăng ký; `onAuthStateChanged` tự về `index.html`; xóa `recordUserLocally` & bỏ lưu `english_master_registered_users_list` / `english_master_live_logs` ở `login.html` và `admin.js`
 - [ ] `[PENDING-MANUAL]` Firebase Console: bật **Email Enumeration Protection** và giữ **One account per email address** (#13)
 
-## Phase 3 — UI/UX & Accessibility trang auth
-- [ ] Tabs ARIA + keyboard ←/→, semantic buttons/links, password toggle SVG, password strength meter, per-field errors + on-blur/live validation, required `*`, modal ESC/backdrop/focus, button loading `aria-busy`, `.auth-pending`, touch targets 44px & 16px inputs
+## Phase 3 — UI/UX & Accessibility trang auth — ✅ XONG
+- [x] Tabs chuẩn ARIA (`role="tablist"`, `role="tab"`, `aria-selected`, `aria-controls`, `role="tabpanel"`) + phím ←/→ đổi tab
+- [x] Semantic `<button class="link-btn">` cho Quên mật khẩu, `<a href="index.html">` cho logo, bỏ `#tabHighlight`, ẩn footer trùng trên desktop
+- [x] Nút 👁 hiện/ẩn mật khẩu (inline SVG, `aria-label`) + thanh độ mạnh mật khẩu 3 mức (Yếu / Vừa / Mạnh)
+- [x] Lỗi riêng từng ô (`<small class="field-error">` + `aria-describedby` + `aria-invalid="true"`), dấu `*` bắt buộc, validate on-blur & live cho username/confirm password
+- [x] Modal A11y (`role="dialog"`, `aria-modal="true"`, đóng bằng ESC + click nền, focus input đầu & trả focus khi đóng)
+- [x] Loading spinner + `aria-busy` không nhảy layout; touch target ≥44px; input `font-size: 16px`
+- [x] Chống nháy trang `index.html`: `<html class="auth-pending">` + `.auth-pending body{visibility:hidden}` + bỏ delay 1200ms (kèm safety timeout 3s)
+- [x] `login.html`: bỏ Font Awesome (dùng inline SVG), thêm `defer` cho Firebase SDK, bọc `DOMContentLoaded`
 
 ## Phase 4 — Design system dịu mắt & Font
 - [ ] Cập nhật token màu `:root` & `[data-theme="dark"]`, `.auth-showcase`, contrast ratio audit, shadow/radius mềm, tối ưu Google Fonts

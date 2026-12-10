@@ -381,6 +381,15 @@ function forceKickToFreshLogin(reasonMsg = '') {
   }
 }
 
+// Safety timeout: reveal page after 3s even if Firebase Auth takes long
+setTimeout(() => {
+  document.documentElement.classList.remove('auth-pending');
+}, 3000);
+
+function revealAfterAuthCheck() {
+  document.documentElement.classList.remove('auth-pending');
+}
+
 function initAuthSession() {
   const sessionEpoch = localStorage.getItem('english_master_session_epoch');
   if (sessionEpoch !== REQUIRED_SESSION_EPOCH) {
@@ -785,17 +794,17 @@ function initFirebaseAndStorage() {
         };
         saveCurrentUserToStorage();
         updateAuthUi();
+        revealAfterAuthCheck();
       } else {
-        // Wait briefly for Firebase Auth persistence hydration before concluding signed-out
-        setTimeout(() => {
-          if (state.auth && state.auth.currentUser) return;
-          state.currentUser = null;
-          localStorage.removeItem('english_master_current_user');
-          updateAuthUi();
-          if (window.location.pathname.indexOf('login.html') === -1) {
-            window.location.href = 'login.html';
-          }
-        }, 1200);
+        state.currentUser = null;
+        state.userSynced = false;
+        localStorage.removeItem('english_master_current_user');
+        updateAuthUi();
+        if (window.location.pathname.indexOf('login.html') === -1) {
+          window.location.href = 'login.html';
+          return;
+        }
+        revealAfterAuthCheck();
       }
     });
   }
