@@ -2,40 +2,78 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() {
+    function signedIn() {
       return request.auth != null;
     }
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+    function isOwner(u) {
+      return signedIn() && request.auth.uid == u;
     }
     function isAdmin() {
-      return isSignedIn() && request.auth.token.email == 'khasnlh@gmail.com';
+      return signedIn() && request.auth.token.email == 'khasnlh@gmail.com';
+    }
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function delta(f) {
+      return request.resource.data.get(f, 0) - resource.data.get(f, 0);
     }
 
-    match /users/{userId} {
-      allow read: if true; // Cho phép đọc để hiển thị BXH và trang quản trị
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.get('role', 'learner') == 'learner'
+        && request.resource.data.get('status', 'active') == 'active'
+        && request.resource.data.get('xp', 0) <= 100;
       allow update: if isAdmin() || (
-        isOwner(userId) &&
-        (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
-      );
-      allow create: if isAdmin() || (
-        !('role' in request.resource.data) || request.resource.data.role == 'learner'
+        isOwner(uid)
+        && !changed().hasAny(['role', 'status', 'email', 'username', 'createdAt'])
+        && delta('xp') >= 0 && delta('xp') <= 100
+        && delta('streak') <= 1
+        && (!changed().hasAny(['forcePasswordChange']) || request.resource.data.forcePasswordChange == false)
       );
       allow delete: if isAdmin();
     }
 
+    // username duy nhất; get được, KHÔNG list được (chống dump)
+    match /usernames/{uname} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && uname.matches('^[a-z0-9._-]{3,24}$')
+        && request.resource.data.keys().hasOnly(['uid', 'email']);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // dữ liệu công khai cho Bảng xếp hạng (không chứa email)
+    match /public_profiles/{uid} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (
+        isOwner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'xp', 'streak', 'updatedAt'])
+        && request.resource.data.xp == getAfter(/databases/$(database)/documents/users/$(uid)).data.get('xp', 0)
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /login_logs/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if isAdmin();
+    }
+
     match /lessons_ielts/{lessonId} {
-      allow read: if true; // Public read so learners can view lessons
-      allow create: if isSignedIn();
+      allow read: if true;
+      allow create: if signedIn();
       allow update, delete: if isAdmin() ||
-        (isSignedIn() && resource.data.authorId == request.auth.uid);
+        (signedIn() && resource.data.authorId == request.auth.uid);
     }
 
     match /lessons_tieuhoc/{lessonId} {
-      allow read: if true; // Public read so learners can view lessons
-      allow create: if isSignedIn();
+      allow read: if true;
+      allow create: if signedIn();
       allow update, delete: if isAdmin() ||
-        (isSignedIn() && resource.data.authorId == request.auth.uid);
+        (signedIn() && resource.data.authorId == request.auth.uid);
     }
 
     match /chats/{userId}/messages/{msgId} {
@@ -43,21 +81,16 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    match /feedback/{feedbackId} {
+    match /feedback/{id} {
       allow create: if true;
       allow read: if true;
-      allow update, delete: if isAdmin() || isSignedIn();
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
     }
 
     match /comments/{commentId} {
       allow read: if true;
-      allow create: if isSignedIn();
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-    }
-
-    match /login_logs/{logId} {
-      allow read, create: if true;
-      allow delete: if isAdmin();
+      allow create: if signedIn();
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
     }
 
     match /settings/{docId} {
@@ -68,6 +101,11 @@ service cloud.firestore {
     match /system/{docId} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // Rate limit counters — chỉ Admin SDK phía server được đọc/ghi
+    match /rate_limits/{id} {
+      allow read, write: if false;
     }
   }
 }

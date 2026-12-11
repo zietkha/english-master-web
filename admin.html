@@ -9,9 +9,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v12">
+  <link rel="stylesheet" href="styles.css?v=20261210-unslop2">
 </head>
 <body>
 
@@ -378,7 +378,7 @@
       <form id="adminFounderForm" onsubmit="event.preventDefault(); saveFounderConfig();">
         <div class="admin-founder-photo-bar form-group">
           <div class="admin-photo-preview-box">
-            <img id="adminFounderPhotoPreview" src="founder.jpg" alt="Ảnh đại diện tác giả" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=1d4ed8&color=fff&bold=true'">
+            <img id="adminFounderPhotoPreview" src="founder.jpg" width="92" height="92" loading="lazy" alt="Ảnh đại diện tác giả" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=1E3A5F&color=FFFDF8&bold=true'">
           </div>
           <div>
             <div class="form-label">Ảnh đại diện hiển thị</div>
@@ -641,10 +641,10 @@
   </div>
 
   <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="curriculum.js?v=20261203-v9"></script>
-  <script src="admin.js?v=20261205-v16"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="curriculum.js?v=20261203-v9"></script>
+  <script defer src="admin.js?v=20261210-p5"></script>
 </body>
 </html>

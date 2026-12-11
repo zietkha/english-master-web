@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html lang="vi" data-theme="light" class="auth-pending">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -12,9 +12,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261203-v11">
+  <link rel="stylesheet" href="styles.css?v=20261210-unslop2">
 </head>
 <body>
 
@@ -218,7 +218,7 @@
           <div class="author-card">
             <div class="author-photo-col">
               <div class="author-avatar-frame">
-                <img id="landingFounderImg" src="founder.jpg" alt="Nguyễn Viết Kha" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=0B3A6E&color=FFFDF5&bold=true'">
+                <img id="landingFounderImg" src="founder.jpg" width="148" height="148" loading="lazy" alt="Nguyễn Viết Kha" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Nguyen+Viet+Kha&size=300&background=1E3A5F&color=FFFDF8&bold=true'">
               </div>
               <div id="landingFounderRoleBadge" class="about-founder-role-badge">Tác giả &amp; lập trình viên</div>
             </div>
@@ -1052,11 +1052,11 @@
   <canvas id="confetti-canvas"></canvas>
   <div id="toast" class="toast"><i id="toastIcon" class="fa-solid fa-circle-check"></i><span id="toastMessage">Thông báo</span></div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="curriculum.js?v=20261203-v6"></script>
-  <script src="app.js?v=20261208-v16"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="curriculum.js?v=20261203-v6"></script>
+  <script defer src="app.js?v=20261211-v17"></script>
   <script>
     (function initHeroBanner() {
       const hero = document.getElementById('heroBanner');

@@ -2,7 +2,7 @@
 function syncLessonsFromFirestore() {
   if (!state.db) return;
   try {
-    state.db.collection('lessons_ielts').onSnapshot(snap => {
+    state.db.collection('lessons_ielts').limit(50).onSnapshot(snap => {
       if (!snap.empty) {
         const firestoreIelts = [];
         snap.forEach(doc => firestoreIelts.push({ id: doc.id, ...doc.data() }));
@@ -26,7 +26,7 @@ function syncLessonsFromFirestore() {
       updateRealPlatformStats();
     });
 
-    state.db.collection('lessons_tieuhoc').onSnapshot(snap => {
+    state.db.collection('lessons_tieuhoc').limit(50).onSnapshot(snap => {
       if (!snap.empty) {
         const firestoreTieuhoc = [];
         snap.forEach(doc => firestoreTieuhoc.push({ id: doc.id, ...doc.data() }));
@@ -381,6 +381,15 @@ function forceKickToFreshLogin(reasonMsg = '') {
   }
 }
 
+// Safety timeout: reveal page after 3s even if Firebase Auth takes long
+setTimeout(() => {
+  document.documentElement.classList.remove('auth-pending');
+}, 3000);
+
+function revealAfterAuthCheck() {
+  document.documentElement.classList.remove('auth-pending');
+}
+
 function initAuthSession() {
   const sessionEpoch = localStorage.getItem('english_master_session_epoch');
   if (sessionEpoch !== REQUIRED_SESSION_EPOCH) {
@@ -629,19 +638,36 @@ function saveCurrentUserToStorage() {
   }
 }
 
+async function syncUserPublicProfileBatch(uid, userFields) {
+  if (!state.db || !uid || !state.currentUser) return;
+  const batch = state.db.batch();
+  const userRef = state.db.collection('users').doc(uid);
+  const pubRef = state.db.collection('public_profiles').doc(uid);
+  batch.update(userRef, userFields);
+  batch.set(pubRef, {
+    name: state.currentUser.name || 'Học viên',
+    xp: typeof state.currentUser.xp === 'number' ? state.currentUser.xp : 0,
+    streak: typeof state.currentUser.streak === 'number' ? state.currentUser.streak : 1,
+    updatedAt: Date.now()
+  }, { merge: true });
+  await batch.commit();
+}
+
 async function addXp(amount) {
   if (!state.currentUser) return;
-  state.currentUser.xp = (state.currentUser.xp || 0) + amount;
+  const safeDelta = Math.max(0, Math.min(100, Number(amount) || 0));
+  if (safeDelta <= 0) return;
+  state.currentUser.xp = (state.currentUser.xp ?? 0) + safeDelta;
   saveCurrentUserToStorage();
   updateAuthUi();
 
-  if (state.db && state.auth && state.auth.currentUser) {
+  if (state.userSynced === true && state.db && state.auth && state.auth.currentUser) {
     try {
-      await state.db.collection('users').doc(state.auth.currentUser.uid).update({
+      await syncUserPublicProfileBatch(state.auth.currentUser.uid, {
         xp: state.currentUser.xp
       });
     } catch (e) {
-      console.warn('Firestore XP update error:', e);
+      console.warn('Firestore XP batch update error:', e);
     }
   }
 }
@@ -702,13 +728,12 @@ function initFirebaseAndStorage() {
           try {
             const userDocRef = state.db.collection('users').doc(user.uid);
             const doc = await userDocRef.get();
-            // Record latest online/login activity
-            userDocRef.set({ lastLoginAt: Date.now(), status: 'active' }, { merge: true }).catch(() => { });
             if (doc.exists) {
               const d = doc.data();
               if (d.status === 'suspended') {
                 if (state.auth) await state.auth.signOut();
                 state.currentUser = null;
+                state.userSynced = false;
                 localStorage.removeItem('english_master_current_user');
                 alert('Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Vui lòng liên hệ Admin để được hỗ trợ.');
                 window.location.href = 'login.html';
@@ -720,12 +745,16 @@ function initFirebaseAndStorage() {
               badges = d.badges || badges;
               bookmarks = d.bookmarks || bookmarks;
               name = d.name || name;
+              // Ghi lastLoginAt SAU khi kiểm tra suspended, KHÔNG ghi role/status
+              userDocRef.update({ lastLoginAt: Date.now() }).catch(() => { });
               if (d.forcePasswordChange) {
                 const forceModal = document.getElementById('forcePasswordModal');
                 if (forceModal) forceModal.style.display = 'flex';
               }
             } else {
-              await userDocRef.set({
+              const now = Date.now();
+              const batch = state.db.batch();
+              batch.set(userDocRef, {
                 name,
                 email: user.email,
                 role: 'learner',
@@ -734,9 +763,18 @@ function initFirebaseAndStorage() {
                 status: 'active',
                 badges,
                 bookmarks,
-                createdAt: Date.now()
-              }, { merge: true });
+                createdAt: now,
+                lastLoginAt: now
+              });
+              batch.set(state.db.collection('public_profiles').doc(user.uid), {
+                name,
+                xp,
+                streak,
+                updatedAt: now
+              });
+              await batch.commit();
             }
+            state.userSynced = true;
           } catch (e) {
             console.warn('User doc Firestore sync:', e);
           }
@@ -756,17 +794,17 @@ function initFirebaseAndStorage() {
         };
         saveCurrentUserToStorage();
         updateAuthUi();
+        revealAfterAuthCheck();
       } else {
-        // Wait briefly for Firebase Auth persistence hydration before concluding signed-out
-        setTimeout(() => {
-          if (state.auth && state.auth.currentUser) return;
-          state.currentUser = null;
-          localStorage.removeItem('english_master_current_user');
-          updateAuthUi();
-          if (window.location.pathname.indexOf('login.html') === -1) {
-            window.location.href = 'login.html';
-          }
-        }, 1200);
+        state.currentUser = null;
+        state.userSynced = false;
+        localStorage.removeItem('english_master_current_user');
+        updateAuthUi();
+        if (window.location.pathname.indexOf('login.html') === -1) {
+          window.location.href = 'login.html';
+          return;
+        }
+        revealAfterAuthCheck();
       }
     });
   }
@@ -774,7 +812,7 @@ function initFirebaseAndStorage() {
   if (state.db) {
     ['ielts', 'tieuhoc'].forEach(m => {
       const colRef = state.db.collection('lessons_' + m);
-      colRef.orderBy('createdAt', 'desc').onSnapshot(snap => {
+      colRef.orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
         if (!snap.empty) {
           state.lessons[m] = snap.docs.map(d => ({
             id: d.id,
@@ -1257,7 +1295,7 @@ function filterExploreTag(tag) {
 function syncLeaderboardFromFirestore() {
   if (!state.db) return;
   try {
-    state.db.collection('users').onSnapshot(snap => {
+    state.db.collection('public_profiles').orderBy('xp', 'desc').limit(50).onSnapshot(snap => {
       const realUsers = [];
       snap.forEach(doc => {
         const d = doc.data();
@@ -1265,15 +1303,14 @@ function syncLeaderboardFromFirestore() {
           id: doc.id,
           uid: doc.id,
           name: d.name || 'Học viên',
-          email: d.email || '',
-          role: d.role || 'learner',
-          xp: d.xp || 0,
-          streak: d.streak || 1,
-          badges: d.badges || ['first_lesson'],
-          stats: d.stats || {
-            totalOnlineSeconds: d.totalOnlineSeconds || 0,
-            attendanceDates: d.attendanceDates || [],
-            lessonsCompleted: d.lessonsCompleted || 0
+          role: 'learner',
+          xp: d.xp ?? 0,
+          streak: d.streak ?? 1,
+          badges: ['first_lesson'],
+          stats: {
+            totalOnlineSeconds: 0,
+            attendanceDates: [],
+            lessonsCompleted: 0
           }
         });
       });
@@ -1573,6 +1610,12 @@ function initActivityTracker() {
             state.currentUser.streak = (state.currentUser.streak || 0) + 1;
             const streakEl = document.getElementById('headerStreakVal');
             if (streakEl) streakEl.textContent = state.currentUser.streak;
+            if (state.userSynced === true && state.db && state.auth && state.auth.currentUser) {
+              syncUserPublicProfileBatch(state.auth.currentUser.uid, {
+                streak: state.currentUser.streak,
+                stats: state.currentUser.stats
+              }).catch(() => { });
+            }
             addXp(15);
             showToast('🎉 Chúc mừng! Bạn đã học tập 1 phút thực tế và điểm danh ngày thành công! (+15 XP, +1 ngày streak)', 'success');
             saveCurrentUserToStorage();
@@ -1661,6 +1704,13 @@ function closeAssistantChat() {
   if (win) win.classList.remove('active');
 }
 
+function toggleAssistantChat() {
+  const win = document.getElementById('assistantChatWindow');
+  if (!win) return;
+  if (win.classList.contains('active')) closeAssistantChat();
+  else openAssistantChat();
+}
+
 function toggleChatKeyBar() {
   const bar = document.getElementById('chatApiKeyBar');
   if (!bar) return;
@@ -1696,7 +1746,8 @@ function handleSaveGeminiKey() {
 }
 
 // Built-in Default Key (Base64 encoded to protect against GitHub Push Protection)
-const BUILTIN_GEMINI_KEY = atob('QVEuQWI4Uk42TGg1dXhKNFdTamRLV2VJZW5wZFRpSXVDR3BCQVVKU2txOURaRWZNOTVWRWc=');
+// Phase 5: Không nhúng cứng Gemini API Key ở client; ưu tiên endpoint server /api/ai-chat & /api/generate-lesson
+const BUILTIN_GEMINI_KEY = '';
 
 // Cached working endpoint to eliminate latency on subsequent calls
 let cachedGeminiEndpoint = null;
@@ -2077,8 +2128,8 @@ async function handleUpdateProfile(e) {
       if (newPass) {
         await state.auth.currentUser.updatePassword(newPass);
       }
-      if (state.db) {
-        await state.db.collection('users').doc(state.auth.currentUser.uid).update({
+      if (state.db && state.userSynced === true) {
+        await syncUserPublicProfileBatch(state.auth.currentUser.uid, {
           name: state.currentUser.name
         });
       }
@@ -2705,14 +2756,7 @@ function loadSampleLessons() {
    9. Modern UI/UX Upgrades (Confetti, Autocomplete, Quick Study & Onboarding)
    ========================================================================== */
 
-function addXp(amount) {
-  if (state.currentUser) {
-    state.currentUser.xp = (state.currentUser.xp || 0) + amount;
-    updateAuthUi();
-    saveCurrentUserToStorage();
-    saveUsersToStorage();
-  }
-}
+/* Duplicate addXp removed — unified in Section 2 with Firestore batch sync */
 
 function triggerConfetti() {
   const canvas = document.getElementById('confetti-canvas');
@@ -3004,6 +3048,12 @@ function nextOnboardingStep() {
   }
 }
 
+function closeOnboardingModal() {
+  const modal = document.getElementById('onboardingModal');
+  if (modal) modal.classList.remove('active');
+  try { localStorage.setItem('english_master_onboarding_done', 'true'); } catch (e) {}
+}
+
 /* ==========================================================================
    Section 11: Single-Page URL Routing Engine (Deep-linking & History)
    ========================================================================== */
@@ -3132,8 +3182,8 @@ async function handleForcePasswordSubmit(e) {
   const btnText = document.getElementById('forcePassBtnText');
   if (errEl) errEl.textContent = '';
 
-  if (newPass.length < 6) {
-    if (errEl) errEl.textContent = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
+  if (newPass.length < 8 || !/[A-Za-z]/.test(newPass) || !/\d/.test(newPass)) {
+    if (errEl) errEl.textContent = 'Mật khẩu mới phải có tối thiểu 8 ký tự, gồm cả chữ và số.';
     return;
   }
   if (newPass !== confirmPass) {
