@@ -1704,6 +1704,13 @@ function closeAssistantChat() {
   if (win) win.classList.remove('active');
 }
 
+function toggleAssistantChat() {
+  const win = document.getElementById('assistantChatWindow');
+  if (!win) return;
+  if (win.classList.contains('active')) closeAssistantChat();
+  else openAssistantChat();
+}
+
 function toggleChatKeyBar() {
   const bar = document.getElementById('chatApiKeyBar');
   if (!bar) return;
@@ -3039,6 +3046,12 @@ function nextOnboardingStep() {
     closeOnboardingModal();
     showToast('🎉 Chúc bạn có trải nghiệm học tập tuyệt vời!');
   }
+}
+
+function closeOnboardingModal() {
+  const modal = document.getElementById('onboardingModal');
+  if (modal) modal.classList.remove('active');
+  try { localStorage.setItem('english_master_onboarding_done', 'true'); } catch (e) {}
 }
 
 /* ==========================================================================
